@@ -1,0 +1,539 @@
+{
+ "key": "kalshi_nfl_today",
+ "tool": "kalshi_get_todays_events",
+ "args": {
+  "sport": "nfl",
+  "limit": "20"
+ },
+ "source": "Kalshi",
+ "read_at": "2026-12-03T15:45:06Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "96198e08956e520ed5a7588957b645d435417a77c7397397c2a6ca6f8b52dd1a",
+ "status": true,
+ "message": "Retrieved 20 NFL events",
+ "result": {
+  "count": 20,
+  "events": [
+   {
+    "event_ticker": "KXNFLGAME-26DEC03KCLAR",
+    "title": "Kansas City vs Los Angeles R",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC03KCLAR-LAR",
+      "yes_sub_title": "Los Angeles R",
+      "no_sub_title": "Los Angeles R",
+      "last_price_dollars": "0.4800",
+      "yes_bid_dollars": "0.4700",
+      "yes_ask_dollars": "0.4800",
+      "occurrence_datetime": "2026-12-04T04:15:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC03KCLAR-KC",
+      "yes_sub_title": "Kansas City",
+      "no_sub_title": "Kansas City",
+      "last_price_dollars": "0.5300",
+      "yes_bid_dollars": "0.5200",
+      "yes_ask_dollars": "0.5300",
+      "occurrence_datetime": "2026-12-04T04:15:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06CINCLE",
+    "title": "Cincinnati vs Cleveland",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06CINCLE-CLE",
+      "yes_sub_title": "Cleveland",
+      "no_sub_title": "Cleveland",
+      "last_price_dollars": "0.2600",
+      "yes_bid_dollars": "0.2500",
+      "yes_ask_dollars": "0.2600",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06CINCLE-CIN",
+      "yes_sub_title": "Cincinnati",
+      "no_sub_title": "Cincinnati",
+      "last_price_dollars": "0.7600",
+      "yes_bid_dollars": "0.7500",
+      "yes_ask_dollars": "0.7600",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06DETATL",
+    "title": "Detroit vs Atlanta",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06DETATL-ATL",
+      "yes_sub_title": "Atlanta",
+      "no_sub_title": "Atlanta",
+      "last_price_dollars": "0.3000",
+      "yes_bid_dollars": "0.3000",
+      "yes_ask_dollars": "0.3100",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06DETATL-DET",
+      "yes_sub_title": "Detroit",
+      "no_sub_title": "Detroit",
+      "last_price_dollars": "0.7000",
+      "yes_bid_dollars": "0.6900",
+      "yes_ask_dollars": "0.7000",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06GBNO",
+    "title": "Green Bay vs New Orleans",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06GBNO-NO",
+      "yes_sub_title": "New Orleans",
+      "no_sub_title": "New Orleans",
+      "last_price_dollars": "0.2800",
+      "yes_bid_dollars": "0.2700",
+      "yes_ask_dollars": "0.2800",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06GBNO-GB",
+      "yes_sub_title": "Green Bay",
+      "no_sub_title": "Green Bay",
+      "last_price_dollars": "0.7300",
+      "yes_bid_dollars": "0.7200",
+      "yes_ask_dollars": "0.7300",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06JACCHI",
+    "title": "Jacksonville vs Chicago",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06JACCHI-CHI",
+      "yes_sub_title": "Chicago",
+      "no_sub_title": "Chicago",
+      "last_price_dollars": "0.6100",
+      "yes_bid_dollars": "0.6000",
+      "yes_ask_dollars": "0.6100",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06JACCHI-JAC",
+      "yes_sub_title": "Jacksonville",
+      "no_sub_title": "Jacksonville",
+      "last_price_dollars": "0.4100",
+      "yes_bid_dollars": "0.4000",
+      "yes_ask_dollars": "0.4100",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06LACTB",
+    "title": "Los Angeles C vs Tampa Bay",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06LACTB-TB",
+      "yes_sub_title": "Tampa Bay",
+      "no_sub_title": "Tampa Bay",
+      "last_price_dollars": "0.7400",
+      "yes_bid_dollars": "0.7300",
+      "yes_ask_dollars": "0.7400",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06LACTB-LAC",
+      "yes_sub_title": "Los Angeles C",
+      "no_sub_title": "Los Angeles C",
+      "last_price_dollars": "0.2700",
+      "yes_bid_dollars": "0.2600",
+      "yes_ask_dollars": "0.2700",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06SFNYG",
+    "title": "San Francisco vs New York G",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06SFNYG-NYG",
+      "yes_sub_title": "New York G",
+      "no_sub_title": "New York G",
+      "last_price_dollars": "0.2800",
+      "yes_bid_dollars": "0.2700",
+      "yes_ask_dollars": "0.2800",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06SFNYG-SF",
+      "yes_sub_title": "San Francisco",
+      "no_sub_title": "San Francisco",
+      "last_price_dollars": "0.7300",
+      "yes_bid_dollars": "0.7200",
+      "yes_ask_dollars": "0.7300",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06WASTEN",
+    "title": "Washington vs Tennessee",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06WASTEN-TEN",
+      "yes_sub_title": "Tennessee",
+      "no_sub_title": "Tennessee",
+      "last_price_dollars": "0.3500",
+      "yes_bid_dollars": "0.3400",
+      "yes_ask_dollars": "0.3500",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06WASTEN-WAS",
+      "yes_sub_title": "Washington",
+      "no_sub_title": "Washington",
+      "last_price_dollars": "0.6700",
+      "yes_bid_dollars": "0.6600",
+      "yes_ask_dollars": "0.6700",
+      "occurrence_datetime": "2026-12-06T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06MIADEN",
+    "title": "Miami vs Denver",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06MIADEN-DEN",
+      "yes_sub_title": "Denver",
+      "no_sub_title": "Denver",
+      "last_price_dollars": "0.9100",
+      "yes_bid_dollars": "0.9100",
+      "yes_ask_dollars": "0.9200",
+      "occurrence_datetime": "2026-12-07T00:05:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06MIADEN-MIA",
+      "yes_sub_title": "Miami",
+      "no_sub_title": "Miami",
+      "last_price_dollars": "0.0900",
+      "yes_bid_dollars": "0.0800",
+      "yes_ask_dollars": "0.0900",
+      "occurrence_datetime": "2026-12-07T00:05:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06PHIARI",
+    "title": "Philadelphia vs Arizona",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06PHIARI-ARI",
+      "yes_sub_title": "Arizona",
+      "no_sub_title": "Arizona",
+      "last_price_dollars": "0.3400",
+      "yes_bid_dollars": "0.3300",
+      "yes_ask_dollars": "0.3400",
+      "occurrence_datetime": "2026-12-07T00:05:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06PHIARI-PHI",
+      "yes_sub_title": "Philadelphia",
+      "no_sub_title": "Philadelphia",
+      "last_price_dollars": "0.6700",
+      "yes_bid_dollars": "0.6600",
+      "yes_ask_dollars": "0.6700",
+      "occurrence_datetime": "2026-12-07T00:05:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06BUFNE",
+    "title": "Buffalo vs New England",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06BUFNE-NE",
+      "yes_sub_title": "New England",
+      "no_sub_title": "New England",
+      "last_price_dollars": "0.1900",
+      "yes_bid_dollars": "0.1800",
+      "yes_ask_dollars": "0.1900",
+      "occurrence_datetime": "2026-12-07T00:25:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06BUFNE-BUF",
+      "yes_sub_title": "Buffalo",
+      "no_sub_title": "Buffalo",
+      "last_price_dollars": "0.8200",
+      "yes_bid_dollars": "0.8100",
+      "yes_ask_dollars": "0.8200",
+      "occurrence_datetime": "2026-12-07T00:25:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06CARMIN",
+    "title": "Carolina vs Minnesota",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06CARMIN-MIN",
+      "yes_sub_title": "Minnesota",
+      "no_sub_title": "Minnesota",
+      "last_price_dollars": "0.7400",
+      "yes_bid_dollars": "0.7300",
+      "yes_ask_dollars": "0.7400",
+      "occurrence_datetime": "2026-12-07T00:25:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06CARMIN-CAR",
+      "yes_sub_title": "Carolina",
+      "no_sub_title": "Carolina",
+      "last_price_dollars": "0.2600",
+      "yes_bid_dollars": "0.2500",
+      "yes_ask_dollars": "0.2600",
+      "occurrence_datetime": "2026-12-07T00:25:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC06HOUPIT",
+    "title": "Houston vs Pittsburgh",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC06HOUPIT-PIT",
+      "yes_sub_title": "Pittsburgh",
+      "no_sub_title": "Pittsburgh",
+      "last_price_dollars": "0.4500",
+      "yes_bid_dollars": "0.4400",
+      "yes_ask_dollars": "0.4500",
+      "occurrence_datetime": "2026-12-07T04:20:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC06HOUPIT-HOU",
+      "yes_sub_title": "Houston",
+      "no_sub_title": "Houston",
+      "last_price_dollars": "0.5600",
+      "yes_bid_dollars": "0.5500",
+      "yes_ask_dollars": "0.5600",
+      "occurrence_datetime": "2026-12-07T04:20:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC07DALSEA",
+    "title": "Dallas vs Seattle",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC07DALSEA-SEA",
+      "yes_sub_title": "Seattle",
+      "no_sub_title": "Seattle",
+      "last_price_dollars": "0.7300",
+      "yes_bid_dollars": "0.7200",
+      "yes_ask_dollars": "0.7300",
+      "occurrence_datetime": "2026-12-08T04:15:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC07DALSEA-DAL",
+      "yes_sub_title": "Dallas",
+      "no_sub_title": "Dallas",
+      "last_price_dollars": "0.2900",
+      "yes_bid_dollars": "0.2700",
+      "yes_ask_dollars": "0.2800",
+      "occurrence_datetime": "2026-12-08T04:15:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC10MINNE",
+    "title": "Minnesota vs New England",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC10MINNE-NE",
+      "yes_sub_title": "New England",
+      "no_sub_title": "New England",
+      "last_price_dollars": "0.2900",
+      "yes_bid_dollars": "0.2800",
+      "yes_ask_dollars": "0.2900",
+      "occurrence_datetime": "2026-12-11T04:15:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC10MINNE-MIN",
+      "yes_sub_title": "Minnesota",
+      "no_sub_title": "Minnesota",
+      "last_price_dollars": "0.7300",
+      "yes_bid_dollars": "0.7200",
+      "yes_ask_dollars": "0.7300",
+      "occurrence_datetime": "2026-12-11T04:15:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC13ATLCLE",
+    "title": "Atlanta vs Cleveland",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC13ATLCLE-CLE",
+      "yes_sub_title": "Cleveland",
+      "no_sub_title": "Cleveland",
+      "last_price_dollars": "0.5400",
+      "yes_bid_dollars": "0.5100",
+      "yes_ask_dollars": "0.5400",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC13ATLCLE-ATL",
+      "yes_sub_title": "Atlanta",
+      "no_sub_title": "Atlanta",
+      "last_price_dollars": "0.4900",
+      "yes_bid_dollars": "0.4600",
+      "yes_ask_dollars": "0.4900",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC13CHIMIA",
+    "title": "Chicago vs Miami",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC13CHIMIA-MIA",
+      "yes_sub_title": "Miami",
+      "no_sub_title": "Miami",
+      "last_price_dollars": "0.1000",
+      "yes_bid_dollars": "0.0800",
+      "yes_ask_dollars": "0.0900",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC13CHIMIA-CHI",
+      "yes_sub_title": "Chicago",
+      "no_sub_title": "Chicago",
+      "last_price_dollars": "0.9200",
+      "yes_bid_dollars": "0.9100",
+      "yes_ask_dollars": "0.9200",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC13DENNYJ",
+    "title": "Denver vs New York J",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC13DENNYJ-NYJ",
+      "yes_sub_title": "New York J",
+      "no_sub_title": "New York J",
+      "last_price_dollars": "0.4000",
+      "yes_bid_dollars": "0.3700",
+      "yes_ask_dollars": "0.3900",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC13DENNYJ-DEN",
+      "yes_sub_title": "Denver",
+      "no_sub_title": "Denver",
+      "last_price_dollars": "0.6000",
+      "yes_bid_dollars": "0.5900",
+      "yes_ask_dollars": "0.6000",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC13HOUWAS",
+    "title": "Houston vs Washington",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC13HOUWAS-WAS",
+      "yes_sub_title": "Washington",
+      "no_sub_title": "Washington",
+      "last_price_dollars": "0.4600",
+      "yes_bid_dollars": "0.4400",
+      "yes_ask_dollars": "0.4700",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC13HOUWAS-HOU",
+      "yes_sub_title": "Houston",
+      "no_sub_title": "Houston",
+      "last_price_dollars": "0.5600",
+      "yes_bid_dollars": "0.5400",
+      "yes_ask_dollars": "0.5500",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNFLGAME-26DEC13INDPHI",
+    "title": "Indianapolis vs Philadelphia",
+    "markets": [
+     {
+      "ticker": "KXNFLGAME-26DEC13INDPHI-PHI",
+      "yes_sub_title": "Philadelphia",
+      "no_sub_title": "Philadelphia",
+      "last_price_dollars": "0.6400",
+      "yes_bid_dollars": "0.6300",
+      "yes_ask_dollars": "0.6400",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNFLGAME-26DEC13INDPHI-IND",
+      "yes_sub_title": "Indianapolis",
+      "no_sub_title": "Indianapolis",
+      "last_price_dollars": "0.3800",
+      "yes_bid_dollars": "0.3600",
+      "yes_ask_dollars": "0.3700",
+      "occurrence_datetime": "2026-12-13T21:00:00Z",
+      "status": "active"
+     }
+    ]
+   }
+  ]
+ }
+}

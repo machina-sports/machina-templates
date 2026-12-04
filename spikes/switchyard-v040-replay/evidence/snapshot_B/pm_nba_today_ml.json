@@ -1,0 +1,96 @@
+{
+ "key": "pm_nba_today_ml",
+ "tool": "polymarket_get_todays_events",
+ "args": {
+  "sport": "nba",
+  "timezone": "America/New_York",
+  "limit": "100",
+  "sports_market_types": "moneyline",
+  "compact": "true"
+ },
+ "source": "Polymarket",
+ "read_at": "2026-12-03T16:20:17Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "108fb74904b6e803bbe043f31434724b824ac81013e0da765932ffc04f1283f2",
+ "status": true,
+ "message": "Retrieved 6 NBA events on 2026-12-03 (America/New_York)",
+ "result": {
+  "date": "2026-12-03",
+  "timezone": "America/New_York",
+  "count": 3,
+  "events": [
+   {
+    "title": "Jazz vs. Trail Blazers",
+    "slug": "nba-uta-por-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:00:00Z",
+    "markets": [
+     {
+      "question": "Jazz vs. Trail Blazers",
+      "slug": "nba-uta-por-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Jazz",
+        "price": 0.225
+       },
+       {
+        "name": "Trail Blazers",
+        "price": 0.775
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Wizards vs. Heat",
+    "slug": "nba-was-mia-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:30:00Z",
+    "markets": [
+     {
+      "question": "Wizards vs. Heat",
+      "slug": "nba-was-mia-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Wizards",
+        "price": 0.205
+       },
+       {
+        "name": "Heat",
+        "price": 0.795
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Cavaliers vs. Bulls",
+    "slug": "nba-cle-chi-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Cavaliers vs. Bulls",
+      "slug": "nba-cle-chi-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Cavaliers",
+        "price": 0.585
+       },
+       {
+        "name": "Bulls",
+        "price": 0.415
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
