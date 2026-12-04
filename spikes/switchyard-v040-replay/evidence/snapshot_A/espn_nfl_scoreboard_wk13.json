@@ -1,0 +1,397 @@
+{
+ "key": "espn_nfl_scoreboard_wk13",
+ "tool": "nfl_get_scoreboard",
+ "args": {
+  "week": "13",
+  "season": "2026"
+ },
+ "source": "ESPN",
+ "read_at": "2026-12-03T15:45:17Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "232891e7b75a0dbb720b38009fdc344462020449b6320450fefcaa63e346504c",
+ "status": true,
+ "message": "",
+ "result": {
+  "count": 14,
+  "events": [
+   {
+    "name": "Kansas City Chiefs at Los Angeles Rams",
+    "short_name": "KC @ LAR",
+    "status_detail": "12/3 - 8:15 PM EST",
+    "start_time": "2026-12-04T01:15Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Los Angeles Rams",
+      "abbreviation": "LAR",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "7-4",
+      "winner": false
+     },
+     {
+      "team": "Kansas City Chiefs",
+      "abbreviation": "KC",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "8-3",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Detroit Lions at Atlanta Falcons",
+    "short_name": "DET @ ATL",
+    "status_detail": "12/6 - 1:00 PM EST",
+    "start_time": "2026-12-06T18:00Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Atlanta Falcons",
+      "abbreviation": "ATL",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "3-8",
+      "winner": false
+     },
+     {
+      "team": "Detroit Lions",
+      "abbreviation": "DET",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "8-3",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Jacksonville Jaguars at Chicago Bears",
+    "short_name": "JAX @ CHI",
+    "status_detail": "12/6 - 1:00 PM EST",
+    "start_time": "2026-12-06T18:00Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Chicago Bears",
+      "abbreviation": "CHI",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "9-2",
+      "winner": false
+     },
+     {
+      "team": "Jacksonville Jaguars",
+      "abbreviation": "JAX",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "8-3",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Cincinnati Bengals at Cleveland Browns",
+    "short_name": "CIN @ CLE",
+    "status_detail": "12/6 - 1:00 PM EST",
+    "start_time": "2026-12-06T18:00Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Cleveland Browns",
+      "abbreviation": "CLE",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "6-5",
+      "winner": false
+     },
+     {
+      "team": "Cincinnati Bengals",
+      "abbreviation": "CIN",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "8-3",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Washington Commanders at Tennessee Titans",
+    "short_name": "WSH @ TEN",
+    "status_detail": "12/6 - 1:00 PM EST",
+    "start_time": "2026-12-06T18:00Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Tennessee Titans",
+      "abbreviation": "TEN",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "1-10",
+      "winner": false
+     },
+     {
+      "team": "Washington Commanders",
+      "abbreviation": "WSH",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "5-5-1",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Green Bay Packers at New Orleans Saints",
+    "short_name": "GB @ NO",
+    "status_detail": "12/6 - 1:00 PM EST",
+    "start_time": "2026-12-06T18:00Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "New Orleans Saints",
+      "abbreviation": "NO",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "3-8",
+      "winner": false
+     },
+     {
+      "team": "Green Bay Packers",
+      "abbreviation": "GB",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "6-5",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "San Francisco 49ers at New York Giants",
+    "short_name": "SF @ NYG",
+    "status_detail": "12/6 - 1:00 PM EST",
+    "start_time": "2026-12-06T18:00Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "New York Giants",
+      "abbreviation": "NYG",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "7-3-1",
+      "winner": false
+     },
+     {
+      "team": "San Francisco 49ers",
+      "abbreviation": "SF",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "10-1",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Los Angeles Chargers at Tampa Bay Buccaneers",
+    "short_name": "LAC @ TB",
+    "status_detail": "12/6 - 1:00 PM EST",
+    "start_time": "2026-12-06T18:00Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Tampa Bay Buccaneers",
+      "abbreviation": "TB",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "3-8",
+      "winner": false
+     },
+     {
+      "team": "Los Angeles Chargers",
+      "abbreviation": "LAC",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "1-10",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Miami Dolphins at Denver Broncos",
+    "short_name": "MIA @ DEN",
+    "status_detail": "12/6 - 4:05 PM EST",
+    "start_time": "2026-12-06T21:05Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Denver Broncos",
+      "abbreviation": "DEN",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "8-3",
+      "winner": false
+     },
+     {
+      "team": "Miami Dolphins",
+      "abbreviation": "MIA",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "1-10",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Philadelphia Eagles at Arizona Cardinals",
+    "short_name": "PHI @ ARI",
+    "status_detail": "12/6 - 4:05 PM EST",
+    "start_time": "2026-12-06T21:05Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Arizona Cardinals",
+      "abbreviation": "ARI",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "3-9",
+      "winner": false
+     },
+     {
+      "team": "Philadelphia Eagles",
+      "abbreviation": "PHI",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "4-7",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Carolina Panthers at Minnesota Vikings",
+    "short_name": "CAR @ MIN",
+    "status_detail": "12/6 - 4:25 PM EST",
+    "start_time": "2026-12-06T21:25Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Minnesota Vikings",
+      "abbreviation": "MIN",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "8-3",
+      "winner": false
+     },
+     {
+      "team": "Carolina Panthers",
+      "abbreviation": "CAR",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "6-5",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Buffalo Bills at New England Patriots",
+    "short_name": "BUF @ NE",
+    "status_detail": "12/6 - 4:25 PM EST",
+    "start_time": "2026-12-06T21:25Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "New England Patriots",
+      "abbreviation": "NE",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "6-5",
+      "winner": false
+     },
+     {
+      "team": "Buffalo Bills",
+      "abbreviation": "BUF",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "10-1",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Houston Texans at Pittsburgh Steelers",
+    "short_name": "HOU @ PIT",
+    "status_detail": "12/6 - 8:20 PM EST",
+    "start_time": "2026-12-07T01:20Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Pittsburgh Steelers",
+      "abbreviation": "PIT",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "7-4",
+      "winner": false
+     },
+     {
+      "team": "Houston Texans",
+      "abbreviation": "HOU",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "5-6",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Dallas Cowboys at Seattle Seahawks",
+    "short_name": "DAL @ SEA",
+    "status_detail": "12/7 - 8:15 PM EST",
+    "start_time": "2026-12-08T01:15Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Seattle Seahawks",
+      "abbreviation": "SEA",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "6-5",
+      "winner": false
+     },
+     {
+      "team": "Dallas Cowboys",
+      "abbreviation": "DAL",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "5-7",
+      "winner": false
+     }
+    ]
+   }
+  ]
+ }
+}

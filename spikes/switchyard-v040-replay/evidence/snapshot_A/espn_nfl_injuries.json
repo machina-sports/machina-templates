@@ -1,0 +1,106 @@
+{
+ "key": "espn_nfl_injuries",
+ "tool": "nfl_get_injuries",
+ "args": {},
+ "source": "ESPN",
+ "read_at": "2026-12-03T15:45:18Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "b6f750f169cb5876dd5bca480863df71bc82e9101817d10d4c0387e0db3b735c",
+ "status": true,
+ "message": "",
+ "result": {
+  "count": 2,
+  "teams": [
+   {
+    "team": "Kansas City Chiefs",
+    "injuries": [
+     {
+      "name": "Joshua Ezeudu",
+      "position": "G",
+      "status": "Questionable",
+      "type": "Foot",
+      "detail": "Not Specified",
+      "return_date": "2026-12-03"
+     },
+     {
+      "name": "Peter Woods",
+      "position": "DT",
+      "status": "Questionable",
+      "type": "Ankle",
+      "detail": "Not Specified",
+      "return_date": "2026-12-03"
+     },
+     {
+      "name": "Jaylon Moore",
+      "position": "OT",
+      "status": "Out",
+      "type": "Ankle",
+      "detail": "Not Specified",
+      "return_date": "2026-12-13"
+     },
+     {
+      "name": "Trey Smith",
+      "position": "G",
+      "status": "Out",
+      "type": "Ankle",
+      "detail": "Sprain",
+      "return_date": "2026-12-13"
+     },
+     {
+      "name": "Omarr Norman-Lott",
+      "position": "DT",
+      "status": "Out",
+      "type": "Knee",
+      "detail": "Not Specified",
+      "return_date": "2026-12-13"
+     },
+     {
+      "name": "Jalen Royals",
+      "position": "WR",
+      "status": "Injured Reserve",
+      "type": "Ankle",
+      "detail": "Sprain",
+      "return_date": "2027-01-03"
+     }
+    ]
+   },
+   {
+    "team": "Los Angeles Rams",
+    "injuries": [
+     {
+      "name": "Coleman Shelton",
+      "position": "C",
+      "status": "Out",
+      "type": "Hamstring",
+      "detail": "Not Specified",
+      "return_date": "2026-12-13"
+     },
+     {
+      "name": "Bill Murray",
+      "position": "G",
+      "status": "Injured Reserve",
+      "type": "Achilles",
+      "detail": "Not Specified",
+      "return_date": "2027-02-15"
+     },
+     {
+      "name": "Davis Allen",
+      "position": "TE",
+      "status": "Injured Reserve",
+      "type": "Ankle",
+      "detail": "Sprain",
+      "return_date": "2027-01-03"
+     },
+     {
+      "name": "Davante Adams",
+      "position": "WR",
+      "status": "Injured Reserve",
+      "type": "Hamstring",
+      "detail": "Surgery",
+      "return_date": "2026-12-13"
+     }
+    ]
+   }
+  ]
+ }
+}

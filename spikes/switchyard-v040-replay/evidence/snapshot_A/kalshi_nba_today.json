@@ -1,0 +1,1129 @@
+{
+ "key": "kalshi_nba_today",
+ "tool": "kalshi_get_todays_events",
+ "args": {
+  "sport": "nba",
+  "limit": "20"
+ },
+ "source": "Kalshi",
+ "read_at": "2026-12-03T15:45:15Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "dbfa65e6e4f94dbcbac0626ee9146d3453cec244bf23fb287479db4f0f7de666",
+ "status": true,
+ "message": "Retrieved 20 NBA events",
+ "result": {
+  "count": 20,
+  "events": [
+   {
+    "event_ticker": "KXNBA-27",
+    "title": "2027 Pro Basketball Champion",
+    "markets": [
+     {
+      "ticker": "KXNBA-27-ATL",
+      "yes_sub_title": "Atlanta",
+      "no_sub_title": "Atlanta",
+      "last_price_dollars": "0.0200",
+      "yes_bid_dollars": "0.0100",
+      "yes_ask_dollars": "0.0200",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-BOS",
+      "yes_sub_title": "Boston",
+      "no_sub_title": "Boston",
+      "last_price_dollars": "0.0800",
+      "yes_bid_dollars": "0.0800",
+      "yes_ask_dollars": "0.0900",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-BKN",
+      "yes_sub_title": "Brooklyn",
+      "no_sub_title": "Brooklyn",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-CHA",
+      "yes_sub_title": "Charlotte",
+      "no_sub_title": "Charlotte",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-CHI",
+      "yes_sub_title": "Chicago",
+      "no_sub_title": "Chicago",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-CLE",
+      "yes_sub_title": "Cleveland",
+      "no_sub_title": "Cleveland",
+      "last_price_dollars": "0.0200",
+      "yes_bid_dollars": "0.0100",
+      "yes_ask_dollars": "0.0200",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-DAL",
+      "yes_sub_title": "Dallas",
+      "no_sub_title": "Dallas",
+      "last_price_dollars": "0.0200",
+      "yes_bid_dollars": "0.0100",
+      "yes_ask_dollars": "0.0200",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-DEN",
+      "yes_sub_title": "Denver",
+      "no_sub_title": "Denver",
+      "last_price_dollars": "0.0300",
+      "yes_bid_dollars": "0.0200",
+      "yes_ask_dollars": "0.0300",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-DET",
+      "yes_sub_title": "Detroit",
+      "no_sub_title": "Detroit",
+      "last_price_dollars": "0.0400",
+      "yes_bid_dollars": "0.0300",
+      "yes_ask_dollars": "0.0400",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-GSW",
+      "yes_sub_title": "Golden State",
+      "no_sub_title": "Golden State",
+      "last_price_dollars": "0.0200",
+      "yes_bid_dollars": "0.0200",
+      "yes_ask_dollars": "0.0300",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-HOU",
+      "yes_sub_title": "Houston",
+      "no_sub_title": "Houston",
+      "last_price_dollars": "0.0700",
+      "yes_bid_dollars": "0.0600",
+      "yes_ask_dollars": "0.0700",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-IND",
+      "yes_sub_title": "Indiana",
+      "no_sub_title": "Indiana",
+      "last_price_dollars": "0.0200",
+      "yes_bid_dollars": "0.0100",
+      "yes_ask_dollars": "0.0200",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-LAC",
+      "yes_sub_title": "Los Angeles C",
+      "no_sub_title": "Los Angeles C",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-LAL",
+      "yes_sub_title": "Los Angeles L",
+      "no_sub_title": "Los Angeles L",
+      "last_price_dollars": "0.0500",
+      "yes_bid_dollars": "0.0400",
+      "yes_ask_dollars": "0.0500",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-MEM",
+      "yes_sub_title": "Memphis",
+      "no_sub_title": "Memphis",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-MIA",
+      "yes_sub_title": "Miami",
+      "no_sub_title": "Miami",
+      "last_price_dollars": "0.0400",
+      "yes_bid_dollars": "0.0300",
+      "yes_ask_dollars": "0.0400",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-MIL",
+      "yes_sub_title": "Milwaukee",
+      "no_sub_title": "Milwaukee",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-MIN",
+      "yes_sub_title": "Minnesota",
+      "no_sub_title": "Minnesota",
+      "last_price_dollars": "0.0900",
+      "yes_bid_dollars": "0.0800",
+      "yes_ask_dollars": "0.0900",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-NOP",
+      "yes_sub_title": "New Orleans",
+      "no_sub_title": "New Orleans",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-NYK",
+      "yes_sub_title": "New York",
+      "no_sub_title": "New York",
+      "last_price_dollars": "0.0600",
+      "yes_bid_dollars": "0.0500",
+      "yes_ask_dollars": "0.0600",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-OKC",
+      "yes_sub_title": "Oklahoma City",
+      "no_sub_title": "Oklahoma City",
+      "last_price_dollars": "0.0900",
+      "yes_bid_dollars": "0.0900",
+      "yes_ask_dollars": "0.1000",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-ORL",
+      "yes_sub_title": "Orlando",
+      "no_sub_title": "Orlando",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-PHI",
+      "yes_sub_title": "Philadelphia",
+      "no_sub_title": "Philadelphia",
+      "last_price_dollars": "0.1100",
+      "yes_bid_dollars": "0.1100",
+      "yes_ask_dollars": "0.1200",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-PHX",
+      "yes_sub_title": "Phoenix",
+      "no_sub_title": "Phoenix",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-POR",
+      "yes_sub_title": "Portland",
+      "no_sub_title": "Portland",
+      "last_price_dollars": "0.0400",
+      "yes_bid_dollars": "0.0300",
+      "yes_ask_dollars": "0.0400",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-SAC",
+      "yes_sub_title": "Sacramento",
+      "no_sub_title": "Sacramento",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-SAS",
+      "yes_sub_title": "San Antonio",
+      "no_sub_title": "San Antonio",
+      "last_price_dollars": "0.2400",
+      "yes_bid_dollars": "0.2300",
+      "yes_ask_dollars": "0.2400",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-TOR",
+      "yes_sub_title": "Toronto",
+      "no_sub_title": "Toronto",
+      "last_price_dollars": "0.0300",
+      "yes_bid_dollars": "0.0200",
+      "yes_ask_dollars": "0.0300",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-UTA",
+      "yes_sub_title": "Utah",
+      "no_sub_title": "Utah",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBA-27-WAS",
+      "yes_sub_title": "Washington",
+      "no_sub_title": "Washington",
+      "last_price_dollars": "0.0100",
+      "yes_bid_dollars": "0.0000",
+      "yes_ask_dollars": "0.0100",
+      "occurrence_datetime": "2027-07-31T14:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC03WASMIA",
+    "title": "Washington vs Miami",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC03WASMIA-WAS",
+      "yes_sub_title": "Washington",
+      "no_sub_title": "Washington",
+      "last_price_dollars": "0.2100",
+      "yes_bid_dollars": "0.2000",
+      "yes_ask_dollars": "0.2100",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC03WASMIA-MIA",
+      "yes_sub_title": "Miami",
+      "no_sub_title": "Miami",
+      "last_price_dollars": "0.8100",
+      "yes_bid_dollars": "0.7900",
+      "yes_ask_dollars": "0.8100",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC03CLECHI",
+    "title": "Cleveland vs Chicago",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC03CLECHI-CLE",
+      "yes_sub_title": "Cleveland",
+      "no_sub_title": "Cleveland",
+      "last_price_dollars": "0.5800",
+      "yes_bid_dollars": "0.5900",
+      "yes_ask_dollars": "0.6000",
+      "occurrence_datetime": "2026-12-04T04:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC03CLECHI-CHI",
+      "yes_sub_title": "Chicago",
+      "no_sub_title": "Chicago",
+      "last_price_dollars": "0.4200",
+      "yes_bid_dollars": "0.4000",
+      "yes_ask_dollars": "0.4200",
+      "occurrence_datetime": "2026-12-04T04:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC03UTAPOR",
+    "title": "Utah vs Portland",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC03UTAPOR-UTA",
+      "yes_sub_title": "Utah",
+      "no_sub_title": "Utah",
+      "last_price_dollars": "0.2300",
+      "yes_bid_dollars": "0.2200",
+      "yes_ask_dollars": "0.2300",
+      "occurrence_datetime": "2026-12-04T06:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC03UTAPOR-POR",
+      "yes_sub_title": "Portland",
+      "no_sub_title": "Portland",
+      "last_price_dollars": "0.7800",
+      "yes_bid_dollars": "0.7700",
+      "yes_ask_dollars": "0.7800",
+      "occurrence_datetime": "2026-12-04T06:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC04PHIATL",
+    "title": "Philadelphia vs Atlanta",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC04PHIATL-PHI",
+      "yes_sub_title": "Philadelphia",
+      "no_sub_title": "Philadelphia",
+      "last_price_dollars": "0.5500",
+      "yes_bid_dollars": "0.5300",
+      "yes_ask_dollars": "0.5500",
+      "occurrence_datetime": "2026-12-05T03:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC04PHIATL-ATL",
+      "yes_sub_title": "Atlanta",
+      "no_sub_title": "Atlanta",
+      "last_price_dollars": "0.4700",
+      "yes_bid_dollars": "0.4500",
+      "yes_ask_dollars": "0.4700",
+      "occurrence_datetime": "2026-12-05T03:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC04SASDAL",
+    "title": "San Antonio vs Dallas",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC04SASDAL-SAS",
+      "yes_sub_title": "San Antonio",
+      "no_sub_title": "San Antonio",
+      "last_price_dollars": "0.7400",
+      "yes_bid_dollars": "0.7300",
+      "yes_ask_dollars": "0.7400",
+      "occurrence_datetime": "2026-12-05T05:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC04SASDAL-DAL",
+      "yes_sub_title": "Dallas",
+      "no_sub_title": "Dallas",
+      "last_price_dollars": "0.2700",
+      "yes_bid_dollars": "0.2600",
+      "yes_ask_dollars": "0.2700",
+      "occurrence_datetime": "2026-12-05T05:30:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC05BOSDET",
+    "title": "Boston vs Detroit",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC05BOSDET-BOS",
+      "yes_sub_title": "Boston",
+      "no_sub_title": "Boston",
+      "last_price_dollars": "0.5600",
+      "yes_bid_dollars": "0.5400",
+      "yes_ask_dollars": "0.5600",
+      "occurrence_datetime": "2026-12-06T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC05BOSDET-DET",
+      "yes_sub_title": "Detroit",
+      "no_sub_title": "Detroit",
+      "last_price_dollars": "0.4700",
+      "yes_bid_dollars": "0.4400",
+      "yes_ask_dollars": "0.4600",
+      "occurrence_datetime": "2026-12-06T03:30:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC05MEMPOR",
+    "title": "Memphis vs Portland",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC05MEMPOR-MEM",
+      "yes_sub_title": "Memphis",
+      "no_sub_title": "Memphis",
+      "last_price_dollars": "0.3700",
+      "yes_bid_dollars": "0.3500",
+      "yes_ask_dollars": "0.3700",
+      "occurrence_datetime": "2026-12-06T06:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC05MEMPOR-POR",
+      "yes_sub_title": "Portland",
+      "no_sub_title": "Portland",
+      "last_price_dollars": "0.6500",
+      "yes_bid_dollars": "0.6200",
+      "yes_ask_dollars": "0.6400",
+      "occurrence_datetime": "2026-12-06T06:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC06PHXHOU",
+    "title": "Phoenix vs Houston",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC06PHXHOU-PHX",
+      "yes_sub_title": "Phoenix",
+      "no_sub_title": "Phoenix",
+      "last_price_dollars": "0.2500",
+      "yes_bid_dollars": "0.2100",
+      "yes_ask_dollars": "0.2400",
+      "occurrence_datetime": "2026-12-06T23:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC06PHXHOU-HOU",
+      "yes_sub_title": "Houston",
+      "no_sub_title": "Houston",
+      "last_price_dollars": "0.8000",
+      "yes_bid_dollars": "0.7600",
+      "yes_ask_dollars": "0.8000",
+      "occurrence_datetime": "2026-12-06T23:30:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC06MILUTA",
+    "title": "Milwaukee vs Utah",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC06MILUTA-MIL",
+      "yes_sub_title": "Milwaukee",
+      "no_sub_title": "Milwaukee",
+      "last_price_dollars": "0.5100",
+      "yes_bid_dollars": "0.5100",
+      "yes_ask_dollars": "0.5300",
+      "occurrence_datetime": "2026-12-07T01:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC06MILUTA-UTA",
+      "yes_sub_title": "Utah",
+      "no_sub_title": "Utah",
+      "last_price_dollars": "0.4900",
+      "yes_bid_dollars": "0.4800",
+      "yes_ask_dollars": "0.4900",
+      "occurrence_datetime": "2026-12-07T01:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC06ORLCLE",
+    "title": "Orlando vs Cleveland",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC06ORLCLE-ORL",
+      "yes_sub_title": "Orlando",
+      "no_sub_title": "Orlando",
+      "last_price_dollars": "0.4600",
+      "yes_bid_dollars": "0.4600",
+      "yes_ask_dollars": "0.4900",
+      "occurrence_datetime": "2026-12-07T02:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC06ORLCLE-CLE",
+      "yes_sub_title": "Cleveland",
+      "no_sub_title": "Cleveland",
+      "last_price_dollars": "0.5600",
+      "yes_bid_dollars": "0.5100",
+      "yes_ask_dollars": "0.5400",
+      "occurrence_datetime": "2026-12-07T02:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC06WASNYK",
+    "title": "Washington vs New York",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC06WASNYK-WAS",
+      "yes_sub_title": "Washington",
+      "no_sub_title": "Washington",
+      "last_price_dollars": "0.2400",
+      "yes_bid_dollars": "0.2000",
+      "yes_ask_dollars": "0.2300",
+      "occurrence_datetime": "2026-12-07T02:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC06WASNYK-NYK",
+      "yes_sub_title": "New York",
+      "no_sub_title": "New York",
+      "last_price_dollars": "0.8000",
+      "yes_bid_dollars": "0.7700",
+      "yes_ask_dollars": "0.8000",
+      "occurrence_datetime": "2026-12-07T02:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC06LACMIN",
+    "title": "Los Angeles C vs Minnesota",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC06LACMIN-LAC",
+      "yes_sub_title": "Los Angeles C",
+      "no_sub_title": "Los Angeles C",
+      "last_price_dollars": "0.2500",
+      "yes_bid_dollars": "0.2100",
+      "yes_ask_dollars": "0.2500",
+      "occurrence_datetime": "2026-12-07T03:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC06LACMIN-MIN",
+      "yes_sub_title": "Minnesota",
+      "no_sub_title": "Minnesota",
+      "last_price_dollars": "0.7800",
+      "yes_bid_dollars": "0.7600",
+      "yes_ask_dollars": "0.7800",
+      "occurrence_datetime": "2026-12-07T03:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC06LALOKC",
+    "title": "Los Angeles L vs Oklahoma City",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC06LALOKC-LAL",
+      "yes_sub_title": "Los Angeles L",
+      "no_sub_title": "Los Angeles L",
+      "last_price_dollars": "0.6200",
+      "yes_bid_dollars": "0.6000",
+      "yes_ask_dollars": "0.6200",
+      "occurrence_datetime": "2026-12-07T03:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC06LALOKC-OKC",
+      "yes_sub_title": "Oklahoma City",
+      "no_sub_title": "Oklahoma City",
+      "last_price_dollars": "0.4000",
+      "yes_bid_dollars": "0.4000",
+      "yes_ask_dollars": "0.4100",
+      "occurrence_datetime": "2026-12-07T03:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC06SACDEN",
+    "title": "Sacramento vs Denver",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC06SACDEN-SAC",
+      "yes_sub_title": "Sacramento",
+      "no_sub_title": "Sacramento",
+      "last_price_dollars": "0.2800",
+      "yes_bid_dollars": "0.2800",
+      "yes_ask_dollars": "0.3000",
+      "occurrence_datetime": "2026-12-07T05:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC06SACDEN-DEN",
+      "yes_sub_title": "Denver",
+      "no_sub_title": "Denver",
+      "last_price_dollars": "0.7200",
+      "yes_bid_dollars": "0.6900",
+      "yes_ask_dollars": "0.7200",
+      "occurrence_datetime": "2026-12-07T05:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC07MIAIND",
+    "title": "Miami vs Indiana",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC07MIAIND-MIA",
+      "yes_sub_title": "Miami",
+      "no_sub_title": "Miami",
+      "last_price_dollars": "0.5700",
+      "yes_bid_dollars": "0.5600",
+      "yes_ask_dollars": "0.5700",
+      "occurrence_datetime": "2026-12-08T03:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC07MIAIND-IND",
+      "yes_sub_title": "Indiana",
+      "no_sub_title": "Indiana",
+      "last_price_dollars": "0.4300",
+      "yes_bid_dollars": "0.4300",
+      "yes_ask_dollars": "0.4400",
+      "occurrence_datetime": "2026-12-08T03:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC07CHATOR",
+    "title": "Charlotte vs Toronto",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC07CHATOR-CHA",
+      "yes_sub_title": "Charlotte",
+      "no_sub_title": "Charlotte",
+      "last_price_dollars": "0.3900",
+      "yes_bid_dollars": "0.3500",
+      "yes_ask_dollars": "0.4100",
+      "occurrence_datetime": "2026-12-08T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC07CHATOR-TOR",
+      "yes_sub_title": "Toronto",
+      "no_sub_title": "Toronto",
+      "last_price_dollars": "0.6100",
+      "yes_bid_dollars": "0.5900",
+      "yes_ask_dollars": "0.6100",
+      "occurrence_datetime": "2026-12-08T03:30:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC07BKNCHI",
+    "title": "Brooklyn vs Chicago",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC07BKNCHI-BKN",
+      "yes_sub_title": "Brooklyn",
+      "no_sub_title": "Brooklyn",
+      "last_price_dollars": "0.3900",
+      "yes_bid_dollars": "0.3700",
+      "yes_ask_dollars": "0.4000",
+      "occurrence_datetime": "2026-12-08T04:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC07BKNCHI-CHI",
+      "yes_sub_title": "Chicago",
+      "no_sub_title": "Chicago",
+      "last_price_dollars": "0.6200",
+      "yes_bid_dollars": "0.6000",
+      "yes_ask_dollars": "0.6200",
+      "occurrence_datetime": "2026-12-08T04:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBAGAME-26DEC07GSWNOP",
+    "title": "Golden State vs New Orleans",
+    "markets": [
+     {
+      "ticker": "KXNBAGAME-26DEC07GSWNOP-GSW",
+      "yes_sub_title": "Golden State",
+      "no_sub_title": "Golden State",
+      "last_price_dollars": "0.7000",
+      "yes_bid_dollars": "0.6800",
+      "yes_ask_dollars": "0.6900",
+      "occurrence_datetime": "2026-12-08T04:00:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBAGAME-26DEC07GSWNOP-NOP",
+      "yes_sub_title": "New Orleans",
+      "no_sub_title": "New Orleans",
+      "last_price_dollars": "0.3300",
+      "yes_bid_dollars": "0.3100",
+      "yes_ask_dollars": "0.3300",
+      "occurrence_datetime": "2026-12-08T04:00:00Z",
+      "status": "active"
+     }
+    ]
+   },
+   {
+    "event_ticker": "KXNBASPREAD-26DEC03WASMIA",
+    "title": "Washington vs Miami: Spread",
+    "markets": [
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA37",
+      "yes_sub_title": "Miami wins by over 36.5 points",
+      "no_sub_title": "Miami wins by over 36.5 points",
+      "last_price_dollars": "0.0500",
+      "yes_bid_dollars": "0.0200",
+      "yes_ask_dollars": "0.0400",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA35",
+      "yes_sub_title": "Miami wins by over 34.5 points",
+      "no_sub_title": "Miami wins by over 34.5 points",
+      "last_price_dollars": "0.0400",
+      "yes_bid_dollars": "0.0300",
+      "yes_ask_dollars": "0.0500",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA33",
+      "yes_sub_title": "Miami wins by over 32.5 points",
+      "no_sub_title": "Miami wins by over 32.5 points",
+      "last_price_dollars": "0.0600",
+      "yes_bid_dollars": "0.0300",
+      "yes_ask_dollars": "0.0600",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA31",
+      "yes_sub_title": "Miami wins by over 30.5 points",
+      "no_sub_title": "Miami wins by over 30.5 points",
+      "last_price_dollars": "0.0500",
+      "yes_bid_dollars": "0.0600",
+      "yes_ask_dollars": "0.0800",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA29",
+      "yes_sub_title": "Miami wins by over 28.5 points",
+      "no_sub_title": "Miami wins by over 28.5 points",
+      "last_price_dollars": "0.0000",
+      "yes_bid_dollars": "0.0700",
+      "yes_ask_dollars": "0.0900",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA27",
+      "yes_sub_title": "Miami wins by over 26.5 points",
+      "no_sub_title": "Miami wins by over 26.5 points",
+      "last_price_dollars": "0.0000",
+      "yes_bid_dollars": "0.0900",
+      "yes_ask_dollars": "0.1200",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA25",
+      "yes_sub_title": "Miami wins by over 24.5 points",
+      "no_sub_title": "Miami wins by over 24.5 points",
+      "last_price_dollars": "0.1200",
+      "yes_bid_dollars": "0.1300",
+      "yes_ask_dollars": "0.1500",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA23",
+      "yes_sub_title": "Miami wins by over 22.5 points",
+      "no_sub_title": "Miami wins by over 22.5 points",
+      "last_price_dollars": "0.1800",
+      "yes_bid_dollars": "0.1800",
+      "yes_ask_dollars": "0.2000",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA21",
+      "yes_sub_title": "Miami wins by over 20.5 points",
+      "no_sub_title": "Miami wins by over 20.5 points",
+      "last_price_dollars": "0.2300",
+      "yes_bid_dollars": "0.2000",
+      "yes_ask_dollars": "0.2300",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA19",
+      "yes_sub_title": "Miami wins by over 18.5 points",
+      "no_sub_title": "Miami wins by over 18.5 points",
+      "last_price_dollars": "0.0000",
+      "yes_bid_dollars": "0.2600",
+      "yes_ask_dollars": "0.2800",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA17",
+      "yes_sub_title": "Miami wins by over 16.5 points",
+      "no_sub_title": "Miami wins by over 16.5 points",
+      "last_price_dollars": "0.0000",
+      "yes_bid_dollars": "0.3100",
+      "yes_ask_dollars": "0.3300",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA16",
+      "yes_sub_title": "Miami wins by over 15.5 points",
+      "no_sub_title": "Miami wins by over 15.5 points",
+      "last_price_dollars": "0.3300",
+      "yes_bid_dollars": "0.3400",
+      "yes_ask_dollars": "0.3600",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA15",
+      "yes_sub_title": "Miami wins by over 14.5 points",
+      "no_sub_title": "Miami wins by over 14.5 points",
+      "last_price_dollars": "0.3600",
+      "yes_bid_dollars": "0.3600",
+      "yes_ask_dollars": "0.3900",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA14",
+      "yes_sub_title": "Miami wins by over 13.5 points",
+      "no_sub_title": "Miami wins by over 13.5 points",
+      "last_price_dollars": "0.3900",
+      "yes_bid_dollars": "0.3900",
+      "yes_ask_dollars": "0.4100",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA13",
+      "yes_sub_title": "Miami wins by over 12.5 points",
+      "no_sub_title": "Miami wins by over 12.5 points",
+      "last_price_dollars": "0.0000",
+      "yes_bid_dollars": "0.4300",
+      "yes_ask_dollars": "0.4400",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA12",
+      "yes_sub_title": "Miami wins by over 11.5 points",
+      "no_sub_title": "Miami wins by over 11.5 points",
+      "last_price_dollars": "0.4600",
+      "yes_bid_dollars": "0.4600",
+      "yes_ask_dollars": "0.4800",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA11",
+      "yes_sub_title": "Miami wins by over 10.5 points",
+      "no_sub_title": "Miami wins by over 10.5 points",
+      "last_price_dollars": "0.4900",
+      "yes_bid_dollars": "0.4900",
+      "yes_ask_dollars": "0.5000",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA10",
+      "yes_sub_title": "Miami wins by over 9.5 points",
+      "no_sub_title": "Miami wins by over 9.5 points",
+      "last_price_dollars": "0.5500",
+      "yes_bid_dollars": "0.5400",
+      "yes_ask_dollars": "0.5500",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA9",
+      "yes_sub_title": "Miami wins by over 8.5 points",
+      "no_sub_title": "Miami wins by over 8.5 points",
+      "last_price_dollars": "0.5800",
+      "yes_bid_dollars": "0.5700",
+      "yes_ask_dollars": "0.5800",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA8",
+      "yes_sub_title": "Miami wins by over 7.5 points",
+      "no_sub_title": "Miami wins by over 7.5 points",
+      "last_price_dollars": "0.6200",
+      "yes_bid_dollars": "0.6000",
+      "yes_ask_dollars": "0.6200",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA7",
+      "yes_sub_title": "Miami wins by over 6.5 points",
+      "no_sub_title": "Miami wins by over 6.5 points",
+      "last_price_dollars": "0.6500",
+      "yes_bid_dollars": "0.6300",
+      "yes_ask_dollars": "0.6500",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA6",
+      "yes_sub_title": "Miami wins by over 5.5 points",
+      "no_sub_title": "Miami wins by over 5.5 points",
+      "last_price_dollars": "0.6800",
+      "yes_bid_dollars": "0.6700",
+      "yes_ask_dollars": "0.6800",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA5",
+      "yes_sub_title": "Miami wins by over 4.5 points",
+      "no_sub_title": "Miami wins by over 4.5 points",
+      "last_price_dollars": "0.7000",
+      "yes_bid_dollars": "0.7000",
+      "yes_ask_dollars": "0.7100",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA3",
+      "yes_sub_title": "Miami wins by over 2.5 points",
+      "no_sub_title": "Miami wins by over 2.5 points",
+      "last_price_dollars": "0.7600",
+      "yes_bid_dollars": "0.7500",
+      "yes_ask_dollars": "0.7600",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-MIA2",
+      "yes_sub_title": "Miami wins by over 1.5 points",
+      "no_sub_title": "Miami wins by over 1.5 points",
+      "last_price_dollars": "0.7700",
+      "yes_bid_dollars": "0.7700",
+      "yes_ask_dollars": "0.7800",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-WAS2",
+      "yes_sub_title": "Washington wins by over 1.5 points",
+      "no_sub_title": "Washington wins by over 1.5 points",
+      "last_price_dollars": "0.2100",
+      "yes_bid_dollars": "0.1900",
+      "yes_ask_dollars": "0.2000",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-WAS4",
+      "yes_sub_title": "Washington wins by over 3.5 points",
+      "no_sub_title": "Washington wins by over 3.5 points",
+      "last_price_dollars": "0.1700",
+      "yes_bid_dollars": "0.1300",
+      "yes_ask_dollars": "0.1600",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-WAS6",
+      "yes_sub_title": "Washington wins by over 5.5 points",
+      "no_sub_title": "Washington wins by over 5.5 points",
+      "last_price_dollars": "0.0900",
+      "yes_bid_dollars": "0.1000",
+      "yes_ask_dollars": "0.1200",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-WAS8",
+      "yes_sub_title": "Washington wins by over 7.5 points",
+      "no_sub_title": "Washington wins by over 7.5 points",
+      "last_price_dollars": "0.0000",
+      "yes_bid_dollars": "0.0600",
+      "yes_ask_dollars": "0.0900",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-WAS10",
+      "yes_sub_title": "Washington wins by over 9.5 points",
+      "no_sub_title": "Washington wins by over 9.5 points",
+      "last_price_dollars": "0.0800",
+      "yes_bid_dollars": "0.0500",
+      "yes_ask_dollars": "0.0800",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-WAS12",
+      "yes_sub_title": "Washington wins by over 11.5 points",
+      "no_sub_title": "Washington wins by over 11.5 points",
+      "last_price_dollars": "0.0400",
+      "yes_bid_dollars": "0.0300",
+      "yes_ask_dollars": "0.0600",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-WAS14",
+      "yes_sub_title": "Washington wins by over 13.5 points",
+      "no_sub_title": "Washington wins by over 13.5 points",
+      "last_price_dollars": "0.0000",
+      "yes_bid_dollars": "0.0200",
+      "yes_ask_dollars": "0.0500",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     },
+     {
+      "ticker": "KXNBASPREAD-26DEC03WASMIA-WAS16",
+      "yes_sub_title": "Washington wins by over 15.5 points",
+      "no_sub_title": "Washington wins by over 15.5 points",
+      "last_price_dollars": "0.0300",
+      "yes_bid_dollars": "0.0100",
+      "yes_ask_dollars": "0.0300",
+      "occurrence_datetime": "2026-12-04T03:30:00Z",
+      "status": "active"
+     }
+    ]
+   }
+  ]
+ }
+}
