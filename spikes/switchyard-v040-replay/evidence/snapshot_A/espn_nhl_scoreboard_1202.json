@@ -1,0 +1,127 @@
+{
+ "key": "espn_nhl_scoreboard_1202",
+ "tool": "nhl_get_scoreboard",
+ "args": {
+  "date": "2026-12-02"
+ },
+ "source": "ESPN",
+ "read_at": "2026-12-03T15:45:16Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "0c413d27721c5d64b0db7addd68495f1df6f6735771fb61915d8b0944d6d9ea9",
+ "status": true,
+ "message": "",
+ "result": {
+  "count": 3,
+  "events": [
+   {
+    "name": "Tampa Bay Lightning at Montreal Canadiens",
+    "short_name": "TB @ MTL",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T00:30Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Montreal Canadiens",
+      "abbreviation": "MTL",
+      "home_away": "home",
+      "score": "1",
+      "period_scores": [
+       0,
+       0,
+       1
+      ],
+      "record": "14-10-5",
+      "winner": false
+     },
+     {
+      "team": "Tampa Bay Lightning",
+      "abbreviation": "TB",
+      "home_away": "away",
+      "score": "2",
+      "period_scores": [
+       0,
+       1,
+       1
+      ],
+      "record": "17-8-2",
+      "winner": true
+     }
+    ]
+   },
+   {
+    "name": "Pittsburgh Penguins at St. Louis Blues",
+    "short_name": "PIT @ STL",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T01:00Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "St. Louis Blues",
+      "abbreviation": "STL",
+      "home_away": "home",
+      "score": "2",
+      "period_scores": [
+       1,
+       1,
+       0
+      ],
+      "record": "14-11-3",
+      "winner": false
+     },
+     {
+      "team": "Pittsburgh Penguins",
+      "abbreviation": "PIT",
+      "home_away": "away",
+      "score": "3",
+      "period_scores": [
+       1,
+       1,
+       1
+      ],
+      "record": "10-16-2",
+      "winner": true
+     }
+    ]
+   },
+   {
+    "name": "Winnipeg Jets at Utah Mammoth",
+    "short_name": "WPG @ UTA",
+    "status_detail": "Final/SO",
+    "start_time": "2026-12-03T02:30Z",
+    "game_date": null,
+    "competitors": [
+     {
+      "team": "Utah Mammoth",
+      "abbreviation": "UTA",
+      "home_away": "home",
+      "score": "6",
+      "period_scores": [
+       2,
+       2,
+       1,
+       0,
+       1
+      ],
+      "record": "16-11-3",
+      "winner": true
+     },
+     {
+      "team": "Winnipeg Jets",
+      "abbreviation": "WPG",
+      "home_away": "away",
+      "score": "5",
+      "period_scores": [
+       1,
+       2,
+       2,
+       0,
+       0
+      ],
+      "record": "14-11-5",
+      "winner": false
+     }
+    ]
+   }
+  ]
+ }
+}
