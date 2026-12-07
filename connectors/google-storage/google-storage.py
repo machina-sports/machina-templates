@@ -1,5 +1,7 @@
 from google.cloud import storage
 
+from google.auth import identity_pool
+
 import json
 import mimetypes
 import tempfile
@@ -9,6 +11,35 @@ import urllib.parse
 import os
 import base64
 import re
+
+
+_FEDERATED_TOKEN_URL = "https://sts.googleapis.com/v1/token"
+_FEDERATED_IMPERSONATION_PREFIX = "https://iamcredentials.googleapis.com/"
+_CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
+
+
+def _federated_credentials(info):
+    """Build credentials from a workload identity federation config (type: external_account).
+
+    The config can arrive from workflow params, so only file token sources and
+    Google's own STS / IAM Credentials endpoints are accepted (same rule as the
+    google-genai connector).
+    """
+    source = info.get("credential_source")
+    impersonation = info.get("service_account_impersonation_url")
+    if (
+        info.get("token_url") != _FEDERATED_TOKEN_URL
+        or not isinstance(source, dict)
+        or not set(source) <= {"file", "format"}
+        or not isinstance(source.get("file"), str)
+        or not source["file"].strip()
+        or (
+            impersonation is not None
+            and not (isinstance(impersonation, str) and impersonation.startswith(_FEDERATED_IMPERSONATION_PREFIX))
+        )
+    ):
+        raise ValueError("external_account credential is not an allowed workload identity federation config")
+    return identity_pool.Credentials.from_info(info, scopes=[_CLOUD_PLATFORM_SCOPE])
 
 
 def invoke_upload(request_data):
@@ -132,13 +163,23 @@ def invoke_upload(request_data):
                         "message": "Invalid service account JSON in api_key.",
                     }
 
-        with tempfile.NamedTemporaryFile(
-            mode="w", delete=False, suffix=".json"
-        ) as temp_sa:
-            json.dump(service_account_info, temp_sa)
-            temp_sa_path = temp_sa.name
+        if service_account_info.get("type") == "external_account":
+            try:
+                credentials = _federated_credentials(service_account_info)
+            except ValueError as e:
+                return {"status": "error", "message": str(e)}
+            client = storage.Client(
+                project=headers.get("project_id") or params.get("project_id"),
+                credentials=credentials,
+            )
+        else:
+            with tempfile.NamedTemporaryFile(
+                mode="w", delete=False, suffix=".json"
+            ) as temp_sa:
+                json.dump(service_account_info, temp_sa)
+                temp_sa_path = temp_sa.name
 
-        client = storage.Client.from_service_account_json(temp_sa_path)
+            client = storage.Client.from_service_account_json(temp_sa_path)
         bucket = client.bucket(bucket_name)
         blob = bucket.blob(remote)
 
@@ -203,9 +244,23 @@ def invoke_upload(request_data):
                     source_blob = source_bucket.blob(source_blob_name)
                     source_blob.download_to_filename(download_temp_path)
                 else:
-                    req = urllib.request.Request(
-                        file_input, headers={"User-Agent": "Mozilla/5.0"}
-                    )
+                    # Instagram/Facebook CDN 403s minimal/bot-like agents, so send a
+                    # full browser User-Agent and (for IG/FB hosts) an instagram.com
+                    # Referer — otherwise the download 403s, the upload silently
+                    # aborts, and the archived frame never exists (dead image_url).
+                    _dl_headers = {
+                        "User-Agent": (
+                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                            "AppleWebKit/537.36 (KHTML, like Gecko) "
+                            "Chrome/125.0.0.0 Safari/537.36"
+                        ),
+                        "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+                        "Accept-Language": "en-US,en;q=0.9",
+                    }
+                    if ("cdninstagram" in file_input or "fbcdn" in file_input
+                            or "instagram" in file_input):
+                        _dl_headers["Referer"] = "https://www.instagram.com/"
+                    req = urllib.request.Request(file_input, headers=_dl_headers)
                     with urllib.request.urlopen(req) as response:
                         with open(download_temp_path, "wb") as f:
                             f.write(response.read())
