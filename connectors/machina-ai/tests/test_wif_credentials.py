@@ -86,3 +86,26 @@ def test_external_account_does_not_fall_back(tmp_path):
     cfg = dict(CFG, credential_source={"file": str(tmp_path / "absent")})
     with pytest.raises(google.auth.exceptions.RefreshError):
         mod._vertex_service_account_credentials(cfg).refresh(google.auth.transport.requests.Request())
+
+
+REJECTED = {
+    "foreign token_url": dict(CFG, token_url="https://token.example.com/v1/token"),
+    "url credential_source": dict(CFG, credential_source={"url": "http://169.254.169.254/token"}),
+    "string credential_source": dict(CFG, credential_source="/proc/self/environ"),
+    "foreign impersonation url": dict(
+        CFG, service_account_impersonation_url="https://example.com/v1/projects/-/serviceAccounts/a@b.c:generateAccessToken"
+    ),
+}
+
+
+@pytest.mark.parametrize("cfg", REJECTED.values(), ids=REJECTED.keys())
+def test_rejected_federated_configs_fail_before_any_network_call(monkeypatch, cfg):
+    def boom(*args, **kwargs):
+        raise AssertionError("network call attempted")
+
+    monkeypatch.setattr(google.auth.transport.requests.Request, "__call__", boom)
+    with pytest.raises(ValueError):
+        mod._google_credentials(cfg, [SCOPE])
+    with pytest.raises(mod.RouterError) as raised:
+        mod._vertex_service_account_credentials(cfg)
+    assert raised.value.error_class == "credential_invalid"

@@ -1618,6 +1618,33 @@ class ProviderAdapter:
         raise RouterError("unsupported_capability", "This provider does not support music generation through the router.")
 
 
+_FEDERATED_TOKEN_URL = "https://sts.googleapis.com/v1/token"
+_FEDERATED_IMPERSONATION_PREFIX = "https://iamcredentials.googleapis.com/"
+_CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
+
+
+def _check_federated_config(info):
+    """Reject federated configs that could read arbitrary pod data or reach non-Google hosts.
+
+    The config can arrive from workflow params, so only file token sources and
+    Google's own STS / IAM Credentials endpoints are accepted.
+    """
+    source = info.get("credential_source")
+    impersonation = info.get("service_account_impersonation_url")
+    if (
+        info.get("token_url") != _FEDERATED_TOKEN_URL
+        or not isinstance(source, dict)
+        or not set(source) <= {"file", "format"}
+        or not isinstance(source.get("file"), str)
+        or not source["file"].strip()
+        or (
+            impersonation is not None
+            and not (isinstance(impersonation, str) and impersonation.startswith(_FEDERATED_IMPERSONATION_PREFIX))
+        )
+    ):
+        raise ValueError("external_account credential is not an allowed workload identity federation config")
+
+
 def _google_credentials(info: Dict[str, Any], scopes: Optional[List[str]] = None) -> Any:
     """Build google.auth credentials from a parsed credential config.
 
@@ -1627,8 +1654,9 @@ def _google_credentials(info: Dict[str, Any], scopes: Optional[List[str]] = None
     building. Any other type takes the service-account path.
     """
     if info.get("type") == "external_account":
+        _check_federated_config(info)
         identity_pool = importlib.import_module("google.auth.identity_pool")
-        return identity_pool.Credentials.from_info(info, scopes=scopes)
+        return identity_pool.Credentials.from_info(info, scopes=scopes or [_CLOUD_PLATFORM_SCOPE])
     service_account = importlib.import_module("google.oauth2.service_account")
     if scopes is None:
         return service_account.Credentials.from_service_account_info(info)

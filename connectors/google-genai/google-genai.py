@@ -45,6 +45,37 @@ OMNI_VIDEO_MODEL_PREFIX = "gemini-omni"
 OMNI_DEFAULT_VIDEO_MODEL = "gemini-omni-flash-preview"
 
 
+class _FederatedConfigError(ValueError):
+    pass
+
+
+_FEDERATED_TOKEN_URL = "https://sts.googleapis.com/v1/token"
+_FEDERATED_IMPERSONATION_PREFIX = "https://iamcredentials.googleapis.com/"
+_CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
+
+
+def _check_federated_config(info):
+    """Reject federated configs that could read arbitrary pod data or reach non-Google hosts.
+
+    The config can arrive from workflow params, so only file token sources and
+    Google's own STS / IAM Credentials endpoints are accepted.
+    """
+    source = info.get("credential_source")
+    impersonation = info.get("service_account_impersonation_url")
+    if (
+        info.get("token_url") != _FEDERATED_TOKEN_URL
+        or not isinstance(source, dict)
+        or not set(source) <= {"file", "format"}
+        or not isinstance(source.get("file"), str)
+        or not source["file"].strip()
+        or (
+            impersonation is not None
+            and not (isinstance(impersonation, str) and impersonation.startswith(_FEDERATED_IMPERSONATION_PREFIX))
+        )
+    ):
+        raise _FederatedConfigError("external_account credential is not an allowed workload identity federation config")
+
+
 def _google_credentials(info, scopes=None):
     """Build google.auth credentials from a parsed credential config.
 
@@ -54,7 +85,8 @@ def _google_credentials(info, scopes=None):
     building. Any other type takes the service-account path.
     """
     if info.get("type") == "external_account":
-        return identity_pool.Credentials.from_info(info, scopes=scopes)
+        _check_federated_config(info)
+        return identity_pool.Credentials.from_info(info, scopes=scopes or [_CLOUD_PLATFORM_SCOPE])
     if scopes is None:
         return service_account.Credentials.from_service_account_info(info)
     return service_account.Credentials.from_service_account_info(info, scopes=scopes)
@@ -690,7 +722,10 @@ def invoke_image(request_data):
                     return {"status": False, "message": "credential must be valid JSON"}
             # genai.Client (unlike ChatVertexAI) doesn't apply default scopes to
             # raw service-account credentials, so calls fail with `invalid_scope`.
-            credentials = _google_credentials(credential, ["https://www.googleapis.com/auth/cloud-platform"])
+            try:
+                credentials = _google_credentials(credential, ["https://www.googleapis.com/auth/cloud-platform"])
+            except _FederatedConfigError as e:
+                return {"status": False, "message": str(e)}
     else:
         return {
             "status": False,
@@ -1099,7 +1134,10 @@ def invoke_search(request_data):
                     "status": False,
                     "message": "credential must be valid JSON string",
                 }
-        credentials = _google_credentials(credential)
+        try:
+            credentials = _google_credentials(credential)
+        except _FederatedConfigError as e:
+            return {"status": False, "message": str(e)}
 
     if not project_id:
         return {"status": False, "message": "project_id is required."}
@@ -1946,7 +1984,10 @@ def invoke_clone_instant_voice(request_data):
 
         print(f"Instant voice clone: {len(audio_bytes)} bytes of reference audio, lang={language_code}")
 
-        token = _gcp_access_token(credential)
+        try:
+            token = _gcp_access_token(credential)
+        except _FederatedConfigError as e:
+            return {"status": False, "message": str(e)}
         audio_b64 = base64.b64encode(audio_bytes).decode("utf-8")
 
         url = "https://texttospeech.googleapis.com/v1beta1/voices:generateVoiceCloningKey"
@@ -2313,7 +2354,10 @@ def invoke_music(request_data):
                     credential = json.loads(credential)
                 except json.JSONDecodeError:
                     return {"status": False, "message": "credential must be valid JSON"}
-            credentials = _google_credentials(credential, ["https://www.googleapis.com/auth/cloud-platform"])
+            try:
+                credentials = _google_credentials(credential, ["https://www.googleapis.com/auth/cloud-platform"])
+            except _FederatedConfigError as e:
+                return {"status": False, "message": str(e)}
     else:
         return {
             "status": False,
