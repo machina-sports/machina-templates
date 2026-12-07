@@ -106,3 +106,59 @@ def test_service_account_path_unchanged(monkeypatch, tmp_path):
     result = _upload(json.dumps(SA), tmp_path)
     assert result["status"] == "error"
     assert seen == [SA]
+
+
+class _FakeBlob:
+    def upload_from_file(self, f, content_type=None):
+        f.read()
+
+    def reload(self):
+        pass
+
+
+class _FakeClient:
+    def bucket(self, name):
+        return self
+
+    def blob(self, name):
+        return _FakeBlob()
+
+
+def _download_headers(monkeypatch, url):
+    seen = []
+
+    class _Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"\x89PNG"
+
+    def fake_urlopen(req, *a, **k):
+        seen.append({k.lower(): v for k, v in req.header_items()})
+        return _Resp()
+
+    monkeypatch.setattr(mod.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(mod.storage.Client, "from_service_account_json", staticmethod(lambda path: _FakeClient()))
+    result = mod.invoke_upload(
+        {"headers": {"api_key": json.dumps(SA), "bucket_name": "b"}, "params": {"image_path": url}}
+    )
+    assert result["status"] is True, result
+    assert len(seen) == 1
+    return seen[0]
+
+
+def test_instagram_cdn_download_sends_browser_headers_and_referer(monkeypatch):
+    headers = _download_headers(monkeypatch, "https://scontent.cdninstagram.com/v/t51/x.jpg")
+    assert headers["user-agent"].startswith("Mozilla/5.0 (")
+    assert headers["referer"] == "https://www.instagram.com/"
+    assert headers["accept"].startswith("image/")
+
+
+def test_other_hosts_get_no_instagram_referer(monkeypatch):
+    headers = _download_headers(monkeypatch, "https://example.com/x.jpg")
+    assert headers["user-agent"].startswith("Mozilla/5.0 (")
+    assert "referer" not in headers

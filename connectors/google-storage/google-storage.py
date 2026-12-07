@@ -244,9 +244,23 @@ def invoke_upload(request_data):
                     source_blob = source_bucket.blob(source_blob_name)
                     source_blob.download_to_filename(download_temp_path)
                 else:
-                    req = urllib.request.Request(
-                        file_input, headers={"User-Agent": "Mozilla/5.0"}
-                    )
+                    # Instagram/Facebook CDN 403s minimal/bot-like agents, so send a
+                    # full browser User-Agent and (for IG/FB hosts) an instagram.com
+                    # Referer — otherwise the download 403s, the upload silently
+                    # aborts, and the archived frame never exists (dead image_url).
+                    _dl_headers = {
+                        "User-Agent": (
+                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                            "AppleWebKit/537.36 (KHTML, like Gecko) "
+                            "Chrome/125.0.0.0 Safari/537.36"
+                        ),
+                        "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+                        "Accept-Language": "en-US,en;q=0.9",
+                    }
+                    if ("cdninstagram" in file_input or "fbcdn" in file_input
+                            or "instagram" in file_input):
+                        _dl_headers["Referer"] = "https://www.instagram.com/"
+                    req = urllib.request.Request(file_input, headers=_dl_headers)
                     with urllib.request.urlopen(req) as response:
                         with open(download_temp_path, "wb") as f:
                             f.write(response.read())
