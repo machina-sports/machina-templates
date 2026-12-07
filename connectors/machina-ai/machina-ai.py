@@ -782,10 +782,17 @@ class RuntimeFacade:
         credential, project = pair.get("credential"), pair.get("project")
         credential_valid = isinstance(credential, str) and bool(credential.strip())
         if isinstance(credential, Mapping):
-            credential_valid = credential.get("type") == "service_account" and all(
-                isinstance(credential.get(field), str) and credential[field].strip()
-                for field in ("private_key", "client_email", "token_uri")
-            )
+            def present(field: str) -> bool:
+                value = credential.get(field)
+                return bool(value.strip()) if isinstance(value, str) else (
+                    field == "credential_source" and isinstance(value, Mapping) and bool(value)
+                )
+
+            required = {
+                "service_account": ("private_key", "client_email", "token_uri"),
+                "external_account": ("audience", "subject_token_type", "token_url", "credential_source"),
+            }.get(credential.get("type"))
+            credential_valid = required is not None and all(present(field) for field in required)
         if not (credential_valid and isinstance(project, str) and project.strip()):
             raise RouterError("credential_invalid", "The operator-bound Vertex credential is invalid.", details={"vault_bound": True})
         return {"credential": credential, "project": project}
@@ -1611,11 +1618,29 @@ class ProviderAdapter:
         raise RouterError("unsupported_capability", "This provider does not support music generation through the router.")
 
 
+def _google_credentials(info: Dict[str, Any], scopes: Optional[List[str]] = None) -> Any:
+    """Build google.auth credentials from a parsed credential config.
+
+    A workload identity federation config (``type: external_account``) is
+    built directly from the config; ``google.auth.load_credentials_from_dict``
+    is avoided because it resolves the project (token and network calls) while
+    building. Any other type takes the service-account path.
+    """
+    if info.get("type") == "external_account":
+        identity_pool = importlib.import_module("google.auth.identity_pool")
+        return identity_pool.Credentials.from_info(info, scopes=scopes)
+    service_account = importlib.import_module("google.oauth2.service_account")
+    if scopes is None:
+        return service_account.Credentials.from_service_account_info(info)
+    return service_account.Credentials.from_service_account_info(info, scopes=scopes)
+
+
 def _vertex_service_account_credentials(credential: Any) -> Any:
-    """Build google.auth service-account credentials from a router credential.
+    """Build google.auth credentials from a router credential.
 
     Shared by the Gemini (``vertex_ai``) and Claude (``vertex_anthropic``)
-    routes, which authenticate to Vertex with the same service-account JSON.
+    routes, which authenticate to Vertex with the same credential JSON
+    (a service-account key or a workload identity federation config).
     Returns ``None`` when nothing is configured (ADC is used) and passes an
     already-built credentials object through unchanged.
     """
@@ -1625,14 +1650,10 @@ def _vertex_service_account_credentials(credential: Any) -> Any:
         return credential
     try:
         info = json.loads(credential) if isinstance(credential, (str, bytes)) else dict(credential)
-        service_account = importlib.import_module("google.oauth2.service_account")
         # Unscoped service-account credentials fail token refresh with
         # "invalid_scope" on clients that do not apply default scopes
         # (VertexAIEmbeddings, unlike ChatVertexAI).
-        return service_account.Credentials.from_service_account_info(
-            info,
-            scopes=["https://www.googleapis.com/auth/cloud-platform"],
-        )
+        return _google_credentials(info, ["https://www.googleapis.com/auth/cloud-platform"])
     except Exception:
         raise RouterError("credential_invalid", "The configured Vertex credential is invalid.")
 
@@ -2827,10 +2848,8 @@ class GoogleSpeechAdapter(ProviderAdapter):
             credential = route.credentials.get("credential")
             if credential:
                 info = json.loads(credential) if isinstance(credential, str) else credential
-                service_account = importlib.import_module("google.oauth2.service_account")
-                client_kwargs["credentials"] = service_account.Credentials.from_service_account_info(
-                    info,
-                    scopes=["https://www.googleapis.com/auth/cloud-platform"],
+                client_kwargs["credentials"] = _google_credentials(
+                    info, ["https://www.googleapis.com/auth/cloud-platform"]
                 )
             client = speech.SpeechClient(**client_kwargs)
             audio = speech.RecognitionAudio(content=path.read_bytes())

@@ -2,6 +2,8 @@ from google import genai
 
 from google.genai import types
 
+from google.auth import identity_pool
+
 from google.oauth2 import service_account
 
 from langchain_google_genai import ChatGoogleGenerativeAI
@@ -41,6 +43,21 @@ from urllib.parse import urlparse
 
 OMNI_VIDEO_MODEL_PREFIX = "gemini-omni"
 OMNI_DEFAULT_VIDEO_MODEL = "gemini-omni-flash-preview"
+
+
+def _google_credentials(info, scopes=None):
+    """Build google.auth credentials from a parsed credential config.
+
+    A workload identity federation config (``type: external_account``) is
+    built directly from the config; ``google.auth.load_credentials_from_dict``
+    is avoided because it resolves the project (token and network calls) while
+    building. Any other type takes the service-account path.
+    """
+    if info.get("type") == "external_account":
+        return identity_pool.Credentials.from_info(info, scopes=scopes)
+    if scopes is None:
+        return service_account.Credentials.from_service_account_info(info)
+    return service_account.Credentials.from_service_account_info(info, scopes=scopes)
 
 
 def _as_bool(value, default=False):
@@ -511,9 +528,7 @@ def invoke_prompt(params):
                         }
 
                 # Create credentials from service account info
-                credentials = service_account.Credentials.from_service_account_info(
-                    credential
-                )
+                credentials = _google_credentials(credential)
                 credentials_source = "provided service account credentials"
 
             additional_headers = {}
@@ -596,9 +611,7 @@ def invoke_embedding(params):
                     credential = json.loads(credential)
                 except json.JSONDecodeError as e:
                     return {"status": False, "message": f"credential must be valid JSON: {e}"}
-            credentials = service_account.Credentials.from_service_account_info(
-                credential, scopes=["https://www.googleapis.com/auth/cloud-platform"]
-            )
+            credentials = _google_credentials(credential, ["https://www.googleapis.com/auth/cloud-platform"])
 
         kwargs = {"model_name": model_name}
         if project_id:
@@ -677,10 +690,7 @@ def invoke_image(request_data):
                     return {"status": False, "message": "credential must be valid JSON"}
             # genai.Client (unlike ChatVertexAI) doesn't apply default scopes to
             # raw service-account credentials, so calls fail with `invalid_scope`.
-            credentials = service_account.Credentials.from_service_account_info(
-                credential,
-                scopes=["https://www.googleapis.com/auth/cloud-platform"],
-            )
+            credentials = _google_credentials(credential, ["https://www.googleapis.com/auth/cloud-platform"])
     else:
         return {
             "status": False,
@@ -1089,7 +1099,7 @@ def invoke_search(request_data):
                     "status": False,
                     "message": "credential must be valid JSON string",
                 }
-        credentials = service_account.Credentials.from_service_account_info(credential)
+        credentials = _google_credentials(credential)
 
     if not project_id:
         return {"status": False, "message": "project_id is required."}
@@ -1737,10 +1747,7 @@ def invoke_tts(request_data):
             except json.JSONDecodeError:
                 return {"status": False, "message": "credential must be valid JSON"}
 
-        credentials = service_account.Credentials.from_service_account_info(
-            cred,
-            scopes=["https://www.googleapis.com/auth/cloud-platform"],
-        )
+        credentials = _google_credentials(cred, ["https://www.googleapis.com/auth/cloud-platform"])
         credentials.refresh(AuthRequest())
 
         # Build content text
@@ -1872,10 +1879,7 @@ def _gcp_access_token(credential):
         except json.JSONDecodeError:
             raise ValueError("credential must be valid JSON")
 
-    credentials = service_account.Credentials.from_service_account_info(
-        cred,
-        scopes=["https://www.googleapis.com/auth/cloud-platform"],
-    )
+    credentials = _google_credentials(cred, ["https://www.googleapis.com/auth/cloud-platform"])
     credentials.refresh(AuthRequest())
     return credentials.token
 
@@ -2309,10 +2313,7 @@ def invoke_music(request_data):
                     credential = json.loads(credential)
                 except json.JSONDecodeError:
                     return {"status": False, "message": "credential must be valid JSON"}
-            credentials = service_account.Credentials.from_service_account_info(
-                credential,
-                scopes=["https://www.googleapis.com/auth/cloud-platform"],
-            )
+            credentials = _google_credentials(credential, ["https://www.googleapis.com/auth/cloud-platform"])
     else:
         return {
             "status": False,

@@ -85,12 +85,16 @@ def _load_google_genai_with_stubs(generate_content_response):
         Credentials=SimpleNamespace(from_service_account_info=MagicMock())
     )
     fake_oauth2 = SimpleNamespace(service_account=fake_service_account)
-    fake_google = SimpleNamespace(genai=fake_genai, oauth2=fake_oauth2)
+    fake_identity_pool = SimpleNamespace(Credentials=MagicMock())
+    fake_auth = SimpleNamespace(identity_pool=fake_identity_pool)
+    fake_google = SimpleNamespace(genai=fake_genai, oauth2=fake_oauth2, auth=fake_auth)
     image_module = MagicMock()
     modules = {
         "google": fake_google,
         "google.genai": fake_genai,
         "google.genai.types": fake_types,
+        "google.auth": fake_auth,
+        "google.auth.identity_pool": fake_identity_pool,
         "google.oauth2": fake_oauth2,
         "google.oauth2.service_account": fake_service_account,
         "langchain_google_genai": SimpleNamespace(ChatGoogleGenerativeAI=MagicMock()),
