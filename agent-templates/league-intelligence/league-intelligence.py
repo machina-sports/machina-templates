@@ -72,6 +72,25 @@ _TEAM_STOPWORDS = {"fc", "afc", "cf", "sc", "the", "and", "club", "de", "ac", "s
 # Provider spellings that share no tokens, per league (an alias like "spurs" means a
 # different team in each sport). Keys and values are slugs.
 _SOCCER_ALIASES = {
+    # API-Football short names -> the full club name, so both providers mint one slug
+    "brighton": "brighton-hove-albion",
+    "leeds": "leeds-united",
+    "newcastle": "newcastle-united",
+    "tottenham": "tottenham-hotspur",
+    "west-ham": "west-ham-united",
+    "coventry": "coventry-city",
+    "ipswich": "ipswich-town",
+    "leicester": "leicester-city",
+    "norwich": "norwich-city",
+    "luton": "luton-town",
+    "sheffield-utd": "sheffield-united",
+    "hull": "hull-city",
+    "stoke": "stoke-city",
+    "swansea": "swansea-city",
+    "cardiff": "cardiff-city",
+    "birmingham": "birmingham-city",
+    "olympiakos-piraeus": "olympiacos",
+    "club-brugge-kv": "club-brugge",
     "wolves": "wolverhampton-wanderers",
     "spurs": "tottenham-hotspur",
     "man-utd": "manchester-united",
@@ -130,10 +149,15 @@ def _slugify(name: Any) -> str:
     return re.sub(r"[\s-]+", "-", ascii_str).strip("-") or "unknown"
 
 
-def _team_tokens(name: Any, league: str | None = None) -> frozenset[str]:
+def canonical_slug(name: Any, league: str | None = None) -> str:
+    """Provider-independent team slug: league alias applied, filler words ("AFC", "FC") dropped."""
     slug = _slugify(name)
     slug = _TEAM_ALIASES.get(league or "", {}).get(slug, slug)
-    return frozenset(t for t in slug.split("-") if t and t not in _TEAM_STOPWORDS)
+    return "-".join(t for t in slug.split("-") if t and t not in _TEAM_STOPWORDS) or "unknown"
+
+
+def _team_tokens(name: Any, league: str | None = None) -> frozenset[str]:
+    return frozenset(canonical_slug(name, league).split("-")) - {"unknown"}
 
 
 def team_matches(a: Any, b: Any, league: str | None = None) -> bool:
@@ -194,12 +218,13 @@ def _public_league(profile: dict[str, Any]) -> dict[str, Any]:
 
 def team_urn(profile: dict[str, Any], name: Any) -> str:
     # shortcut: scoped by league code, so a club in EPL and UCL gets two URNs; a cross-competition team crosswalk unifies them later.
-    return f"urn:machina:sport:{profile['sport']}:team:{_slugify(name)}:{profile['code']}"
+    return f"urn:machina:sport:{profile['sport']}:team:{canonical_slug(name, profile['key'])}:{profile['code']}"
 
 
 def event_urn(profile: dict[str, Any], home: Any, away: Any, start: Any) -> str:
     day = re.sub(r"[^0-9]", "", _text(start))[:8] or "00000000"
-    return f"urn:machina:sport:{profile['sport']}:event:{_slugify(home)}-vs-{_slugify(away)}:{day}:{profile['code']}"
+    return (f"urn:machina:sport:{profile['sport']}:event:{canonical_slug(home, profile['key'])}-vs-"
+            f"{canonical_slug(away, profile['key'])}:{day}:{profile['code']}")
 
 
 def parse_event_urn(urn: Any) -> dict[str, str] | None:
@@ -357,6 +382,10 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
         match = next((e for e in espn_events if _same_fixture(a, e, profile["key"])), None)
         if match:
             used_espn.add(match["event_id"])
+            for q in ("home", "away"):
+                if canonical_slug(a[q]["name"], profile["key"]) != canonical_slug(match[q]["name"], profile["key"]):
+                    # same team, two slugs: the URN would change with the provider that answers
+                    warnings.append(f"No shared canonical name for {a[q]['name']!r} / {match[q]['name']!r}; add a league alias.")
         events.append(_canonical(profile, a, "api_football", match, "espn", day))
     for e in espn_events:
         if e["event_id"] not in used_espn:

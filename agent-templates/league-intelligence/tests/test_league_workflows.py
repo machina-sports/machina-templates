@@ -87,12 +87,20 @@ def test_soccer_fixture_carries_both_provider_ids_and_api_football_identity():
                espn={"events": [_espn_event("999", "Brighton & Hove Albion", "Everton"),
                                 _espn_event("555", "Real Madrid", "Getafe", competition="la-liga")]})
     event = data["event"]
-    assert event["event_urn"] == "urn:machina:sport:soccer:event:brighton-vs-everton:20261213:eng"
+    assert event["event_urn"] == "urn:machina:sport:soccer:event:brighton-hove-albion-vs-everton:20261213:eng"
     assert event["provider_ids"] == {"api_football": "111", "espn": "999"}
     assert event["teams"][0]["provider_ids"] == {"api_football": "1", "espn": "10"}
     assert event["identity_basis"] == "api_football"
     assert data["provenance"]["status"] == "ok"
     assert data["provenance"]["commercial_use"] is False  # ESPN ids were used too
+
+
+def test_unlisted_spelling_pair_is_flagged_so_the_alias_table_can_grow():
+    data = run("build_events", league="ucl", date="2026-12-09",
+               af={"response": [_af_fixture(5, "Kairat", "Arsenal", day="2026-12-09")], "errors": []},
+               espn={"events": [_espn_event("6", "Kairat Almaty", "Arsenal", competition="champions-league", day="2026-12-09")]})
+    assert data["events"][0]["provider_ids"] == {"api_football": "5", "espn": "6"}
+    assert any("Kairat" in w and "add a league alias" in w for w in data["warnings"])
 
 
 def test_ambiguous_team_returns_candidates_not_a_guess():
@@ -127,7 +135,7 @@ def test_standings_and_injuries_attach_canonical_teams():
         {"rank": 5, "team": {"id": 51, "name": "Brighton"}, "points": 25, "goalsDiff": 4, "group": "Premier League", "form": "WWDLW",
          "all": {"played": 15, "win": 7, "draw": 4, "lose": 4}},
         {"rank": 6, "team": {"id": 45, "name": "Everton"}, "points": 24, "goalsDiff": 2, "all": {}}]]}}]})
-    assert [r["team"]["team_urn"] for g in st["groups"] for r in g["rows"]] == ["urn:machina:sport:soccer:team:brighton:eng"]
+    assert [r["team"]["team_urn"] for g in st["groups"] for r in g["rows"]] == ["urn:machina:sport:soccer:team:brighton-hove-albion:eng"]
     event = run("build_events", league="epl", date="2026-12-13", team="Brighton", require_team=True,
                 af={"response": [_af_fixture(111, "Brighton", "Everton")], "errors": []})["event"]
     inj = run("normalize_injuries", league="epl", event=event, af={"response": [

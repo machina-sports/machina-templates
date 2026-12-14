@@ -34,8 +34,11 @@ Brasileirão is refused by name: the BR competition sync was disabled on
 - Competition URNs for EPL and UCL match the World Cup connector registry.
 - Team: `urn:machina:sport:<sport>:team:<slug>:<league code>`. A club in both EPL and
   UCL gets two team URNs until a cross-competition team crosswalk exists.
-- Team names are matched across providers by token sets ("Brighton" = "Brighton &
-  Hove Albion"); a fixture that does not match keeps only the ids it has, with a warning.
+- Team slugs are provider-independent: a per-league alias table maps provider
+  spellings to one name ("Brighton" and "Brighton & Hove Albion" both mint
+  `brighton-hove-albion`; NFL/NBA accept ESPN abbreviations). When two providers
+  match the same team under different slugs, the response warns so the table can grow.
+- A fixture that does not match across providers keeps only the ids it has, with a warning.
 
 ## Known gaps
 
