@@ -1967,7 +1967,7 @@
         "properties": {
           "event_urn": {
             "type": "string",
-            "description": "urn:machina:sport:<sport>:event:<home>-vs-<away>:<scope>:<league code>; scope is the season for soccer (survives postponement) and the ESPN schedule day for NFL/NBA."
+            "description": "urn:machina:sport:<sport>:event:<home>-vs-<away>:<scope>:<league code>; scope is season + phase for soccer (e.g. 2026-league, 2026-r16; survives postponement) and the ESPN schedule day for NFL/NBA or an unknown soccer phase."
           },
           "competition_urn": {
             "type": "string"

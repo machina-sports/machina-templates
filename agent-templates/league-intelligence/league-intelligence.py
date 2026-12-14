@@ -237,22 +237,48 @@ def team_urn(profile: dict[str, Any], name: Any) -> str:
     return f"urn:machina:sport:{profile['sport']}:team:{canonical_slug(name, profile['key'])}:{profile['code']}"
 
 
-def event_urn(profile: dict[str, Any], home: Any, away: Any, start: Any, season: Any = "") -> str:
-    """Soccer: the home/away pairing is unique per league season, so the URN carries the season
-    and survives a postponement. NFL/NBA repeat pairings, so they keep the schedule day."""
+_PHASES = (  # API-Football round text -> competition phase; first match wins
+    ("regular season", "league"), ("league", "league"), ("knockout", "playoff"), ("qualifying", "qualifying"),
+    ("play-off", "qualifying-playoff"), ("round of 16", "r16"), ("8th finals", "r16"), ("quarter", "qf"),
+    ("semi", "sf"), ("final", "final"),
+)
+
+
+def soccer_phase(profile: dict[str, Any], round_text: Any, start: Any, season: Any = "") -> str:
+    """Competition phase, which a postponement does not change. Empty when it cannot be told."""
+    if profile["key"] == "epl":
+        return "league"  # one phase all season
+    text = _text(round_text).lower()
+    for needle, phase in _PHASES:
+        if needle in text:
+            return phase
+    if text:
+        return ""
+    # ESPN carries no round for UCL: only the league phase (Sep-Jan) can be told from the date
+    year = int(_text(season) or profile["api_football"]["season"])
+    day = _text(start)[:10]
+    return "league" if f"{year}-09-01" <= day < f"{year + 1}-02-01" else ""
+
+
+def event_urn(profile: dict[str, Any], home: Any, away: Any, start: Any, season: Any = "", round_text: Any = "") -> str:
+    """Soccer: a home/away pairing happens once per competition phase, so the URN carries
+    season + phase and survives a postponement (UCL league phase, play-off, R16 and final stay
+    apart). NFL/NBA repeat pairings, and a soccer phase that cannot be told, keep the day."""
     day = re.sub(r"[^0-9]", "", _text(start))[:8] or "00000000"
     if profile["sport"] == "soccer":
-        day = _text(season) or profile["api_football"]["season"]
+        season = _text(season) or profile["api_football"]["season"]
+        phase = soccer_phase(profile, round_text, start, season)
+        day = f"{season}-{phase}" if phase else day
     return (f"urn:machina:sport:{profile['sport']}:event:{canonical_slug(home, profile['key'])}-vs-"
             f"{canonical_slug(away, profile['key'])}:{day}:{profile['code']}")
 
 
 def parse_event_urn(urn: Any) -> dict[str, str] | None:
-    m = re.fullmatch(r"urn:machina:sport:([a-z-]+):event:([a-z0-9-]+)-vs-([a-z0-9-]+):(\d{8}|\d{4}):([a-z]+)", _text(urn))
+    m = re.fullmatch(r"urn:machina:sport:([a-z-]+):event:([a-z0-9-]+)-vs-([a-z0-9-]+):(\d{8}|\d{4}-[a-z0-9-]+):([a-z]+)", _text(urn))
     if not m:
         return None
     _, home, away, day, code = m.groups()
-    season = day if len(day) == 4 else ""
+    season = day[:4] if "-" in day else ""
     return {"home": home.replace("-", " "), "away": away.replace("-", " "), "season": season,
             "date": "" if season else f"{day[:4]}-{day[4:6]}-{day[6:]}", "code": code}
 
@@ -382,7 +408,8 @@ def _canonical(profile, primary, primary_src, other, other_src, day="", season="
     return {
         # URN day = the schedule day the event was fetched under, so an event_urn always
         # re-resolves through the same provider day (late NFL/NBA games start after 00:00 UTC).
-        "event_urn": event_urn(profile, primary["home"]["name"], primary["away"]["name"], day or primary["start"], season),
+        "event_urn": event_urn(profile, primary["home"]["name"], primary["away"]["name"], day or primary["start"], season,
+                               primary["round"]),
         "competition_urn": profile["urn"],
         "name": f"{primary['home']['name']} vs {primary['away']['name']}",
         "start_time": primary["start"], "status": primary["status"],

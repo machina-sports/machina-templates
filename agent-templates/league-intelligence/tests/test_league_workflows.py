@@ -87,7 +87,7 @@ def test_soccer_fixture_carries_both_provider_ids_and_api_football_identity():
                espn={"events": [_espn_event("999", "Brighton & Hove Albion", "Everton"),
                                 _espn_event("555", "Real Madrid", "Getafe", competition="la-liga")]})
     event = data["event"]
-    assert event["event_urn"] == "urn:machina:sport:soccer:event:brighton-hove-albion-vs-everton:2026:eng"
+    assert event["event_urn"] == "urn:machina:sport:soccer:event:brighton-hove-albion-vs-everton:2026-league:eng"
     assert event["provider_ids"] == {"api_football": "111", "espn": "999"}
     assert event["teams"][0]["provider_ids"] == {"api_football": "1", "espn": "10"}
     assert event["identity_basis"] == "api_football"
@@ -134,7 +134,7 @@ def test_event_urn_round_trips_through_plan_request():
 
 
 def test_season_scoped_soccer_urn_resolves_without_a_day_and_keeps_home_away():
-    urn = "urn:machina:sport:soccer:event:arsenal-vs-everton:2026:eng"
+    urn = "urn:machina:sport:soccer:event:arsenal-vs-everton:2026-league:eng"
     plan = run("plan_request", event_urn=urn, require_team=True)
     assert (plan["league_key"], plan["date"], plan["af_season"]) == ("epl", "", "2026")
     season = {"response": [_af_fixture(1, "Everton", "Arsenal", day="2026-09-20"), _af_fixture(2, "Arsenal", "Everton", day="2027-03-01")], "errors": []}
@@ -150,6 +150,25 @@ def test_season_scoped_soccer_urn_resolves_without_a_day_and_keeps_home_away():
 def test_unserved_plans_carry_the_reason_the_gateway_maps_to_4xx(params, reason):
     plan = run("plan_request", require_team=True, **params)
     assert plan["provenance"]["reason_code"] == reason and plan["provenance"]["commercial_use"] is False
+
+
+def test_a_whole_ucl_season_never_mints_one_urn_twice():
+    season = {"response": [
+        _af_fixture(1, "Arsenal", "Bayern Munich", day="2026-10-21") | {"league": {"round": "League Stage - 3"}},
+        _af_fixture(2, "Arsenal", "Bayern Munich", day="2027-02-17") | {"league": {"round": "Knockout Round Play-offs"}},
+        _af_fixture(3, "Bayern Munich", "Arsenal", day="2027-02-24") | {"league": {"round": "Knockout Round Play-offs"}},
+        _af_fixture(4, "Arsenal", "Bayern Munich", day="2027-05-29") | {"league": {"round": "Final"}},
+        _af_fixture(5, "Arsenal", "Bayern Munich", day="2027-03-10") | {"league": {"round": "Some New Round"}},
+    ], "errors": []}
+    urns = [e["event_urn"] for e in run("build_events", league="ucl", date="", season="2026", af=season)["events"]]
+    assert len(urns) == len(set(urns)) == 5
+    assert "urn:machina:sport:soccer:event:arsenal-vs-bayern-munich:20270310:uefa" in urns  # unknown phase keeps the day
+
+
+def test_espn_only_ucl_knockout_falls_back_to_the_day():
+    espn = {"events": [_espn_event("7", "Arsenal", "Bayern Munich", competition="champions-league", day="2027-03-10")]}
+    event = run("build_events", league="ucl", date="2027-03-10", espn=espn)["events"][0]
+    assert event["event_urn"].endswith(":20270310:uefa")
 
 
 def test_brasileirao_and_unknown_leagues_are_refused():
