@@ -345,6 +345,11 @@ def _af_rows(raw: Any, warnings: list[str]) -> list[Any]:
     return rows if isinstance(rows, list) else []
 
 
+def _af_answered(raw: Any) -> bool:
+    """API-Football answered when it returned a row list without errors, even an empty one."""
+    return isinstance(raw, dict) and isinstance(raw.get("response"), list) and not raw.get("errors")
+
+
 def _af_events(rows: list[Any]) -> list[dict[str, Any]]:
     out = []
     for f in rows:
@@ -584,11 +589,12 @@ def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
             target["injuries"].append({"player": player["name"], "status": _text(player.get("type")) or None,
                                        "reason": _text(player.get("reason")) or None,
                                        "provider_ids": {"api_football": _text(player.get("id"))}})
-    if af_rows:
+    # an answered feed with no rows is an empty success: nobody reported, not a provider failure
+    if _af_answered(params.get("af")):
         used.append("api-football")
     espn = params.get("espn") if isinstance(params.get("espn"), dict) else {}
     # the FPL feed only covers the Premier League
-    if not used and profile["key"] != "ucl":
+    if not used and profile["key"] != "ucl" and isinstance(espn.get("teams"), list):
         source = "fpl" if profile["sport"] == "soccer" else "espn"
         for team in espn.get("teams") or []:
             tname = team.get("team") if isinstance(team.get("team"), str) else (team.get("team") or {}).get("name")
@@ -602,7 +608,7 @@ def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
                     "return_date": _text(p.get("return_date")) or None,
                     "provider_ids": {source: _text(p.get("athlete_id") or p.get("id"))},
                 })
-            used.append(source)
+        used.append(source)
     used = sorted(set(used))
     warnings += [] if used else ["No injury feed answered for this fixture."]
     return {"status": True, "data": {"teams": out, "sources": used,
