@@ -78,7 +78,8 @@ _TEAM_ALIASES = {
     "bayern-munchen": "bayern-munich",
     "psg": "paris-saint-germain",
 }
-_SEPARATORS = (" vs. ", " vs ", " v ", " x ", " @ ", " at ", " - ")
+# whole-word separators only: "Patriots at Jets" must not split inside "Patriots"
+_LABEL_SPLIT = re.compile(r"\s+(?:vs\.?|v|x|@|at|-)\s+", re.IGNORECASE)
 
 
 def _params(request_data: dict[str, Any]) -> dict[str, Any]:
@@ -187,13 +188,8 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
         league_key = league_key or parsed["code"]
     event_text = _text(params.get("event"))
     if event_text and not team:
-        for sep in _SEPARATORS:
-            if sep in f" {event_text.lower()} ":
-                idx = event_text.lower().find(sep.strip())
-                team, opponent = event_text[:idx].strip(), event_text[idx + len(sep.strip()):].strip()
-                break
-        else:
-            team = event_text
+        parts = _LABEL_SPLIT.split(event_text, maxsplit=1)
+        team, opponent = parts[0].strip(), (parts[1].strip() if len(parts) > 1 else opponent)
     excluded = next((msg for k, msg in EXCLUDED_LEAGUES.items() if k in _slugify(league_key)), None)
     profile = None if excluded else league_profile(league_key)
     if excluded:
