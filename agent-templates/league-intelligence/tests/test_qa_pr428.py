@@ -69,7 +69,8 @@ def test_q05_postponed_keeps_urn():
 def test_q06_af_errors_provenance_hides_source():
     r = run("build_events", league="epl", date="2026-12-13", team="Arsenal", require_team=True,
             af={"response": [af_fx(111, "Arsenal", "Everton")], "errors": {"requests": "limit"}})
-    assert r["event"]["identity_basis"] != "api_football" or "api-football" in r["sources"]
+    # changed from the QA original: ["identity_basis"] -> .get(); the fix drops the errored body, so no event is returned
+    assert r["event"].get("identity_basis") != "api_football" or "api-football" in r["sources"]
 
 # Q-07 disclaimer missing from every response (WC workflows emit it)
 @pytest.mark.parametrize("wf", sorted((ROOT / "workflows").glob("*.yml")), ids=lambda p: p.name)
