@@ -1,0 +1,257 @@
+workflow:
+  name: league-get-event-context
+  title: League Intelligence - Match Context
+  description: |
+    Match Context for one fixture: the canonical event (event_urn + provider ids),
+    both teams' table rows and form, and their absences, with per-response provenance
+    (source + commercial_use). Market links are not included yet.
+
+  context-variables:
+    debugger:
+      enabled: true
+    api-football:
+      x-apisports-key: $TEMP_CONTEXT_VARIABLE_API_FOOTBALL_API_KEY
+  inputs:
+    league: "$.get('league', '')"
+    event_urn: "$.get('event_urn', '')"
+    event: "$.get('event', '')"
+    team: "$.get('team', '')"
+    opponent: "$.get('opponent', '')"
+    date: "$.get('date', '')"
+    season: "$.get('season', '')"
+  outputs:
+    league: "$.get('plan', {}).get('league', {})"
+    event_context: "$.get('context', {}).get('event_context', {})"
+    event_urn: "$.get('resolved', {}).get('event', {}).get('event_urn', '')"
+    candidates: "$.get('resolved', {}).get('candidates', [])"
+    provenance: "$.get('context', {}).get('provenance') or {'mode': 'live', 'status': 'unavailable', 'as_of': None, 'sources': [], 'commercial_use': False}"
+    warnings: "$.get('plan', {}).get('warnings', []) + $.get('resolved', {}).get('warnings', []) + $.get('standings', {}).get('warnings', []) + $.get('injuries', {}).get('warnings', [])"
+    workflow-status: "'executed' if $.get('context', {}).get('event_context') else 'skipped'"
+  tasks:
+    - type: connector
+      name: plan-request
+      description: Map the selector (league + team/opponent/date, or event_urn) to provider anchors; refuses leagues not served.
+      connector:
+        name: league-intelligence
+        command: plan_request
+      inputs:
+        league: "$.get('league', '')"
+        event_urn: "$.get('event_urn', '')"
+        event: "$.get('event', '')"
+        team: "$.get('team', '')"
+        opponent: "$.get('opponent', '')"
+        date: "$.get('date', '')"
+        season: "$.get('season', '')"
+        require_team: "True"
+      outputs:
+        # runner strips our connector's {status,data} envelope -> $ is the data.
+        plan: "$"
+    - type: connector
+      name: fetch-fixtures-af
+      description: Soccer fixtures for the day from API-Football (identity basis for EPL/UCL).
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('af_league', '') != ''"
+      continue_on_error: true
+      connector:
+        name: api-football
+        command: get-fixtures
+      inputs:
+        league: "$.get('plan', {}).get('af_league')"
+        season: "$.get('plan', {}).get('af_season')"
+        date: "$.get('plan', {}).get('date')"
+      outputs:
+        af_fixtures: "$"
+    - type: connector
+      name: fetch-events-espn-football
+      description: ESPN soccer events for the day (sports-skills), used to attach ESPN ids.
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_football
+      inputs:
+        command: "'get_daily_schedule'"
+        date: "$.get('plan', {}).get('date')"
+      outputs:
+        espn_events: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-events-espn-nfl
+      description: NFL scoreboard for the day (sports-skills/ESPN).
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nfl'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nfl
+      inputs:
+        command: "'get_scoreboard'"
+        date: "$.get('plan', {}).get('date')"
+      outputs:
+        espn_events: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-events-espn-nba
+      description: NBA scoreboard for the day (sports-skills/ESPN).
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nba'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nba
+      inputs:
+        command: "'get_scoreboard'"
+        date: "$.get('plan', {}).get('date')"
+      outputs:
+        espn_events: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: build-events
+      description: Merge provider fixtures into canonical events (event_urn, team URNs, provider ids) and apply the team filter.
+      connector:
+        name: league-intelligence
+        command: build_events
+      inputs:
+        league: "$.get('plan', {}).get('league_key', '')"
+        date: "$.get('plan', {}).get('date', '')"
+        af: "$.get('af_fixtures', {})"
+        espn: "$.get('espn_events', {})"
+        team: "$.get('plan', {}).get('team', '')"
+        opponent: "$.get('plan', {}).get('opponent', '')"
+        require_team: "True"
+      outputs:
+        resolved: "$"
+    - type: connector
+      name: fetch-standings-af
+      description: Soccer standings from API-Football.
+      condition: "$.get('resolved', {}).get('event') and $.get('plan', {}).get('served') and $.get('plan', {}).get('af_league', '') != ''"
+      continue_on_error: true
+      connector:
+        name: api-football
+        command: get-standings
+      inputs:
+        league: "$.get('plan', {}).get('af_league')"
+        season: "$.get('plan', {}).get('af_season')"
+      outputs:
+        af_standings: "$"
+        af_group_count: "len(((($.get('response') or [{}])[0] or {}).get('league', {}) or {}).get('standings', []) or [])"
+    - type: connector
+      name: fetch-standings-espn-football
+      description: Soccer standings fallback from sports-skills/ESPN when API-Football returns none.
+      condition: "$.get('resolved', {}).get('event') and $.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football' and $.get('af_group_count', 0) == 0"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_football
+      inputs:
+        command: "'get_season_standings'"
+        season_id: "$.get('plan', {}).get('espn_season_id')"
+      outputs:
+        espn_standings: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-standings-espn-nfl
+      description: NFL standings (sports-skills/ESPN).
+      condition: "$.get('resolved', {}).get('event') and $.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nfl'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nfl
+      inputs:
+        command: "'get_standings'"
+      outputs:
+        espn_standings: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-standings-espn-nba
+      description: NBA standings (sports-skills/ESPN).
+      condition: "$.get('resolved', {}).get('event') and $.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nba'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nba
+      inputs:
+        command: "'get_standings'"
+      outputs:
+        espn_standings: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: normalize-standings
+      description: Unify provider standings into groups of rows with canonical team URNs.
+      connector:
+        name: league-intelligence
+        command: normalize_standings
+      inputs:
+        league: "$.get('plan', {}).get('league_key', '')"
+        af: "$.get('af_standings', {})"
+        espn: "$.get('espn_standings', {})"
+        teams: "[t.get('name') for t in $.get('resolved', {}).get('event', {}).get('teams', [])]"
+      outputs:
+        standings: "$"
+    - type: connector
+      name: fetch-injuries-af
+      description: Fixture-scoped soccer injuries and suspensions from API-Football.
+      condition: "$.get('resolved', {}).get('event', {}).get('provider_ids', {}).get('api_football', '') != ''"
+      continue_on_error: true
+      connector:
+        name: api-football
+        command: get-injuries
+      inputs:
+        fixture: "$.get('resolved', {}).get('event', {}).get('provider_ids', {}).get('api_football')"
+      outputs:
+        af_injuries: "$"
+        af_injury_count: "len($.get('response') or [])"
+    - type: connector
+      name: fetch-injuries-fpl
+      description: Soccer availability fallback (sports-skills, FPL feed; Premier League only) when API-Football has no fixture-scoped injuries.
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football' and $.get('resolved', {}).get('event') and $.get('af_injury_count', 0) == 0"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_football
+      inputs:
+        command: "'get_missing_players'"
+        season_id: "$.get('plan', {}).get('espn_season_id')"
+      outputs:
+        espn_injuries: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-injuries-espn-nfl
+      description: NFL injury report (sports-skills/ESPN).
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nfl' and $.get('resolved', {}).get('event')"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nfl
+      inputs:
+        command: "'get_injuries'"
+      outputs:
+        espn_injuries: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-injuries-espn-nba
+      description: NBA injury report (sports-skills/ESPN).
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nba' and $.get('resolved', {}).get('event')"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nba
+      inputs:
+        command: "'get_injuries'"
+      outputs:
+        espn_injuries: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: normalize-injuries
+      description: Split the absence feed onto the two teams of the resolved fixture.
+      connector:
+        name: league-intelligence
+        command: normalize_injuries
+      inputs:
+        league: "$.get('plan', {}).get('league_key', '')"
+        event: "$.get('resolved', {}).get('event', {})"
+        af: "$.get('af_injuries', {})"
+        espn: "$.get('espn_injuries', {})"
+      outputs:
+        injuries: "$"
+    - type: connector
+      name: build-event-context
+      description: Assemble the Match Context and its provenance from the resolved event, standings and injuries.
+      connector:
+        name: league-intelligence
+        command: build_event_context
+      inputs:
+        event: "$.get('resolved', {}).get('event', {})"
+        event_sources: "$.get('resolved', {}).get('sources', [])"
+        standings: "$.get('standings', {})"
+        injuries: "$.get('injuries', {})"
+      outputs:
+        context: "$"

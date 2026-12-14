@@ -1,0 +1,139 @@
+"""League Intelligence workflows parse, wire their state correctly, and the connector logic holds."""
+
+from __future__ import annotations
+
+import importlib.util
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location("league_intelligence", ROOT / "league-intelligence.py")
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+WORKFLOWS = sorted((ROOT / "workflows").glob("*.yml"))
+GET_KEY = re.compile(r"\$\.get\('([^']+)'")
+
+
+def run(command, **params):
+    return getattr(MODULE, command)({"params": params})["data"]
+
+
+def load(path):
+    return yaml.safe_load(path.read_text(encoding="utf-8"))["workflow"]
+
+
+def test_install_lists_every_workflow_and_the_connector():
+    install = yaml.safe_load((ROOT / "_install.yml").read_text(encoding="utf-8"))
+    paths = {item["path"] for item in install["datasets"]}
+    assert paths == {"league-intelligence.yml"} | {f"workflows/{p.name}" for p in WORKFLOWS}
+    assert len(WORKFLOWS) == 5
+
+
+@pytest.mark.parametrize("path", WORKFLOWS, ids=lambda p: p.name)
+def test_workflow_name_matches_file_and_connector_commands_exist(path):
+    workflow = load(path)
+    assert workflow["name"] == path.stem
+    declared = {c["value"] for c in yaml.safe_load((ROOT / "league-intelligence.yml").read_text())["connector"]["commands"]}
+    for task in workflow["tasks"]:
+        if task["connector"]["name"] == "league-intelligence":
+            assert task["connector"]["command"] in declared
+            assert callable(getattr(MODULE, task["connector"]["command"]))
+
+
+@pytest.mark.parametrize("path", WORKFLOWS, ids=lambda p: p.name)
+def test_task_inputs_and_conditions_read_only_declared_state(path):
+    """A $.get on a key nobody put in the state silently returns its default."""
+    workflow = load(path)
+    state = set(workflow["inputs"])
+    for task in workflow["tasks"]:
+        reads = [task.get("condition", "")] + [str(v) for v in (task.get("inputs") or {}).values()]
+        for key in {k for text in reads for k in GET_KEY.findall(text)}:
+            assert key in state, (path.name, task["name"], key)
+        state |= set(task.get("outputs") or {})
+    for key in {k for v in workflow["outputs"].values() for k in GET_KEY.findall(str(v))}:
+        assert key in state, (path.name, "outputs", key)
+
+
+def _af_fixture(fid, home, away, day="2026-12-13"):
+    return {"fixture": {"id": fid, "date": f"{day}T15:00:00+00:00", "status": {"short": "NS"}, "venue": {"name": "Ground"}},
+            "league": {"round": "Regular Season - 16"},
+            "teams": {"home": {"id": 1, "name": home}, "away": {"id": 2, "name": away}}, "goals": {"home": None, "away": None}}
+
+
+def _espn_event(eid, home, away, competition="premier-league", day="2026-12-13"):
+    return {"id": eid, "status": "scheduled", "start_time": f"{day}T15:00Z", "competition": {"id": competition},
+            "competitors": [{"team": {"id": "10", "name": home}, "qualifier": "home"},
+                            {"team": {"id": "20", "name": away}, "qualifier": "away"}]}
+
+
+@pytest.mark.parametrize("a,b,same", [
+    ("Brighton", "Brighton & Hove Albion", True),
+    ("AFC Bournemouth", "Bournemouth", True),
+    ("Wolves", "Wolverhampton Wanderers", True),
+    ("Manchester City", "Manchester United", False),
+    ("49ers", "San Francisco 49ers", True),
+])
+def test_team_matching_across_provider_spellings(a, b, same):
+    assert MODULE.team_matches(a, b) is same
+
+
+def test_soccer_fixture_carries_both_provider_ids_and_api_football_identity():
+    data = run("build_events", league="epl", date="2026-12-13", team="Brighton", require_team=True,
+               af={"response": [_af_fixture(111, "Brighton", "Everton")], "errors": []},
+               espn={"events": [_espn_event("999", "Brighton & Hove Albion", "Everton"),
+                                _espn_event("555", "Real Madrid", "Getafe", competition="la-liga")]})
+    event = data["event"]
+    assert event["event_urn"] == "urn:machina:sport:soccer:event:brighton-vs-everton:20261213:eng"
+    assert event["provider_ids"] == {"api_football": "111", "espn": "999"}
+    assert event["teams"][0]["provider_ids"] == {"api_football": "1", "espn": "10"}
+    assert event["identity_basis"] == "api_football"
+    assert data["provenance"]["status"] == "ok"
+    assert data["provenance"]["commercial_use"] is False  # ESPN ids were used too
+
+
+def test_ambiguous_team_returns_candidates_not_a_guess():
+    data = run("build_events", league="epl", date="2026-12-13", team="Manchester", require_team=True,
+               af={"response": [_af_fixture(1, "Manchester City", "Fulham"), _af_fixture(2, "Manchester United", "Leeds")], "errors": []})
+    assert data["event"] == {}
+    assert len(data["candidates"]) == 2
+    assert data["provenance"]["status"] == "ambiguous"
+    assert data["provenance"]["commercial_use"] is True
+
+
+def test_event_urn_round_trips_through_plan_request():
+    urn = "urn:machina:sport:basketball:event:brooklyn-nets-vs-boston-celtics:20261213:nba"
+    plan = run("plan_request", event_urn=urn, require_team=True)
+    assert (plan["league_key"], plan["date"], plan["espn_command"]) == ("nba", "2026-12-13", "invoke_nba")
+    rebuilt = run("build_events", league="nba", date=plan["date"], team=plan["team"], opponent=plan["opponent"], require_team=True,
+                  espn={"events": [{"id": "1", "start_time": "2026-12-14T00:30Z", "status": "scheduled",
+                                    "competitors": [{"team": {"id": "17", "name": "Brooklyn Nets"}, "home_away": "home"},
+                                                    {"team": {"id": "2", "name": "Boston Celtics"}, "home_away": "away"}]}]})
+    assert rebuilt["event"]["event_urn"] == urn  # day comes from the schedule day, not the UTC start
+
+
+def test_brasileirao_and_unknown_leagues_are_refused():
+    assert run("plan_request", league="brasileirao", team="Flamengo")["served"] is False
+    assert "2026-10-19" in run("plan_request", league="brasileirao", team="Flamengo")["warnings"][0]
+    assert run("plan_request", league="mls", team="x")["served"] is False
+    assert run("build_events", league="")["provenance"]["status"] == "unavailable"
+
+
+def test_standings_and_injuries_attach_canonical_teams():
+    st = run("normalize_standings", league="epl", teams=["Brighton"], af={"response": [{"league": {"standings": [[
+        {"rank": 5, "team": {"id": 51, "name": "Brighton"}, "points": 25, "goalsDiff": 4, "group": "Premier League", "form": "WWDLW",
+         "all": {"played": 15, "win": 7, "draw": 4, "lose": 4}},
+        {"rank": 6, "team": {"id": 45, "name": "Everton"}, "points": 24, "goalsDiff": 2, "all": {}}]]}}]})
+    assert [r["team"]["team_urn"] for g in st["groups"] for r in g["rows"]] == ["urn:machina:sport:soccer:team:brighton:eng"]
+    event = run("build_events", league="epl", date="2026-12-13", team="Brighton", require_team=True,
+                af={"response": [_af_fixture(111, "Brighton", "Everton")], "errors": []})["event"]
+    inj = run("normalize_injuries", league="epl", event=event, af={"response": [
+        {"player": {"id": 7, "name": "A Player", "type": "Missing Fixture", "reason": "Knee"}, "team": {"id": 51, "name": "Brighton"}}]})
+    assert [len(t["injuries"]) for t in inj["teams"]] == [1, 0]
+    ctx = run("build_event_context", event=event, event_sources=["api-football"], standings=st, injuries=inj)
+    home = ctx["event_context"]["teams"][0]
+    assert home["form"] == "WWDLW" and home["table"]["rank"] == 5
+    assert ctx["event_context"]["context_coverage"] == {"table": "partial", "injuries": "available", "markets": "unavailable"}
+    assert ctx["provenance"]["commercial_use"] is True

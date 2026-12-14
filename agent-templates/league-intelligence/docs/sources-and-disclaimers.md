@@ -1,0 +1,56 @@
+# Sources and Disclaimers
+
+League Intelligence serves EPL, UCL, NFL and NBA live (no archive, no document
+cache). Every response carries `provenance`: the sources used, each with
+`commercial_use`, and a response-level `commercial_use` that is true only when
+every source allows it.
+
+## Source per league
+
+| League | Identity basis | Schedule / resolve | Standings | Injuries |
+|---|---|---|---|---|
+| EPL (`epl`) | API-Football | API-Football + ESPN ids | API-Football, ESPN fallback | API-Football (fixture), FPL fallback |
+| UCL (`ucl`) | API-Football | API-Football + ESPN ids | API-Football, ESPN fallback | API-Football (fixture) |
+| NFL (`nfl`) | ESPN | ESPN | ESPN | ESPN injury report |
+| NBA (`nba`) | ESPN | ESPN | ESPN | ESPN injury report |
+
+| Source | `commercial_use` | Basis |
+|---|---|---|
+| `api-football` | true | Machina API-Football subscription; source of truth for soccer, as in World Cup Intelligence |
+| `sports-skills/espn` | false | Public ESPN data; the sports-skills package marks it `commercial_use: false` |
+| `sports-skills/fpl` | false | Fantasy Premier League availability feed; public, not licensed for resale |
+
+When API-Football does not answer, soccer falls back to ESPN: the response says
+so in `warnings`, `identity_basis` is `espn`, and `commercial_use` is false.
+
+Brasileirão is refused by name: the BR competition sync was disabled on
+2026-10-19 because of the betting MP.
+
+## Identity
+
+- Event: `urn:machina:sport:<sport>:event:<home>-vs-<away>:<yyyymmdd>:<league code>`,
+  the same shape as World Cup Intelligence. The day is the provider schedule day,
+  so an `event_urn` always re-resolves through the same day.
+- Competition URNs for EPL and UCL match the World Cup connector registry.
+- Team: `urn:machina:sport:<sport>:team:<slug>:<league code>`. A club in both EPL and
+  UCL gets two team URNs until a cross-competition team crosswalk exists.
+- Team names are matched across providers by token sets ("Brighton" = "Brighton &
+  Hove Albion"); a fixture that does not match keeps only the ids it has, with a warning.
+
+## Known gaps
+
+- Market links are not part of Match Context yet (`context_coverage.markets: unavailable`).
+- An empty injury list means the feed listed nobody, not a fit squad.
+- Lookup by provider id alone (without league + date) is not supported; there is no cache to search.
+
+## Price (proposal, not active)
+
+Nothing is priced in `openapi-import-source.json`. Proposal for when the
+data-rights decision (owner: André) is taken: $0.01 per call, service
+`match-context`, the same as the World Cup Match Context, billed only when
+`provenance.commercial_use` is true. Answers built on ESPN or FPL data stay
+unbilled until that decision says otherwise.
+
+Required disclaimer:
+
+> Informational sports data only. Not betting, trading, financial, or investment advice.

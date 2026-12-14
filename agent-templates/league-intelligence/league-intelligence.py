@@ -1,0 +1,509 @@
+"""League Intelligence connector: canonical identity + match context for in-season leagues.
+
+Same contract shape as World Cup Intelligence, served live instead of from an
+archive. Every command is a pure function over provider payloads that the
+workflows fetch first (API-Football for soccer, sports-skills/ESPN for all four
+leagues), so the module needs no network and no secrets.
+
+The value is the canonical entity: one event URN and one team URN per
+competition, with each provider's own id attached, plus per-response provenance
+(source + commercial_use) so a caller can tell licensed data from public data.
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+from datetime import datetime, timezone
+from typing import Any
+
+# One row per served league. Soccer URNs match the World Cup connector registry
+# (premier-league-2026:eng, uefa-champions-league-2026:uefa) so the two packages
+# mint the same competition identity.
+LEAGUES: dict[str, dict[str, Any]] = {
+    "epl": {
+        "key": "epl", "name": "Premier League 2026/27", "sport": "soccer", "code": "eng",
+        "urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng",
+        "api_football": {"league": "39", "season": "2026"},
+        "espn": {"command": "invoke_football", "competition": "premier-league", "season_id": "premier-league-2026"},
+        "aliases": ("epl", "premier-league", "premier league", "premier-league-2026", "39", "eng"),
+    },
+    "ucl": {
+        "key": "ucl", "name": "UEFA Champions League 2026/27", "sport": "soccer", "code": "uefa",
+        "urn": "urn:machina:sport:soccer:competition:uefa-champions-league-2026:uefa",
+        "api_football": {"league": "2", "season": "2026"},
+        "espn": {"command": "invoke_football", "competition": "champions-league", "season_id": "champions-league-2026"},
+        "aliases": ("ucl", "champions-league", "champions league", "uefa-champions-league", "champions-league-2026", "2", "uefa"),
+    },
+    "nfl": {
+        "key": "nfl", "name": "NFL 2026", "sport": "american-football", "code": "nfl",
+        "urn": "urn:machina:sport:american-football:competition:nfl-2026:nfl",
+        "api_football": None,
+        "espn": {"command": "invoke_nfl", "competition": "nfl", "season_id": ""},
+        "aliases": ("nfl", "nfl-2026"),
+    },
+    "nba": {
+        "key": "nba", "name": "NBA 2026-27", "sport": "basketball", "code": "nba",
+        "urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba",
+        "api_football": None,
+        "espn": {"command": "invoke_nba", "competition": "nba", "season_id": ""},
+        "aliases": ("nba", "nba-2026-27"),
+    },
+}
+
+# Asked for, deliberately not served: the BR competition sync was switched off on
+# 2026-10-19 (betting MP). Refuse by name instead of falling through to "unknown".
+EXCLUDED_LEAGUES = {
+    "brasileirao": "Brasileirão is not served: the BR competition sync was disabled on 2026-10-19 (MP das apostas).",
+}
+
+SOURCES: dict[str, dict[str, Any]] = {
+    "api-football": {"source": "api-football", "commercial_use": True,
+                     "rights_note": "Machina API-Football subscription; source of truth for soccer, as in World Cup Intelligence."},
+    "espn": {"source": "sports-skills/espn", "commercial_use": False,
+             "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."},
+    "fpl": {"source": "sports-skills/fpl", "commercial_use": False,
+            "rights_note": "Fantasy Premier League availability through sports-skills; public, not licensed for resale."},
+}
+
+_TEAM_STOPWORDS = {"fc", "afc", "cf", "sc", "the", "and", "club", "de", "ac", "ssc", "as"}
+# Provider spellings that share no tokens. Values are compared after slugging.
+_TEAM_ALIASES = {
+    "wolves": "wolverhampton-wanderers",
+    "spurs": "tottenham-hotspur",
+    "man-utd": "manchester-united",
+    "man-united": "manchester-united",
+    "man-city": "manchester-city",
+    "inter": "internazionale",
+    "inter-milan": "internazionale",
+    "bayern-munchen": "bayern-munich",
+    "psg": "paris-saint-germain",
+}
+_SEPARATORS = (" vs. ", " vs ", " v ", " x ", " @ ", " at ", " - ")
+
+
+def _params(request_data: dict[str, Any]) -> dict[str, Any]:
+    return dict((request_data or {}).get("params") or {})
+
+
+def _text(value: Any) -> str:
+    return "" if value is None else str(value).strip()
+
+
+def _now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _slugify(name: Any) -> str:
+    ascii_str = unicodedata.normalize("NFKD", _text(name)).encode("ascii", "ignore").decode("ascii").lower()
+    ascii_str = re.sub(r"[^a-z0-9\s-]", " ", ascii_str)
+    return re.sub(r"[\s-]+", "-", ascii_str).strip("-") or "unknown"
+
+
+def _team_tokens(name: Any) -> frozenset[str]:
+    slug = _slugify(name)
+    slug = _TEAM_ALIASES.get(slug, slug)
+    return frozenset(t for t in slug.split("-") if t and t not in _TEAM_STOPWORDS)
+
+
+def team_matches(a: Any, b: Any) -> bool:
+    """Same team across providers: equal token sets, or one contained in the other.
+
+    "Brighton" ~ "Brighton & Hove Albion", "AFC Bournemouth" ~ "Bournemouth", but
+    "Manchester City" !~ "Manchester United"."""
+    ta, tb = _team_tokens(a), _team_tokens(b)
+    return bool(ta and tb) and (ta <= tb or tb <= ta)
+
+
+def _sources(*keys: str) -> list[dict[str, Any]]:
+    seen, out = set(), []
+    for key in keys:
+        if key and key not in seen and key in SOURCES:
+            seen.add(key)
+            out.append(dict(SOURCES[key]))
+    return out
+
+
+def provenance(source_keys: list[str], status: str | None = None) -> dict[str, Any]:
+    """Per-response provenance. commercial_use is True only if every source used allows it."""
+    sources = _sources(*source_keys)
+    return {
+        "mode": "live",
+        "status": status or ("ok" if sources else "unavailable"),
+        "as_of": _now_iso(),
+        "sources": sources,
+        "commercial_use": bool(sources) and all(s["commercial_use"] for s in sources),
+    }
+
+
+def league_profile(key: Any) -> dict[str, Any] | None:
+    text = _text(key).lower()
+    if not text:
+        return None
+    for profile in LEAGUES.values():
+        if text in profile["aliases"] or text == profile["urn"]:
+            return profile
+    return None
+
+
+def _public_league(profile: dict[str, Any]) -> dict[str, Any]:
+    return {"key": profile["key"], "name": profile["name"], "sport": profile["sport"], "competition_urn": profile["urn"]}
+
+
+def team_urn(profile: dict[str, Any], name: Any) -> str:
+    # shortcut: scoped by league code, so a club in EPL and UCL gets two URNs; a cross-competition team crosswalk unifies them later.
+    return f"urn:machina:sport:{profile['sport']}:team:{_slugify(name)}:{profile['code']}"
+
+
+def event_urn(profile: dict[str, Any], home: Any, away: Any, start: Any) -> str:
+    day = re.sub(r"[^0-9]", "", _text(start))[:8] or "00000000"
+    return f"urn:machina:sport:{profile['sport']}:event:{_slugify(home)}-vs-{_slugify(away)}:{day}:{profile['code']}"
+
+
+def parse_event_urn(urn: Any) -> dict[str, str] | None:
+    m = re.fullmatch(r"urn:machina:sport:([a-z-]+):event:([a-z0-9-]+)-vs-([a-z0-9-]+):(\d{8}):([a-z]+)", _text(urn))
+    if not m:
+        return None
+    _, home, away, day, code = m.groups()
+    return {"home": home.replace("-", " "), "away": away.replace("-", " "),
+            "date": f"{day[:4]}-{day[4:6]}-{day[6:]}", "code": code}
+
+
+def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
+    """Turn a caller selector into the anchors the fetch tasks need.
+
+    Params: league (epl | ucl | nfl | nba, or an alias/URN), event_urn, team, opponent,
+    event ("Arsenal vs Bournemouth"), date (YYYY-MM-DD, default today UTC),
+    require_team (True for endpoints that answer about one fixture)."""
+    params = _params(request_data)
+    warnings: list[str] = []
+    team, opponent = _text(params.get("team")), _text(params.get("opponent"))
+    date = _text(params.get("date"))[:10]
+    league_key = _text(params.get("league"))
+    parsed = parse_event_urn(params.get("event_urn"))
+    if _text(params.get("event_urn")) and not parsed:
+        warnings.append(f"event_urn {params.get('event_urn')!r} is not a Machina event URN.")
+    if parsed:
+        team, opponent, date = parsed["home"], parsed["away"], parsed["date"]
+        league_key = league_key or parsed["code"]
+    event_text = _text(params.get("event"))
+    if event_text and not team:
+        for sep in _SEPARATORS:
+            if sep in f" {event_text.lower()} ":
+                idx = event_text.lower().find(sep.strip())
+                team, opponent = event_text[:idx].strip(), event_text[idx + len(sep.strip()):].strip()
+                break
+        else:
+            team = event_text
+    excluded = next((msg for k, msg in EXCLUDED_LEAGUES.items() if k in _slugify(league_key)), None)
+    profile = None if excluded else league_profile(league_key)
+    if excluded:
+        warnings.append(excluded)
+    elif not profile:
+        warnings.append(f"league {league_key!r} is not served; use one of: epl, ucl, nfl, nba.")
+    if params.get("require_team") and profile and not team:
+        warnings.append("Pass team (and optionally opponent/date) or an event_urn to pick one fixture.")
+    ok = bool(profile) and (team or not params.get("require_team"))
+    af = (profile or {}).get("api_football") or {}
+    espn = (profile or {}).get("espn") or {}
+    return {"status": True, "data": {
+        "served": bool(ok),
+        "league": _public_league(profile) if profile else {},
+        "league_key": (profile or {}).get("key", ""),
+        "sport": (profile or {}).get("sport", ""),
+        "espn_command": espn.get("command", ""),
+        "espn_season_id": espn.get("season_id", ""),
+        "af_league": af.get("league", ""),
+        "af_season": _text(params.get("season")) or af.get("season", ""),
+        "date": date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "team": team,
+        "opponent": opponent,
+        "warnings": warnings,
+    }}
+
+
+def _af_events(profile: dict[str, Any], af: Any) -> list[dict[str, Any]]:
+    out = []
+    for f in (af or {}).get("response") or [] if isinstance(af, dict) else []:
+        fx, teams, goals = f.get("fixture") or {}, f.get("teams") or {}, f.get("goals") or {}
+        home, away = (teams.get("home") or {}), (teams.get("away") or {})
+        if not fx.get("id") or not home.get("name") or not away.get("name"):
+            continue
+        out.append({
+            "start": _text(fx.get("date")), "status": _text((fx.get("status") or {}).get("short")),
+            "round": _text((f.get("league") or {}).get("round")), "venue": _text((fx.get("venue") or {}).get("name")),
+            "home": {"name": home["name"], "id": _text(home.get("id")), "score": goals.get("home")},
+            "away": {"name": away["name"], "id": _text(away.get("id")), "score": goals.get("away")},
+            "event_id": _text(fx.get("id")),
+        })
+    return out
+
+
+def _espn_events(profile: dict[str, Any], espn: Any) -> list[dict[str, Any]]:
+    out = []
+    wanted = profile["espn"]["competition"] if profile["sport"] == "soccer" else None
+    for ev in (espn or {}).get("events") or [] if isinstance(espn, dict) else []:
+        if wanted and _text((ev.get("competition") or {}).get("id")) != wanted:
+            continue
+        side = {}
+        for c in ev.get("competitors") or []:
+            q = c.get("qualifier") or c.get("home_away")
+            t = c.get("team") or {}
+            if q in ("home", "away") and t.get("name"):
+                side[q] = {"name": t["name"], "id": _text(t.get("id")), "score": c.get("score"),
+                           "record": _text(c.get("record")) or None}
+        if "home" not in side or "away" not in side or not ev.get("id"):
+            continue
+        out.append({
+            "start": _text(ev.get("start_time")), "status": _text(ev.get("status")),
+            "round": _text(ev.get("round_name") or ev.get("week") or ""), "venue": _text((ev.get("venue") or {}).get("name")),
+            "home": side["home"], "away": side["away"], "event_id": _text(ev.get("id")),
+        })
+    return out
+
+
+def _same_fixture(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    return (a["start"][:10] == b["start"][:10] and team_matches(a["home"]["name"], b["home"]["name"])
+            and team_matches(a["away"]["name"], b["away"]["name"]))
+
+
+def _canonical(profile, primary, primary_src, other, other_src, day="") -> dict[str, Any]:
+    def team(q):
+        t = primary[q]
+        ids = {primary_src: t["id"]}
+        if other:
+            ids[other_src] = other[q]["id"]
+        row = {"team_urn": team_urn(profile, t["name"]), "name": t["name"], "qualifier": q,
+               "provider_ids": ids, "score": t.get("score")}
+        record = t.get("record") or (other or {}).get(q, {}).get("record")
+        if record:
+            row["record"] = record
+        return row
+    ids = {primary_src: primary["event_id"]}
+    if other:
+        ids[other_src] = other["event_id"]
+    return {
+        # URN day = the schedule day the event was fetched under, so an event_urn always
+        # re-resolves through the same provider day (late NFL/NBA games start after 00:00 UTC).
+        "event_urn": event_urn(profile, primary["home"]["name"], primary["away"]["name"], day or primary["start"]),
+        "competition_urn": profile["urn"],
+        "name": f"{primary['home']['name']} vs {primary['away']['name']}",
+        "start_time": primary["start"], "status": primary["status"],
+        "round": primary["round"] or None, "venue": primary["venue"] or None,
+        "teams": [team("home"), team("away")],
+        "provider_ids": ids,
+        "identity_basis": primary_src,
+    }
+
+
+def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
+    """Merge one day of provider fixtures into canonical events.
+
+    Params: league, date (the schedule day fetched), af (raw API-Football /fixtures body),
+    espn (sports-skills data), team, opponent (optional filters), require_team. API-Football is the identity
+    basis for soccer; ESPN ids are attached when the same fixture is found there.
+    Returns events (all matches) and event (exactly one, else empty + candidates)."""
+    params = _params(request_data)
+    profile = league_profile(params.get("league"))
+    if not profile:
+        return {"status": True, "data": {"events": [], "event": {}, "candidates": [], "sources": [],
+                                         "provenance": provenance([], "unavailable"), "warnings": []}}
+    warnings: list[str] = []
+    day = _text(params.get("date"))[:10]
+    af_raw = params.get("af") if isinstance(params.get("af"), dict) else {}
+    if af_raw.get("errors"):
+        warnings.append(f"api-football returned errors: {str(af_raw.get('errors'))[:200]}")
+    af_events = _af_events(profile, af_raw) if profile["api_football"] else []
+    espn_events = _espn_events(profile, params.get("espn"))
+    events, used_espn = [], set()
+    for a in af_events:
+        match = next((e for e in espn_events if _same_fixture(a, e)), None)
+        if match:
+            used_espn.add(match["event_id"])
+        events.append(_canonical(profile, a, "api_football", match, "espn", day))
+    for e in espn_events:
+        if e["event_id"] not in used_espn:
+            events.append(_canonical(profile, e, "espn", None, "", day))
+            if profile["api_football"] and af_events:
+                warnings.append(f"ESPN event {e['event_id']} has no API-Football match; identity minted from ESPN names.")
+    if profile["api_football"] and not af_events and espn_events:
+        warnings.append("API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn).")
+    team, opponent = _text(params.get("team")), _text(params.get("opponent"))
+    if team:
+        events = [ev for ev in events if any(team_matches(team, t["name"]) for t in ev["teams"])]
+    if opponent:
+        events = [ev for ev in events if any(team_matches(opponent, t["name"]) for t in ev["teams"])]
+    events.sort(key=lambda ev: (ev["start_time"], ev["event_urn"]))
+    event, candidates = {}, []
+    if len(events) == 1:
+        event = events[0]
+    elif len(events) > 1 and team:
+        candidates = [{"event_urn": ev["event_urn"], "name": ev["name"], "start_time": ev["start_time"]} for ev in events]
+        warnings.append("More than one fixture matched; pass opponent or event_urn.")
+    elif not events and (team or params.get("require_team")):
+        warnings.append("No fixture matched that league, team and date.")
+    espn_raw = params.get("espn") if isinstance(params.get("espn"), dict) else {}
+    # a provider "answered" when it returned a fixture list, even an empty one (no games that day)
+    used = (["api-football"] if isinstance(af_raw.get("response"), list) and not af_raw.get("errors") else []) +         (["espn"] if isinstance(espn_raw.get("events"), list) else [])
+    if not used:
+        status = "unavailable"
+    elif not params.get("require_team"):
+        status = "ok"
+    else:
+        status = "ok" if event else ("ambiguous" if candidates else "not_found")
+    return {"status": True, "data": {"events": events, "event": event, "candidates": candidates,
+                                     "sources": used, "provenance": provenance(used, status),
+                                     "warnings": warnings}}
+
+
+def _int(value: Any) -> int | None:
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def normalize_standings(request_data: dict[str, Any]) -> dict[str, Any]:
+    """Unify API-Football / ESPN standings into groups of rows with canonical team URNs.
+
+    Params: league, af (raw /standings body), espn (sports-skills data), teams (optional
+    names; keeps only matching rows)."""
+    params = _params(request_data)
+    profile = league_profile(params.get("league"))
+    if not profile:
+        return {"status": True, "data": {"groups": [], "sources": [], "provenance": provenance([], "unavailable"), "warnings": []}}
+    groups, used = [], []
+    af = params.get("af") if isinstance(params.get("af"), dict) else {}
+    for league in [(r or {}).get("league") or {} for r in af.get("response") or []]:
+        for table in league.get("standings") or []:
+            rows = [{
+                "rank": row.get("rank"),
+                "team": {"name": (row.get("team") or {}).get("name"),
+                         "team_urn": team_urn(profile, (row.get("team") or {}).get("name")),
+                         "provider_ids": {"api_football": _text((row.get("team") or {}).get("id"))}},
+                "played": (row.get("all") or {}).get("played"), "won": (row.get("all") or {}).get("win"),
+                "drawn": (row.get("all") or {}).get("draw"), "lost": (row.get("all") or {}).get("lose"),
+                "goal_difference": row.get("goalsDiff"), "points": row.get("points"), "form": row.get("form"),
+            } for row in table if isinstance(row, dict)]
+            if rows:
+                groups.append({"name": _text((table[0] or {}).get("group")) or profile["name"], "rows": rows})
+    if groups:
+        used.append("api-football")
+    espn = params.get("espn") if isinstance(params.get("espn"), dict) else {}
+    if not groups:
+        for table in espn.get("standings") or []:  # sports-skills football
+            rows = [{
+                "rank": e.get("position"),
+                "team": {"name": (e.get("team") or {}).get("name"),
+                         "team_urn": team_urn(profile, (e.get("team") or {}).get("name")),
+                         "provider_ids": {"espn": _text((e.get("team") or {}).get("id"))}},
+                "played": e.get("played"), "won": e.get("won"), "drawn": e.get("drawn"), "lost": e.get("lost"),
+                "goal_difference": e.get("goal_difference"), "points": e.get("points"), "form": e.get("form"),
+            } for e in table.get("entries") or []]
+            if rows:
+                groups.append({"name": _text(table.get("name")) or profile["name"], "rows": rows})
+        for table in espn.get("groups") or []:  # sports-skills nfl / nba
+            rows = []
+            for i, e in enumerate(table.get("entries") or []):
+                rows.append({
+                    "rank": _int(e.get("playoff_seed")) or i + 1,
+                    "team": {"name": (e.get("team") or {}).get("name"),
+                             "team_urn": team_urn(profile, (e.get("team") or {}).get("name")),
+                             "provider_ids": {"espn": _text((e.get("team") or {}).get("id"))}},
+                    "won": _int(e.get("wins")), "lost": _int(e.get("losses")), "tied": _int(e.get("ties")),
+                    "win_pct": _text(e.get("win_pct")) or None, "games_back": _text(e.get("games_back")) or None,
+                    "streak": _text(e.get("streak")) or None, "division": _text(e.get("division")) or None,
+                    "last_ten": _text(e.get("last_ten")) or None,
+                })
+            if rows:
+                groups.append({"name": _text(table.get("conference") or table.get("division")) or profile["name"], "rows": rows})
+        if groups:
+            used.append("espn")
+    teams = [t for t in params.get("teams") or [] if _text(t)]
+    if teams:
+        groups = [{"name": g["name"], "rows": [r for r in g["rows"] if any(team_matches(t, r["team"]["name"]) for t in teams)]}
+                  for g in groups]
+        groups = [g for g in groups if g["rows"]]
+    warnings = [] if groups else ["No standings returned by the providers."]
+    return {"status": True, "data": {"groups": groups, "sources": used,
+                                     "provenance": provenance(used, "ok" if groups else "unavailable"), "warnings": warnings}}
+
+
+def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
+    """Split provider absence feeds onto the two teams of a canonical event.
+
+    Params: league, event (from build_events), af (raw /injuries?fixture= body),
+    espn (sports-skills get_injuries data for nfl/nba, get_missing_players for soccer).
+    An empty list means the feed reported nobody, not that the squad is fit."""
+    params = _params(request_data)
+    profile = league_profile(params.get("league"))
+    event = params.get("event") if isinstance(params.get("event"), dict) else {}
+    if not profile or not event.get("teams"):
+        return {"status": True, "data": {"teams": [], "sources": [], "provenance": provenance([], "not_found"), "warnings": []}}
+    out = [{"team_urn": t["team_urn"], "name": t["name"], "qualifier": t["qualifier"], "injuries": []} for t in event["teams"]]
+    used = []
+
+    def slot(name):
+        return next((o for o in out if team_matches(name, o["name"])), None)
+
+    af = params.get("af") if isinstance(params.get("af"), dict) else {}
+    for row in af.get("response") or []:
+        target = slot((row.get("team") or {}).get("name"))
+        player = row.get("player") or {}
+        if target and player.get("name"):
+            target["injuries"].append({"player": player["name"], "status": _text(player.get("type")) or None,
+                                       "reason": _text(player.get("reason")) or None,
+                                       "provider_ids": {"api_football": _text(player.get("id"))}})
+    if af.get("response"):
+        used.append("api-football")
+    espn = params.get("espn") if isinstance(params.get("espn"), dict) else {}
+    if not used:
+        source = "fpl" if profile["sport"] == "soccer" else "espn"
+        for team in espn.get("teams") or []:
+            tname = team.get("team") if isinstance(team.get("team"), str) else (team.get("team") or {}).get("name")
+            target = slot(tname)
+            if not target:
+                continue
+            for p in team.get("injuries") or team.get("players") or []:
+                target["injuries"].append({
+                    "player": p.get("name"), "status": _text(p.get("status")) or None,
+                    "reason": _text(p.get("type") or p.get("news")) or None,
+                    "return_date": _text(p.get("return_date")) or None,
+                    "provider_ids": {source: _text(p.get("athlete_id") or p.get("id"))},
+                })
+            used.append(source)
+    used = sorted(set(used))
+    warnings = [] if used else ["No injury feed answered for this fixture."]
+    return {"status": True, "data": {"teams": out, "sources": used,
+                                     "provenance": provenance(used, "ok" if used else "unavailable"), "warnings": warnings}}
+
+
+def build_event_context(request_data: dict[str, Any]) -> dict[str, Any]:
+    """Match Context: the canonical event plus both teams' table rows, form and absences.
+
+    Params: event, event_sources, standings (normalize_standings data), injuries (normalize_injuries data)."""
+    params = _params(request_data)
+    event = params.get("event") if isinstance(params.get("event"), dict) else {}
+    if not event:
+        return {"status": True, "data": {"event_context": {}, "sources": [], "provenance": provenance([], "not_found")}}
+    standings = params.get("standings") or {}
+    injuries = params.get("injuries") or {}
+    rows = [(g.get("name"), r) for g in standings.get("groups") or [] for r in g.get("rows") or []]
+    teams = []
+    for t in event.get("teams") or []:
+        group, row = next(((g, r) for g, r in rows if team_matches(t["name"], (r.get("team") or {}).get("name"))), (None, None))
+        absent = next((i["injuries"] for i in injuries.get("teams") or [] if i.get("team_urn") == t["team_urn"]), None)
+        teams.append({
+            "team_urn": t["team_urn"], "name": t["name"], "qualifier": t["qualifier"],
+            "table": dict(row, group=group) if row else None,
+            "form": (row or {}).get("form") or (row or {}).get("streak") or t.get("record"),
+            "injuries": absent,
+        })
+    context_coverage = {
+        "table": "available" if all(t["table"] for t in teams) else ("partial" if any(t["table"] for t in teams) else "unavailable"),
+        "injuries": "available" if injuries.get("sources") else "unavailable",
+        "markets": "unavailable",
+    }
+    used = sorted(set((params.get("event_sources") or []) + (standings.get("sources") or []) + (injuries.get("sources") or [])))
+    return {"status": True, "data": {"event_context": {"event": event, "teams": teams, "context_coverage": context_coverage},
+                                     "sources": used, "provenance": provenance(used, "ok")}}
+
