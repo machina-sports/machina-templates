@@ -170,7 +170,8 @@
                           ],
                           "commercial_use": false
                         },
-                        "warnings": []
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
                   },
@@ -237,7 +238,8 @@
                         },
                         "warnings": [
                           "API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn)."
-                        ]
+                        ],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
                   },
@@ -261,7 +263,8 @@
                         },
                         "warnings": [
                           "Brasileirão is not served: the BR competition sync was disabled on 2026-10-19 (MP das apostas)."
-                        ]
+                        ],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
                   }
@@ -500,7 +503,8 @@
                           ],
                           "commercial_use": false
                         },
-                        "warnings": []
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
                   }
@@ -661,7 +665,8 @@
                           ],
                           "commercial_use": false
                         },
-                        "warnings": []
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
                   },
@@ -752,7 +757,8 @@
                           ],
                           "commercial_use": false
                         },
-                        "warnings": []
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
                   }
@@ -974,7 +980,8 @@
                           ],
                           "commercial_use": false
                         },
-                        "warnings": []
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
                   }
@@ -1250,7 +1257,8 @@
                           ],
                           "commercial_use": false
                         },
-                        "warnings": []
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
                   },
@@ -1438,7 +1446,8 @@
                         },
                         "warnings": [
                           "API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn)."
-                        ]
+                        ],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
                   }
@@ -1938,7 +1947,8 @@
         "required": [
           "league",
           "provenance",
-          "warnings"
+          "warnings",
+          "disclaimer"
         ],
         "properties": {
           "league": {
@@ -1952,6 +1962,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "disclaimer": {
+            "const": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
           }
         }
       },

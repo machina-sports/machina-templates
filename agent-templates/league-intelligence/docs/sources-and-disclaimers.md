@@ -62,4 +62,6 @@ data-rights decision (owner: André) is taken: $0.01 per call, service
 
 Required disclaimer:
 
-> Informational sports data only. Not betting, trading, financial, or investment advice.
+> Informational sports market intelligence only. Not betting, trading, financial, or investment advice.
+
+Every workflow returns it in `disclaimer`, the same text as World Cup Intelligence.
