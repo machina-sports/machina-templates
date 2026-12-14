@@ -75,6 +75,7 @@ def test_q06_af_errors_provenance_hides_source():
             af={"response": [af_fx(111, "Arsenal", "Everton")], "errors": {"requests": "limit"}})
     # changed from the QA original: ["identity_basis"] -> .get(); the fix drops the errored body, so no event is returned
     assert r["event"].get("identity_basis") != "api_football" or "api-football" in r["sources"]
+    assert r["provenance"]["status"] == "unavailable"  # round 2: the errored body is dropped, nothing else answered
 
 # Q-07 disclaimer missing from every response (WC workflows emit it)
 @pytest.mark.parametrize("wf", sorted((ROOT / "workflows").glob("*.yml")), ids=lambda p: p.name)
