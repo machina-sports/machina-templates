@@ -1674,7 +1674,7 @@
         "properties": {
           "event_urn": {
             "type": "string",
-            "description": "urn:machina:sport:<sport>:event:<home>-vs-<away>:<yyyymmdd>:<league code>; the day is the provider schedule day."
+            "description": "urn:machina:sport:<sport>:event:<home>-vs-<away>:<scope>:<league code>; scope is the season for soccer (survives postponement) and the ESPN schedule day for NFL/NBA."
           },
           "competition_urn": {
             "type": "string"

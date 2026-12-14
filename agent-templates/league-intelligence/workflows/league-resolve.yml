@@ -56,13 +56,13 @@ workflow:
       inputs:
         league: "$.get('plan', {}).get('af_league')"
         season: "$.get('plan', {}).get('af_season')"
-        date: "$.get('plan', {}).get('date')"
+        date: "$.get('plan', {}).get('date') or None"
       outputs:
         af_fixtures: "$"
     - type: connector
       name: fetch-events-espn-football
       description: ESPN soccer events for the day (sports-skills), used to attach ESPN ids.
-      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football'"
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football' and $.get('plan', {}).get('date')"
       continue_on_error: true
       connector:
         name: sports-skills
@@ -111,6 +111,8 @@ workflow:
         espn: "$.get('espn_events', {})"
         team: "$.get('plan', {}).get('team', '')"
         opponent: "$.get('plan', {}).get('opponent', '')"
+        season: "$.get('plan', {}).get('af_season', '')"
+        event_urn: "$.get('event_urn', '')"
         require_team: "True"
       outputs:
         resolved: "$"

@@ -28,9 +28,14 @@ Brasileirão is refused by name: the BR competition sync was disabled on
 
 ## Identity
 
-- Event: `urn:machina:sport:<sport>:event:<home>-vs-<away>:<yyyymmdd>:<league code>`,
-  the same shape as World Cup Intelligence. The day is the provider schedule day,
-  so an `event_urn` always re-resolves through the same day.
+- Event: `urn:machina:sport:<sport>:event:<home>-vs-<away>:<scope>:<league code>`, the
+  World Cup Intelligence shape. Soccer scope is the season (`2026`): a home/away
+  pairing happens once per league season, so the URN survives a postponement, and a
+  URN without a date is resolved through API-Football's whole-season fixture list.
+  NFL/NBA repeat pairings, so their scope is the ESPN schedule day (US Eastern); a
+  postponed NFL/NBA game gets a new URN.
+- A UCL knockout tie that repeats a league-phase pairing with the same home side
+  shares its URN; resolve returns both as candidates.
 - Competition URNs for EPL and UCL match the World Cup connector registry.
 - Team: `urn:machina:sport:<sport>:team:<slug>:<league code>`. A club in both EPL and
   UCL gets two team URNs until a cross-competition team crosswalk exists.

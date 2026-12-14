@@ -221,19 +221,24 @@ def team_urn(profile: dict[str, Any], name: Any) -> str:
     return f"urn:machina:sport:{profile['sport']}:team:{canonical_slug(name, profile['key'])}:{profile['code']}"
 
 
-def event_urn(profile: dict[str, Any], home: Any, away: Any, start: Any) -> str:
+def event_urn(profile: dict[str, Any], home: Any, away: Any, start: Any, season: Any = "") -> str:
+    """Soccer: the home/away pairing is unique per league season, so the URN carries the season
+    and survives a postponement. NFL/NBA repeat pairings, so they keep the schedule day."""
     day = re.sub(r"[^0-9]", "", _text(start))[:8] or "00000000"
+    if profile["sport"] == "soccer":
+        day = _text(season) or profile["api_football"]["season"]
     return (f"urn:machina:sport:{profile['sport']}:event:{canonical_slug(home, profile['key'])}-vs-"
             f"{canonical_slug(away, profile['key'])}:{day}:{profile['code']}")
 
 
 def parse_event_urn(urn: Any) -> dict[str, str] | None:
-    m = re.fullmatch(r"urn:machina:sport:([a-z-]+):event:([a-z0-9-]+)-vs-([a-z0-9-]+):(\d{8}):([a-z]+)", _text(urn))
+    m = re.fullmatch(r"urn:machina:sport:([a-z-]+):event:([a-z0-9-]+)-vs-([a-z0-9-]+):(\d{8}|\d{4}):([a-z]+)", _text(urn))
     if not m:
         return None
     _, home, away, day, code = m.groups()
-    return {"home": home.replace("-", " "), "away": away.replace("-", " "),
-            "date": f"{day[:4]}-{day[4:6]}-{day[6:]}", "code": code}
+    season = day if len(day) == 4 else ""
+    return {"home": home.replace("-", " "), "away": away.replace("-", " "), "season": season,
+            "date": "" if season else f"{day[:4]}-{day[4:6]}-{day[6:]}", "code": code}
 
 
 def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
@@ -251,7 +256,8 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
     if _text(params.get("event_urn")) and not parsed:
         warnings.append(f"event_urn {params.get('event_urn')!r} is not a Machina event URN.")
     if parsed:
-        team, opponent, date = parsed["home"], parsed["away"], parsed["date"]
+        # a season-scoped soccer URN has no day: API-Football is then asked for the whole season
+        team, opponent, date = parsed["home"], parsed["away"], date or parsed["date"]
         league_key = league_key or parsed["code"]
     event_text = _text(params.get("event"))
     if event_text and not team:
@@ -276,8 +282,8 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
         "espn_command": espn.get("command", ""),
         "espn_season_id": espn.get("season_id", ""),
         "af_league": af.get("league", ""),
-        "af_season": _text(params.get("season")) or af.get("season", ""),
-        "date": date or _today(profile),
+        "af_season": _text(params.get("season")) or (parsed or {}).get("season") or af.get("season", ""),
+        "date": date or ("" if (parsed or {}).get("season") else _today(profile)),
         "team": team,
         "opponent": opponent,
         "warnings": warnings,
@@ -329,7 +335,7 @@ def _same_fixture(a: dict[str, Any], b: dict[str, Any], league: str) -> bool:
             and team_matches(a["away"]["name"], b["away"]["name"], league))
 
 
-def _canonical(profile, primary, primary_src, other, other_src, day="") -> dict[str, Any]:
+def _canonical(profile, primary, primary_src, other, other_src, day="", season="") -> dict[str, Any]:
     def team(q):
         t = primary[q]
         ids = {primary_src: t["id"]}
@@ -347,7 +353,7 @@ def _canonical(profile, primary, primary_src, other, other_src, day="") -> dict[
     return {
         # URN day = the schedule day the event was fetched under, so an event_urn always
         # re-resolves through the same provider day (late NFL/NBA games start after 00:00 UTC).
-        "event_urn": event_urn(profile, primary["home"]["name"], primary["away"]["name"], day or primary["start"]),
+        "event_urn": event_urn(profile, primary["home"]["name"], primary["away"]["name"], day or primary["start"], season),
         "competition_urn": profile["urn"],
         "name": f"{primary['home']['name']} vs {primary['away']['name']}",
         "start_time": primary["start"], "status": primary["status"],
@@ -361,8 +367,9 @@ def _canonical(profile, primary, primary_src, other, other_src, day="") -> dict[
 def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
     """Merge one day of provider fixtures into canonical events.
 
-    Params: league, date (the schedule day fetched), af (raw API-Football /fixtures body),
-    espn (sports-skills data), team, opponent (optional filters), require_team. API-Football is the identity
+    Params: league, date (the schedule day fetched; empty = whole season), season, af (raw
+    API-Football /fixtures body), espn (sports-skills data), team, opponent, event_urn
+    (optional filters), require_team. API-Football is the identity
     basis for soccer; ESPN ids are attached when the same fixture is found there.
     Returns events (all matches) and event (exactly one, else empty + candidates)."""
     params = _params(request_data)
@@ -372,6 +379,7 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
                                          "provenance": provenance([], "unavailable"), "warnings": []}}
     warnings: list[str] = []
     day = _text(params.get("date"))[:10]
+    season = _text(params.get("season"))
     af_raw = params.get("af") if isinstance(params.get("af"), dict) else {}
     if af_raw.get("errors"):
         warnings.append(f"api-football returned errors: {str(af_raw.get('errors'))[:200]}")
@@ -386,10 +394,10 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
                 if canonical_slug(a[q]["name"], profile["key"]) != canonical_slug(match[q]["name"], profile["key"]):
                     # same team, two slugs: the URN would change with the provider that answers
                     warnings.append(f"No shared canonical name for {a[q]['name']!r} / {match[q]['name']!r}; add a league alias.")
-        events.append(_canonical(profile, a, "api_football", match, "espn", day))
+        events.append(_canonical(profile, a, "api_football", match, "espn", day, season))
     for e in espn_events:
         if e["event_id"] not in used_espn:
-            events.append(_canonical(profile, e, "espn", None, "", day))
+            events.append(_canonical(profile, e, "espn", None, "", day, season))
             if profile["api_football"] and af_events:
                 warnings.append(f"ESPN event {e['event_id']} has no API-Football match; identity minted from ESPN names.")
     if profile["api_football"] and not af_events and espn_events:
@@ -399,6 +407,8 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
         events = [ev for ev in events if any(team_matches(team, t["name"], profile["key"]) for t in ev["teams"])]
     if opponent:
         events = [ev for ev in events if any(team_matches(opponent, t["name"], profile["key"]) for t in ev["teams"])]
+    if _text(params.get("event_urn")):
+        events = [ev for ev in events if ev["event_urn"] == _text(params.get("event_urn"))]
     events.sort(key=lambda ev: (ev["start_time"], ev["event_urn"]))
     event, candidates = {}, []
     if len(events) == 1:

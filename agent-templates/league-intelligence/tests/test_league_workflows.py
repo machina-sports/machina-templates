@@ -87,7 +87,7 @@ def test_soccer_fixture_carries_both_provider_ids_and_api_football_identity():
                espn={"events": [_espn_event("999", "Brighton & Hove Albion", "Everton"),
                                 _espn_event("555", "Real Madrid", "Getafe", competition="la-liga")]})
     event = data["event"]
-    assert event["event_urn"] == "urn:machina:sport:soccer:event:brighton-hove-albion-vs-everton:20261213:eng"
+    assert event["event_urn"] == "urn:machina:sport:soccer:event:brighton-hove-albion-vs-everton:2026:eng"
     assert event["provider_ids"] == {"api_football": "111", "espn": "999"}
     assert event["teams"][0]["provider_ids"] == {"api_football": "1", "espn": "10"}
     assert event["identity_basis"] == "api_football"
@@ -121,6 +121,16 @@ def test_event_urn_round_trips_through_plan_request():
                                     "competitors": [{"team": {"id": "17", "name": "Brooklyn Nets"}, "home_away": "home"},
                                                     {"team": {"id": "2", "name": "Boston Celtics"}, "home_away": "away"}]}]})
     assert rebuilt["event"]["event_urn"] == urn  # day comes from the schedule day, not the UTC start
+
+
+def test_season_scoped_soccer_urn_resolves_without_a_day_and_keeps_home_away():
+    urn = "urn:machina:sport:soccer:event:arsenal-vs-everton:2026:eng"
+    plan = run("plan_request", event_urn=urn, require_team=True)
+    assert (plan["league_key"], plan["date"], plan["af_season"]) == ("epl", "", "2026")
+    season = {"response": [_af_fixture(1, "Everton", "Arsenal", day="2026-09-20"), _af_fixture(2, "Arsenal", "Everton", day="2027-03-01")], "errors": []}
+    data = run("build_events", league="epl", date="", season="2026", af=season, team=plan["team"], opponent=plan["opponent"],
+               event_urn=urn, require_team=True)
+    assert data["event"]["provider_ids"] == {"api_football": "2"}
 
 
 def test_brasileirao_and_unknown_leagues_are_refused():
