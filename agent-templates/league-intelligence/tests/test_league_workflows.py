@@ -162,13 +162,28 @@ def test_a_whole_ucl_season_never_mints_one_urn_twice():
     ], "errors": []}
     urns = [e["event_urn"] for e in run("build_events", league="ucl", date="", season="2026", af=season)["events"]]
     assert len(urns) == len(set(urns)) == 5
-    assert "urn:machina:sport:soccer:event:arsenal-vs-bayern-munich:20270310:uefa" in urns  # unknown phase keeps the day
+    # the phase comes from the UEFA calendar, whatever the round text says
+    assert sorted(u.split(":")[-2] for u in urns) == ["2026-league", "2026-playoff", "2026-playoff", "2026-r16", "2026-sf"]
 
 
-def test_espn_only_ucl_knockout_falls_back_to_the_day():
+def test_espn_only_ucl_knockout_gets_the_same_urn_as_api_football():
     espn = {"events": [_espn_event("7", "Arsenal", "Bayern Munich", competition="champions-league", day="2027-03-10")]}
-    event = run("build_events", league="ucl", date="2027-03-10", espn=espn)["events"][0]
-    assert event["event_urn"].endswith(":20270310:uefa")
+    af = {"response": [_af_fixture(8, "Arsenal", "Bayern München", day="2027-03-10") | {"league": {"round": "Round of 16"}}], "errors": []}
+    espn_only = run("build_events", league="ucl", date="2027-03-10", espn=espn)["events"][0]["event_urn"]
+    af_only = run("build_events", league="ucl", date="2027-03-10", af=af)["events"][0]["event_urn"]
+    assert espn_only == af_only == "urn:machina:sport:soccer:event:arsenal-vs-bayern-munich:2026-r16:uefa"
+
+
+@pytest.mark.parametrize("day,phase", [("2026-07-08", "qualifying"), ("2026-09-08", "league"), ("2027-02-03", "league"),
+                                       ("2027-02-16", "playoff"), ("2027-05-05", "sf"), ("2027-06-05", "final"), ("2027-08-01", "")])
+def test_ucl_phase_comes_from_the_uefa_calendar(day, phase):
+    assert MODULE.soccer_phase(MODULE.LEAGUES["ucl"], day, "2026") == phase
+
+
+def test_a_season_without_a_calendar_keeps_the_day():
+    af = {"response": [_af_fixture(8, "Arsenal", "Bayern München", day="2028-03-10")], "errors": []}
+    urn = run("build_events", league="ucl", date="2028-03-10", season="2027", af=af)["events"][0]["event_urn"]
+    assert urn.endswith(":20280310:uefa")
 
 
 def test_standings_for_a_team_not_in_the_table_is_team_not_found():

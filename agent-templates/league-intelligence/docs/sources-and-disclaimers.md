@@ -34,9 +34,11 @@ Brasileirão is refused by name: the BR competition sync was disabled on
   `2026-playoff`, `2026-r16`, `2026-qf`, `2026-sf`, `2026-final`): a home/away
   pairing happens once per phase, so the URN survives a postponement and a UCL
   knockout repeat of a league-phase pairing gets its own URN. The phase comes from
-  the API-Football round; EPL is always `league`; ESPN-only UCL can only tell the
-  league phase (Sep-Jan) from the date, so an ESPN-only knockout or an unknown round
-  falls back to the day. A soccer URN without a day is resolved through
+  the match date and the official UEFA 2026/27 calendar (league phase until the
+  play-offs start on 16 Feb 2027, then play-off, R16, QF, SF, final), never from a
+  provider's round text, so API-Football and ESPN mint the same URN; a postponed match
+  keeps its phase within its window. EPL is always `league`. A UCL season with no
+  calendar in the code falls back to the day. A soccer URN without a day is resolved through
   API-Football's whole-season fixture list.
 - NFL/NBA repeat pairings, so their scope is the ESPN schedule day (US Eastern); a
   postponed NFL/NBA game gets a new URN.
