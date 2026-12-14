@@ -290,9 +290,19 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
     }}
 
 
-def _af_events(profile: dict[str, Any], af: Any) -> list[dict[str, Any]]:
+def _af_rows(raw: Any, warnings: list[str]) -> list[Any]:
+    """API-Football rows, or none at all when the body reports errors (quota, bad key, bad param)."""
+    raw = raw if isinstance(raw, dict) else {}
+    if raw.get("errors"):
+        warnings.append(f"api-football returned errors; its payload was not used: {str(raw['errors'])[:200]}")
+        return []
+    rows = raw.get("response")
+    return rows if isinstance(rows, list) else []
+
+
+def _af_events(rows: list[Any]) -> list[dict[str, Any]]:
     out = []
-    for f in (af or {}).get("response") or [] if isinstance(af, dict) else []:
+    for f in rows:
         fx, teams, goals = f.get("fixture") or {}, f.get("teams") or {}, f.get("goals") or {}
         home, away = (teams.get("home") or {}), (teams.get("away") or {})
         if not fx.get("id") or not home.get("name") or not away.get("name"):
@@ -381,9 +391,7 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
     day = _text(params.get("date"))[:10]
     season = _text(params.get("season"))
     af_raw = params.get("af") if isinstance(params.get("af"), dict) else {}
-    if af_raw.get("errors"):
-        warnings.append(f"api-football returned errors: {str(af_raw.get('errors'))[:200]}")
-    af_events = _af_events(profile, af_raw) if profile["api_football"] else []
+    af_events = _af_events(_af_rows(af_raw, warnings)) if profile["api_football"] else []
     espn_events = _espn_events(profile, params.get("espn"))
     events, used_espn = [], set()
     for a in af_events:
@@ -448,9 +456,8 @@ def normalize_standings(request_data: dict[str, Any]) -> dict[str, Any]:
     profile = league_profile(params.get("league"))
     if not profile:
         return {"status": True, "data": {"groups": [], "sources": [], "provenance": provenance([], "unavailable"), "warnings": []}}
-    groups, used = [], []
-    af = params.get("af") if isinstance(params.get("af"), dict) else {}
-    for league in [(r or {}).get("league") or {} for r in af.get("response") or []]:
+    groups, used, warnings = [], [], []
+    for league in [(r or {}).get("league") or {} for r in _af_rows(params.get("af"), warnings) if isinstance(r, dict)]:
         for table in league.get("standings") or []:
             rows = [{
                 "rank": row.get("rank"),
@@ -500,7 +507,7 @@ def normalize_standings(request_data: dict[str, Any]) -> dict[str, Any]:
         groups = [{"name": g["name"], "rows": [r for r in g["rows"] if any(team_matches(t, r["team"]["name"], profile["key"]) for t in teams)]}
                   for g in groups]
         groups = [g for g in groups if g["rows"]]
-    warnings = [] if groups else ["No standings returned by the providers."]
+    warnings += [] if groups else ["No standings returned by the providers."]
     return {"status": True, "data": {"groups": groups, "sources": used,
                                      "provenance": provenance(used, "ok" if groups else "unavailable"), "warnings": warnings}}
 
@@ -522,15 +529,16 @@ def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
     def slot(name):
         return next((o for o in out if team_matches(name, o["name"], profile["key"])), None)
 
-    af = params.get("af") if isinstance(params.get("af"), dict) else {}
-    for row in af.get("response") or []:
+    warnings: list[str] = []
+    af_rows = _af_rows(params.get("af"), warnings)
+    for row in af_rows:
         target = slot((row.get("team") or {}).get("name"))
         player = row.get("player") or {}
         if target and player.get("name"):
             target["injuries"].append({"player": player["name"], "status": _text(player.get("type")) or None,
                                        "reason": _text(player.get("reason")) or None,
                                        "provider_ids": {"api_football": _text(player.get("id"))}})
-    if af.get("response"):
+    if af_rows:
         used.append("api-football")
     espn = params.get("espn") if isinstance(params.get("espn"), dict) else {}
     if not used:
@@ -549,7 +557,7 @@ def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
                 })
             used.append(source)
     used = sorted(set(used))
-    warnings = [] if used else ["No injury feed answered for this fixture."]
+    warnings += [] if used else ["No injury feed answered for this fixture."]
     return {"status": True, "data": {"teams": out, "sources": used,
                                      "provenance": provenance(used, "ok" if used else "unavailable"), "warnings": warnings}}
 

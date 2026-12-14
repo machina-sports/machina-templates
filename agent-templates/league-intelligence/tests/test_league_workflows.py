@@ -103,6 +103,16 @@ def test_unlisted_spelling_pair_is_flagged_so_the_alias_table_can_grow():
     assert any("Kairat" in w and "add a league alias" in w for w in data["warnings"])
 
 
+def test_api_football_error_body_is_not_used_by_any_command():
+    err = {"response": [_af_fixture(111, "Arsenal", "Everton")], "errors": {"requests": "limit"}}
+    assert run("build_events", league="epl", date="2026-12-13", af=err)["events"] == []
+    assert run("normalize_standings", league="epl", af={**err, "response": [{"league": {"standings": [[{"rank": 1, "team": {"name": "Arsenal"}}]]}}]})["groups"] == []
+    event = run("build_events", league="epl", date="2026-12-13", af={"response": [_af_fixture(111, "Arsenal", "Everton")], "errors": []})["events"][0]
+    inj = run("normalize_injuries", league="epl", event=event, af={"errors": ["bad key"], "response": [
+        {"player": {"name": "X"}, "team": {"name": "Arsenal"}}]})
+    assert "api-football" not in inj["sources"] and any("errors" in w for w in inj["warnings"])
+
+
 def test_ambiguous_team_returns_candidates_not_a_guess():
     data = run("build_events", league="epl", date="2026-12-13", team="Manchester", require_team=True,
                af={"response": [_af_fixture(1, "Manchester City", "Fulham"), _af_fixture(2, "Manchester United", "Leeds")], "errors": []})
