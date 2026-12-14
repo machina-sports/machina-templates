@@ -119,7 +119,7 @@ def test_ambiguous_team_returns_candidates_not_a_guess():
     assert data["event"] == {}
     assert len(data["candidates"]) == 2
     assert data["provenance"]["status"] == "ambiguous"
-    assert data["provenance"]["commercial_use"] is True
+    assert data["provenance"]["commercial_use"] is False  # no data, no commercial-use claim
 
 
 def test_event_urn_round_trips_through_plan_request():

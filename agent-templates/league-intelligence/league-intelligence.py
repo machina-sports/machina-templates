@@ -179,14 +179,16 @@ def _sources(*keys: str) -> list[dict[str, Any]]:
 
 
 def provenance(source_keys: list[str], status: str | None = None) -> dict[str, Any]:
-    """Per-response provenance. commercial_use is True only if every source used allows it."""
+    """Per-response provenance. commercial_use is True only if every source used allows it,
+    and never on an answer that carries no data (ambiguous, not found, unavailable)."""
     sources = _sources(*source_keys)
+    status = status or ("ok" if sources else "unavailable")
     return {
         "mode": "live",
-        "status": status or ("ok" if sources else "unavailable"),
+        "status": status,
         "as_of": _now_iso(),
         "sources": sources,
-        "commercial_use": bool(sources) and all(s["commercial_use"] for s in sources),
+        "commercial_use": status == "ok" and bool(sources) and all(s["commercial_use"] for s in sources),
     }
 
 
