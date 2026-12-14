@@ -133,7 +133,7 @@ workflow:
     - type: connector
       name: fetch-injuries-fpl
       description: Soccer availability fallback (sports-skills, FPL feed; Premier League only) when API-Football has no fixture-scoped injuries.
-      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football' and $.get('resolved', {}).get('event') and $.get('af_injury_count', 0) == 0"
+      condition: "$.get('plan', {}).get('league_key') == 'epl' and $.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football' and $.get('resolved', {}).get('event') and $.get('af_injury_count', 0) == 0"
       continue_on_error: true
       connector:
         name: sports-skills

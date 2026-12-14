@@ -549,7 +549,8 @@ def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
     if af_rows:
         used.append("api-football")
     espn = params.get("espn") if isinstance(params.get("espn"), dict) else {}
-    if not used:
+    # the FPL feed only covers the Premier League
+    if not used and profile["key"] != "ucl":
         source = "fpl" if profile["sport"] == "soccer" else "espn"
         for team in espn.get("teams") or []:
             tname = team.get("team") if isinstance(team.get("team"), str) else (team.get("team") or {}).get("name")
