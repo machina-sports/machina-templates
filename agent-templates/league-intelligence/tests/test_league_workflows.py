@@ -216,3 +216,96 @@ def test_standings_and_injuries_attach_canonical_teams():
     assert ctx["event_context"]["context_coverage"] == {"table": "partial", "injuries": "available", "markets": "unavailable"}
     assert ctx["provenance"]["commercial_use"] is False  # api-football licence not cited
     assert ctx["provenance"]["commercial_use_status"] == "unverified"
+
+
+# ESPN (display name, short name), read live 2026-12-14 with sports-skills get_season_standings.
+ESPN_EPL_2026 = [
+    ("Arsenal", "Arsenal"),
+    ("Manchester City", "Man City"),
+    ("Brighton & Hove Albion", "Brighton"),
+    ("Liverpool", "Liverpool"),
+    ("Brentford", "Brentford"),
+    ("Leeds United", "Leeds"),
+    ("Chelsea", "Chelsea"),
+    ("Aston Villa", "Aston Villa"),
+    ("Newcastle United", "Newcastle"),
+    ("AFC Bournemouth", "Bournemouth"),
+    ("Hull City", "Hull"),
+    ("Tottenham Hotspur", "Spurs"),
+    ("Everton", "Everton"),
+    ("Nottingham Forest", "Nottm Forest"),
+    ("Coventry City", "Coventry"),
+    ("Fulham", "Fulham"),
+    ("Sunderland", "Sunderland"),
+    ("Ipswich Town", "Ipswich"),
+    ("Manchester United", "Man Utd"),
+    ("Crystal Palace", "C Palace"),
+]
+ESPN_UCL_2026 = [
+    ("Real Madrid", "Real Madrid"),
+    ("Barcelona", "Barcelona"),
+    ("Paris Saint-Germain", "PSG"),
+    ("Como", "Como"),
+    ("Real Betis", "Betis"),
+    ("Borussia Dortmund", "Dortmund"),
+    ("Liverpool", "Liverpool"),
+    ("Sporting CP", "Sporting"),
+    ("Arsenal", "Arsenal"),
+    ("Aston Villa", "Aston Villa"),
+    ("Manchester City", "Man City"),
+    ("Galatasaray", "Galatasaray"),
+    ("Internazionale", "Inter Milan"),
+    ("FC Porto", "FC Porto"),
+    ("Club Brugge", "Club Brugge"),
+    ("Villarreal", "Villarreal"),
+    ("Fenerbahce", "Fenerbahce"),
+    ("Bayern Munich", "Bayern"),
+    ("Atlético Madrid", "Atlético"),
+    ("Manchester United", "Man Utd"),
+    ("Shakhtar Donetsk", "Shakhtar"),
+    ("LASK Linz", "LASK Linz"),
+    ("VfB Stuttgart", "Stuttgart"),
+    ("Viking FK", "Viking FK"),
+    ("Napoli", "Napoli"),
+    ("RB Leipzig", "RB Leipzig"),
+    ("Lille", "Lille"),
+    ("Bodo/Glimt", "Bodo/Glimt"),
+    ("AS Roma", "AS Roma"),
+    ("Lens", "Lens"),
+    ("PSV Eindhoven", "PSV"),
+    ("Slavia Prague", "Slavia Prague"),
+    ("AEK Athens", "AEK Athens"),
+    ("Feyenoord Rotterdam", "Feyenoord"),
+    ("Sabah FK", "Sabah"),
+    ("Slovan Bratislava", "S Bratislava"),
+]
+
+
+@pytest.mark.parametrize("league,teams,size", [("epl", ESPN_EPL_2026, 20), ("ucl", ESPN_UCL_2026, 36)])
+def test_every_current_espn_name_mints_its_canonical_slug(league, teams, size):
+    table = MODULE._CANONICAL_SLUGS[league]
+    assert len(table) == size
+    for name, short in teams:
+        slug = MODULE.canonical_slug(name, league)
+        assert slug in table, name
+        assert MODULE.canonical_slug(short, league) == slug, short
+
+
+@pytest.mark.parametrize("league,af_name,espn_name", [
+    ("ucl", "Feyenoord", "Feyenoord Rotterdam"), ("ucl", "Viking", "Viking FK"), ("ucl", "Bayern München", "Bayern Munich"),
+    ("ucl", "Slavia Praha", "Slavia Prague"), ("ucl", "LASK", "LASK Linz"), ("ucl", "FK Bodo/Glimt", "Bodo/Glimt"),
+    ("ucl", "Inter", "Internazionale"), ("ucl", "Atletico Madrid", "Atlético Madrid"), ("ucl", "PSV", "PSV Eindhoven"),
+    ("ucl", "Club Brugge KV", "Club Brugge"), ("ucl", "Sabah", "Sabah FK"), ("ucl", "RC Lens", "Lens"),
+    ("epl", "Tottenham", "Tottenham Hotspur"), ("epl", "Brighton", "Brighton & Hove Albion"), ("epl", "Hull", "Hull City"),
+    ("epl", "Nottingham Forest", "Nottingham Forest"), ("epl", "Bournemouth", "AFC Bournemouth"),
+])
+def test_api_football_spellings_mint_the_espn_slug(league, af_name, espn_name):
+    assert MODULE.canonical_slug(af_name, league) == MODULE.canonical_slug(espn_name, league)
+
+
+def test_a_team_off_the_table_is_warned_not_snapped():
+    espn = {"events": [_espn_event("7", "Arsenal Tula", "Real Madrid", competition="champions-league", day="2026-12-08")]}
+    data = run("build_events", league="ucl", date="2026-12-08", espn=espn)
+    assert data["events"][0]["teams"][0]["team_urn"] == "urn:machina:sport:soccer:team:arsenal-tula:uefa"
+    assert any("'Arsenal Tula' is not in the UEFA Champions League 2026/27 canonical team table" in w for w in data["warnings"])
+    assert not any("Real Madrid" in w and "canonical team table" in w for w in data["warnings"])

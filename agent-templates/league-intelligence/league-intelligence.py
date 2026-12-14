@@ -101,6 +101,14 @@ _SOCCER_ALIASES = {
     "inter-milan": "internazionale",
     "bayern-munchen": "bayern-munich",
     "psg": "paris-saint-germain",
+    "slavia-praha": "slavia-prague",
+    # ESPN short names that share no token with the full name
+    "nottm-forest": "nottingham-forest",
+    "c-palace": "crystal-palace",
+    "s-bratislava": "slovan-bratislava",
+    "fk-bodo-glimt": "bodo-glimt",
+    "rc-lens": "lens",
+    "losc-lille": "lille",
 }
 _TEAM_ALIASES: dict[str, dict[str, str]] = {
     "epl": _SOCCER_ALIASES,
@@ -150,11 +158,57 @@ def _slugify(name: Any) -> str:
     return re.sub(r"[\s-]+", "-", ascii_str).strip("-") or "unknown"
 
 
-def canonical_slug(name: Any, league: str | None = None) -> str:
-    """Provider-independent team slug: league alias applied, filler words ("AFC", "FC") dropped."""
+# Canonical soccer team tables, 2026-27: the ESPN display names (sports-skills
+# get_season_standings, read live 2026-12-14). The canonical slug is the one these names mint.
+_CANONICAL_TEAMS = {
+    "epl": (
+        "Arsenal", "Manchester City", "Brighton & Hove Albion", "Liverpool",
+        "Brentford", "Leeds United", "Chelsea", "Aston Villa",
+        "Newcastle United", "AFC Bournemouth", "Hull City", "Tottenham Hotspur",
+        "Everton", "Nottingham Forest", "Coventry City", "Fulham",
+        "Sunderland", "Ipswich Town", "Manchester United", "Crystal Palace",
+    ),
+    "ucl": (
+        "Real Madrid", "Barcelona", "Paris Saint-Germain", "Como",
+        "Real Betis", "Borussia Dortmund", "Liverpool", "Sporting CP",
+        "Arsenal", "Aston Villa", "Manchester City", "Galatasaray",
+        "Internazionale", "FC Porto", "Club Brugge", "Villarreal",
+        "Fenerbahce", "Bayern Munich", "Atlético Madrid", "Manchester United",
+        "Shakhtar Donetsk", "LASK Linz", "VfB Stuttgart", "Viking FK",
+        "Napoli", "RB Leipzig", "Lille", "Bodo/Glimt",
+        "AS Roma", "Lens", "PSV Eindhoven", "Slavia Prague",
+        "AEK Athens", "Feyenoord Rotterdam", "Sabah FK", "Slovan Bratislava",
+    ),
+}
+
+
+def _base_slug(name: Any, league: str | None) -> str:
     slug = _slugify(name)
     slug = _TEAM_ALIASES.get(league or "", {}).get(slug, slug)
     return "-".join(t for t in slug.split("-") if t and t not in _TEAM_STOPWORDS) or "unknown"
+
+
+_CANONICAL_SLUGS = {k: frozenset(_base_slug(n, k) for n in v) for k, v in _CANONICAL_TEAMS.items()}
+
+
+def canonical_slug(name: Any, league: str | None = None) -> str:
+    """Provider-independent team slug: league alias applied, filler words ("AFC", "FC") dropped,
+    then snapped to the league's canonical table when it is a shorter form of exactly one entry
+    ("Feyenoord" -> feyenoord-rotterdam, "Viking" -> viking-fk). Never snaps a longer name, so
+    "Arsenal Tula" stays off-table instead of becoming Arsenal."""
+    slug = _base_slug(name, league)
+    table = _CANONICAL_SLUGS.get(league or "")
+    if not table or slug in table:
+        return slug
+    tokens = set(slug.split("-"))
+    hits = [c for c in table if tokens <= set(c.split("-"))]
+    return hits[0] if len(hits) == 1 else slug
+
+
+def off_table_teams(names: Any, league: str) -> list[str]:
+    """Names whose slug is not in the league's canonical table (empty for leagues without one)."""
+    table = _CANONICAL_SLUGS.get(league)
+    return [n for n in names if table and canonical_slug(n, league) not in table]
 
 
 def _team_tokens(name: Any, league: str | None = None) -> frozenset[str]:
@@ -481,6 +535,9 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
     if _text(params.get("event_urn")):
         events = [ev for ev in events if ev["event_urn"] == _text(params.get("event_urn"))]
     events.sort(key=lambda ev: (ev["start_time"], ev["event_urn"]))
+    for name in off_table_teams(dict.fromkeys(t["name"] for ev in events for t in ev["teams"]), profile["key"]):
+        warnings.append(f"{name!r} is not in the {profile['name']} canonical team table; "
+                        "its slug comes from the provider name and may change with the provider.")
     event, candidates = {}, []
     if len(events) == 1:
         event = events[0]

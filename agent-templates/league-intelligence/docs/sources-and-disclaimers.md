@@ -49,6 +49,11 @@ Brasileirão is refused by name: the BR competition sync was disabled on
   spellings to one name ("Brighton" and "Brighton & Hove Albion" both mint
   `brighton-hove-albion`; NFL/NBA accept ESPN abbreviations). When two providers
   match the same team under different slugs, the response warns so the table can grow.
+- EPL and UCL have a canonical team table for 2026-27 (the 20 and 36 ESPN names, read live
+  on 2026-12-14). A shorter provider spelling snaps to the one entry it fits ("Feyenoord" ->
+  `feyenoord-rotterdam`). A team outside the table keeps the slug of its provider name and
+  the response warns that it may change with the provider; it is never snapped to a
+  longer name. The tables need a refresh each season.
 - A fixture that does not match across providers keeps only the ids it has, with a warning.
 
 ## Unserved answers
