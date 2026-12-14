@@ -2,8 +2,9 @@
 
 League Intelligence serves EPL, UCL, NFL and NBA live (no archive, no document
 cache). Every response carries `provenance`: the sources used, each with
-`commercial_use`, and a response-level `commercial_use` that is true only when
-every source allows it.
+`commercial_use`, and a response-level `commercial_use`: false when any source
+forbids it or the answer carries no data, true only when every source allows it,
+`"unverified"` otherwise.
 
 ## Source per league
 
@@ -16,7 +17,7 @@ every source allows it.
 
 | Source | `commercial_use` | Basis |
 |---|---|---|
-| `api-football` | true | Machina API-Football subscription; source of truth for soccer, as in World Cup Intelligence |
+| `api-football` | `"unverified"` | Machina API-Football subscription, the source of truth for soccer as in World Cup Intelligence; no licence or contract terms for resale are cited, so the claim stays unverified until the data-rights decision |
 | `sports-skills/espn` | false | Public ESPN data; the sports-skills package marks it `commercial_use: false` |
 | `sports-skills/fpl` | false | Fantasy Premier League availability feed; public, not licensed for resale |
 
@@ -56,8 +57,8 @@ Brasileirão is refused by name: the BR competition sync was disabled on
 Nothing is priced in `openapi-import-source.json`. Proposal for when the
 data-rights decision (owner: André) is taken: $0.01 per call, service
 `match-context`, the same as the World Cup Match Context, billed only when
-`provenance.commercial_use` is true. Answers built on ESPN or FPL data stay
-unbilled until that decision says otherwise.
+`provenance.commercial_use` is true. Today no answer qualifies: API-Football is
+`"unverified"` and ESPN/FPL are false.
 
 Required disclaimer:
 

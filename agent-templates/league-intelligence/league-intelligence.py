@@ -60,8 +60,9 @@ EXCLUDED_LEAGUES = {
 }
 
 SOURCES: dict[str, dict[str, Any]] = {
-    "api-football": {"source": "api-football", "commercial_use": True,
-                     "rights_note": "Machina API-Football subscription; source of truth for soccer, as in World Cup Intelligence."},
+    # No licence is cited in the repo: keep the claim unverified until the data-rights decision (owner: André).
+    "api-football": {"source": "api-football", "commercial_use": "unverified",
+                     "rights_note": "Machina API-Football subscription; no licence or contract terms for resale are cited, so commercial use is unverified."},
     "espn": {"source": "sports-skills/espn", "commercial_use": False,
              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."},
     "fpl": {"source": "sports-skills/fpl", "commercial_use": False,
@@ -179,16 +180,21 @@ def _sources(*keys: str) -> list[dict[str, Any]]:
 
 
 def provenance(source_keys: list[str], status: str | None = None) -> dict[str, Any]:
-    """Per-response provenance. commercial_use is True only if every source used allows it,
-    and never on an answer that carries no data (ambiguous, not found, unavailable)."""
+    """Per-response provenance. commercial_use: False if any source forbids it or the answer carries
+    no data (ambiguous, not found, unavailable); True only if every source allows it; else "unverified"."""
     sources = _sources(*source_keys)
     status = status or ("ok" if sources else "unavailable")
+    flags = [s["commercial_use"] for s in sources]
+    if status != "ok" or not flags or False in flags:
+        commercial_use: bool | str = False
+    else:
+        commercial_use = True if all(f is True for f in flags) else "unverified"
     return {
         "mode": "live",
         "status": status,
         "as_of": _now_iso(),
         "sources": sources,
-        "commercial_use": status == "ok" and bool(sources) and all(s["commercial_use"] for s in sources),
+        "commercial_use": commercial_use,
     }
 
 
