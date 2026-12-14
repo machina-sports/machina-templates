@@ -50,6 +50,7 @@ workflow:
       inputs:
         league: "$.get('plan', {}).get('af_league')"
         season: "$.get('plan', {}).get('af_season')"
+        # None, not '': the restapi executor sends params via requests, which drops None (whole season); '' would send date=
         date: "$.get('plan', {}).get('date') or None"
       outputs:
         af_fixtures: "$"
