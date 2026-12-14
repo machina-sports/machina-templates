@@ -171,6 +171,12 @@ def test_espn_only_ucl_knockout_falls_back_to_the_day():
     assert event["event_urn"].endswith(":20270310:uefa")
 
 
+def test_standings_for_a_team_not_in_the_table_is_team_not_found():
+    af = {"response": [{"league": {"standings": [[{"rank": 1, "team": {"id": 1, "name": "Arsenal"}, "all": {}}]]}}], "errors": []}
+    prov = run("normalize_standings", league="epl", af=af, teams=["Flamengo"])["provenance"]
+    assert (prov["status"], prov["reason_code"]) == ("not_found", "team_not_found")
+
+
 def test_brasileirao_and_unknown_leagues_are_refused():
     assert run("plan_request", league="brasileirao", team="Flamengo")["served"] is False
     assert "2026-10-19" in run("plan_request", league="brasileirao", team="Flamengo")["warnings"][0]

@@ -937,6 +937,16 @@
               }
             }
           },
+          "404": {
+            "description": "The table came back but no row matches the requested team (provenance.reason_code = team_not_found). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
           "503": {
             "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
             "content": {
@@ -1910,9 +1920,10 @@
               "fixture_not_found",
               "fixture_selector_required",
               "provider_unavailable",
+              "team_not_found",
               "unsupported_parameter"
             ],
-            "description": "Present whenever status is not ok, as World Cup Intelligence coverage.reason_code. Request-side codes (fixture_selector_required / fixture_ambiguous / unsupported_parameter) map to HTTP 400, fixture_not_found to 404, provider_unavailable to 503. None of these calls is billed."
+            "description": "Present whenever status is not ok, as World Cup Intelligence coverage.reason_code. Request-side codes (fixture_selector_required / fixture_ambiguous / unsupported_parameter) map to HTTP 400, fixture_not_found / team_not_found to 404, provider_unavailable to 503. None of these calls is billed."
           }
         }
       },

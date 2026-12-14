@@ -554,13 +554,20 @@ def normalize_standings(request_data: dict[str, Any]) -> dict[str, Any]:
         if groups:
             used.append("espn")
     teams = [t for t in params.get("teams") or [] if _text(t)]
+    answered = bool(groups)
     if teams:
         groups = [{"name": g["name"], "rows": [r for r in g["rows"] if any(team_matches(t, r["team"]["name"], profile["key"]) for t in teams)]}
                   for g in groups]
         groups = [g for g in groups if g["rows"]]
-    warnings += [] if groups else ["No standings returned by the providers."]
-    return {"status": True, "data": {"groups": groups, "sources": used,
-                                     "provenance": provenance(used, "ok" if groups else "unavailable"), "warnings": warnings}}
+    if groups:
+        prov = provenance(used, "ok")
+    elif answered:  # the table came back, the requested team is not in it
+        prov = provenance(used, "not_found", "team_not_found")
+        warnings.append(f"No team in the {profile['name']} table matches {', '.join(teams)}.")
+    else:
+        prov = provenance(used, "unavailable")
+        warnings.append("No standings returned by the providers.")
+    return {"status": True, "data": {"groups": groups, "sources": used, "provenance": prov, "warnings": warnings}}
 
 
 def _unresolved(resolution: Any) -> dict[str, Any]:

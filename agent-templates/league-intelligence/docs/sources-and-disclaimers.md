@@ -51,8 +51,8 @@ Brasileirão is refused by name: the BR competition sync was disabled on
 
 ## Unserved answers
 
-Ambiguous, not found, not served (Brasileirão, unknown league) and provider
-failures carry `provenance.reason_code`. The contract maps them to HTTP 400 / 404 /
+Ambiguous, not found (fixture, or a team missing from the table), not served
+(Brasileirão, unknown league) and provider failures carry `provenance.reason_code`. The contract maps them to HTTP 400 / 404 /
 503, never billed, as World Cup Intelligence does for `/world-cup/v1`. The gateway
 has that mapping for `/world-cup/v1` only: `/leagues/v1` routes with it are a
 precondition for any import.

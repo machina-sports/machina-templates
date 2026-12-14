@@ -78,7 +78,7 @@ def test_each_path_names_a_workflow_that_ships_in_the_package(path):
 
 
 HTTP_FOR_REASON = {"fixture_selector_required": 400, "fixture_ambiguous": 400, "unsupported_parameter": 400,
-                   "fixture_not_found": 404, "provider_unavailable": 503}
+                   "fixture_not_found": 404, "team_not_found": 404, "provider_unavailable": 503}
 
 
 @pytest.mark.parametrize("path", PATHS)
@@ -92,7 +92,7 @@ def test_unserved_answers_are_unbilled_gateway_errors(path):
     op = SPEC["paths"][path]["post"]
     fixture = "event_urn" in json.dumps(op["requestBody"]["content"]["application/json"]["schema"]) or \
         op["requestBody"]["content"]["application/json"]["schema"] == {"$ref": "#/components/schemas/FixtureSelector"}
-    expected = {"400", "503"} | ({"404"} if fixture else set())
+    expected = {"400", "503"} | ({"404"} if fixture or path.endswith("get-standings") else set())
     assert expected <= set(op["responses"]), path
     for code in expected:
         response = op["responses"][code]
@@ -114,4 +114,5 @@ def test_reason_codes_match_the_connector():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     declared = set(SPEC["components"]["schemas"]["Provenance"]["properties"]["reason_code"]["enum"])
-    assert set(module._DEFAULT_REASON.values()) | {"fixture_selector_required", "unsupported_parameter"} == declared == set(HTTP_FOR_REASON)
+    extra = {"fixture_selector_required", "unsupported_parameter", "team_not_found"}
+    assert set(module._DEFAULT_REASON.values()) | extra == declared == set(HTTP_FOR_REASON)
