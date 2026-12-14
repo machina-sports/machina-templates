@@ -13,8 +13,9 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 # One row per served league. Soccer URNs match the World Cup connector registry
 # (premier-league-2026:eng, uefa-champions-league-2026:uefa) so the two packages
@@ -39,6 +40,7 @@ LEAGUES: dict[str, dict[str, Any]] = {
         "urn": "urn:machina:sport:american-football:competition:nfl-2026:nfl",
         "api_football": None,
         "espn": {"command": "invoke_nfl", "competition": "nfl", "season_id": ""},
+        "day_tz": "America/New_York",  # ESPN groups US games by the US Eastern day
         "aliases": ("nfl", "nfl-2026"),
     },
     "nba": {
@@ -46,6 +48,7 @@ LEAGUES: dict[str, dict[str, Any]] = {
         "urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba",
         "api_football": None,
         "espn": {"command": "invoke_nba", "competition": "nba", "season_id": ""},
+        "day_tz": "America/New_York",
         "aliases": ("nba", "nba-2026-27"),
     },
 }
@@ -146,6 +149,18 @@ def league_profile(key: Any) -> dict[str, Any] | None:
     return None
 
 
+def _today(profile: dict[str, Any] | None) -> str:
+    """Default schedule day: UTC for soccer, the US Eastern day ESPN uses for NFL/NBA."""
+    now = datetime.now(timezone.utc)
+    if profile and profile.get("day_tz"):
+        try:
+            now = now.astimezone(ZoneInfo(profile["day_tz"]))
+        except ZoneInfoNotFoundError:
+            # shortcut: worker without tzdata -> fixed UTC-5, one hour off during US daylight time; install tzdata to upgrade
+            now = now.astimezone(timezone(timedelta(hours=-5)))
+    return now.strftime("%Y-%m-%d")
+
+
 def _public_league(profile: dict[str, Any]) -> dict[str, Any]:
     return {"key": profile["key"], "name": profile["name"], "sport": profile["sport"], "competition_urn": profile["urn"]}
 
@@ -173,7 +188,7 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
     """Turn a caller selector into the anchors the fetch tasks need.
 
     Params: league (epl | ucl | nfl | nba, or an alias/URN), event_urn, team, opponent,
-    event ("Arsenal vs Bournemouth"), date (YYYY-MM-DD, default today UTC),
+    event ("Arsenal vs Bournemouth"), date (YYYY-MM-DD, default today: UTC for soccer, US Eastern for NFL/NBA),
     require_team (True for endpoints that answer about one fixture)."""
     params = _params(request_data)
     warnings: list[str] = []
@@ -210,7 +225,7 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
         "espn_season_id": espn.get("season_id", ""),
         "af_league": af.get("league", ""),
         "af_season": _text(params.get("season")) or af.get("season", ""),
-        "date": date or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+        "date": date or _today(profile),
         "team": team,
         "opponent": opponent,
         "warnings": warnings,

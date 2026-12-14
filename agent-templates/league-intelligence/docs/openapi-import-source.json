@@ -2248,7 +2248,7 @@
           "date": {
             "type": "string",
             "format": "date",
-            "description": "Schedule day, YYYY-MM-DD; default today UTC."
+            "description": "Schedule day, YYYY-MM-DD; default today (UTC for soccer, US Eastern for NFL/NBA, the day ESPN groups games by)."
           },
           "season": {
             "type": "string"
