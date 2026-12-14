@@ -75,3 +75,43 @@ def test_each_path_names_a_workflow_that_ships_in_the_package(path):
     workflow = re.search(r"Runs workflow `([a-z-]+)`", description).group(1)
     assert workflow == "league-" + path.rsplit("/", 1)[1]
     assert (ROOT / "workflows" / f"{workflow}.yml").exists()
+
+
+HTTP_FOR_REASON = {"fixture_selector_required": 400, "fixture_ambiguous": 400, "unsupported_parameter": 400,
+                   "fixture_not_found": 404, "provider_unavailable": 503}
+
+
+@pytest.mark.parametrize("path", PATHS)
+def test_only_served_answers_are_200(path):
+    for name, example in SPEC["paths"][path]["post"]["responses"]["200"]["content"]["application/json"]["examples"].items():
+        assert example["value"]["data"]["provenance"]["status"] == "ok", (path, name)
+
+
+@pytest.mark.parametrize("path", PATHS)
+def test_unserved_answers_are_unbilled_gateway_errors(path):
+    op = SPEC["paths"][path]["post"]
+    fixture = "event_urn" in json.dumps(op["requestBody"]["content"]["application/json"]["schema"]) or \
+        op["requestBody"]["content"]["application/json"]["schema"] == {"$ref": "#/components/schemas/FixtureSelector"}
+    expected = {"400", "503"} | ({"404"} if fixture else set())
+    assert expected <= set(op["responses"]), path
+    for code in expected:
+        response = op["responses"][code]
+        assert "Never billed" in response["description"], (path, code)
+        content = response["content"]["application/json"]
+        assert content["schema"] == {"$ref": "#/components/schemas/GatewayError"}, (path, code)
+        for name, example in content.get("examples", {}).items():
+            value = example["value"]
+            _validate(content["schema"], value)
+            assert value["meta"]["code"] == value["error"]["code"] == int(code), (path, code, name)
+            assert HTTP_FOR_REASON[value["error"]["reason_code"]] == int(code), (path, code, name)
+            assert value["error"]["billed"] is False and value["error"]["provenance"]["commercial_use"] is False
+
+
+def test_reason_codes_match_the_connector():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("league_intelligence_contract", ROOT / "league-intelligence.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    declared = set(SPEC["components"]["schemas"]["Provenance"]["properties"]["reason_code"]["enum"])
+    assert set(module._DEFAULT_REASON.values()) | {"fixture_selector_required", "unsupported_parameter"} == declared == set(HTTP_FOR_REASON)

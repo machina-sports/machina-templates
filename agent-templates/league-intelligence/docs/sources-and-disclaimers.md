@@ -46,6 +46,14 @@ Brasileirão is refused by name: the BR competition sync was disabled on
   match the same team under different slugs, the response warns so the table can grow.
 - A fixture that does not match across providers keeps only the ids it has, with a warning.
 
+## Unserved answers
+
+Ambiguous, not found, not served (Brasileirão, unknown league) and provider
+failures carry `provenance.reason_code`. The contract maps them to HTTP 400 / 404 /
+503, never billed, as World Cup Intelligence does for `/world-cup/v1`. The gateway
+has that mapping for `/world-cup/v1` only: `/leagues/v1` routes with it are a
+precondition for any import.
+
 ## Known gaps
 
 - Market links are not part of Match Context yet (`context_coverage.markets: unavailable`).

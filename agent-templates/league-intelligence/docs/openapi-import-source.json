@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Machina Sports League Intelligence",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Match Context for in-season leagues (EPL, UCL, NFL, NBA) in the World Cup Intelligence shape: one canonical event and team identity across providers, with per-response provenance (source + commercial_use). Live, read-only. No price is active; see docs/sources-and-disclaimers.md."
   },
   "servers": [
@@ -19,10 +19,10 @@
   "x-publication": {
     "status": "import_source_awaiting_dashboard_import",
     "openApiUrl": "https://raw.githubusercontent.com/machina-sports/machina-templates/main/agent-templates/league-intelligence/docs/openapi-import-source.json",
-    "manual_gate": "Not imported. Needs: the package installed on the serving pod, the /leagues/v1 gateway routes, a decision on data rights (ESPN commercial_use false) and an authorized dashboard import.",
+    "manual_gate": "Not imported. Needs: the package installed on the serving pod, /leagues/v1 gateway routes that map provenance.reason_code to unbilled 4xx/503 as for /world-cup/v1, a decision on data rights, and an authorized dashboard import.",
     "pricing": "Not active. Proposal only, in docs/sources-and-disclaimers.md."
   },
-  "x-transport-contract": "Every 200 is the transport envelope {status:'success', meta:{code:200}, data:<endpoint payload>}; the payload is what the workflow returns (league, provenance, warnings and the endpoint fields). Unserved answers (provenance.status ambiguous / not_found / unavailable) are still 200 bodies here: the gateway mapping that turns them into unbilled 4xx exists for /world-cup/v1 only.",
+  "x-transport-contract": "Every 200 is the transport envelope {status:'success', meta:{code:200}, data:<endpoint payload>} and carries only served answers (provenance.status ok). Unserved answers (provenance.status ambiguous / not_found / unavailable) are mapped by provenance.reason_code to HTTP 400 / 404 / 503 in the GatewayError envelope and are never billed, the same contract as /world-cup/v1. That mapping exists for /world-cup/v1 only: the gateway needs /leagues/v1 routes with it before any import.",
   "paths": {
     "/leagues/v1/resolve": {
       "post": {
@@ -63,6 +63,14 @@
                     "team": "Flamengo",
                     "date": "2026-12-13"
                   }
+                },
+                "notFound": {
+                  "summary": "No game that day",
+                  "value": {
+                    "league": "nba",
+                    "team": "Lakers",
+                    "date": "2026-12-13"
+                  }
                 }
               }
             }
@@ -70,7 +78,7 @@
         },
         "responses": {
           "200": {
-            "description": "Transport envelope as delivered by api.machina.gg; `data` carries the endpoint payload.",
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
             "content": {
               "application/json": {
                 "schema": {
@@ -160,7 +168,7 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:24:20.705765Z",
+                          "as_of": "2026-12-14T00:48:29.911348Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
@@ -176,7 +184,7 @@
                     }
                   },
                   "soccerEspnBasis": {
-                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items; soccer identity from ESPN names because API-Football was not called",
+                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items",
                     "value": {
                       "status": "success",
                       "meta": {
@@ -190,7 +198,7 @@
                           "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng"
                         },
                         "event": {
-                          "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-afc-bournemouth:20261213:eng",
+                          "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026:eng",
                           "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng",
                           "name": "Arsenal vs AFC Bournemouth",
                           "start_time": "2026-12-13T14:00Z",
@@ -208,7 +216,7 @@
                               "score": 4
                             },
                             {
-                              "team_urn": "urn:machina:sport:soccer:team:afc-bournemouth:eng",
+                              "team_urn": "urn:machina:sport:soccer:team:bournemouth:eng",
                               "name": "AFC Bournemouth",
                               "qualifier": "away",
                               "provider_ids": {
@@ -226,7 +234,7 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:24:36.391946Z",
+                          "as_of": "2026-12-14T00:48:45.610331Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
@@ -242,28 +250,87 @@
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
-                  },
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not identify one fixture (provenance.reason_code = fixture_selector_required / fixture_ambiguous; candidates lists the matches) or named a league that is not served (unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
                   "notServed": {
-                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items; Brasileirão is refused by name",
+                    "summary": "Derived from a live workflow answer on 2026-12-14, in the shape the gateway must emit; the /leagues/v1 gateway mapping does not exist yet",
                     "value": {
-                      "status": "success",
+                      "status": "error",
                       "meta": {
-                        "code": 200
+                        "code": 400
                       },
-                      "data": {
-                        "league": {},
-                        "event": {},
+                      "data": {},
+                      "error": {
+                        "code": 400,
+                        "type": "unsupported_parameter",
+                        "reason_code": "unsupported_parameter",
+                        "message": "Brasileirão is not served: the BR competition sync was disabled on 2026-10-19 (MP das apostas).",
+                        "billed": false,
+                        "accepted_fields": [
+                          "date",
+                          "event",
+                          "event_urn",
+                          "league",
+                          "opponent",
+                          "season",
+                          "team"
+                        ],
                         "candidates": [],
                         "provenance": {
                           "mode": "live",
                           "status": "unavailable",
-                          "as_of": "2026-12-14T00:24:36.392472Z",
+                          "as_of": "2026-12-14T00:48:45.610418Z",
                           "sources": [],
-                          "commercial_use": false
+                          "commercial_use": false,
+                          "reason_code": "unsupported_parameter"
                         },
-                        "warnings": [
-                          "Brasileirão is not served: the BR competition sync was disabled on 2026-10-19 (MP das apostas)."
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  },
+                  "selectorRequired": {
+                    "summary": "Derived from a live workflow answer on 2026-12-14, in the shape the gateway must emit; the /leagues/v1 gateway mapping does not exist yet",
+                    "value": {
+                      "status": "error",
+                      "meta": {
+                        "code": 400
+                      },
+                      "data": {},
+                      "error": {
+                        "code": 400,
+                        "type": "selector_required",
+                        "reason_code": "fixture_selector_required",
+                        "message": "Pass team (and optionally opponent/date) or an event_urn to pick one fixture.",
+                        "billed": false,
+                        "accepted_fields": [
+                          "date",
+                          "event",
+                          "event_urn",
+                          "league",
+                          "opponent",
+                          "season",
+                          "team"
                         ],
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "unavailable",
+                          "as_of": "2026-12-14T00:48:45.692900Z",
+                          "sources": [],
+                          "commercial_use": false,
+                          "reason_code": "fixture_selector_required"
+                        },
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
                       }
                     }
@@ -273,7 +340,71 @@
             }
           },
           "402": {
-            "description": "Payment required (payment layer). Not served until a price is activated for /leagues/v1.",
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No fixture matched the league, teams and day (provenance.reason_code = fixture_not_found). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Derived from a live workflow answer on 2026-12-14, in the shape the gateway must emit; the /leagues/v1 gateway mapping does not exist yet",
+                    "value": {
+                      "status": "error",
+                      "meta": {
+                        "code": 404
+                      },
+                      "data": {},
+                      "error": {
+                        "code": 404,
+                        "type": "not_found",
+                        "reason_code": "fixture_not_found",
+                        "message": "No fixture matched that league, team and date.",
+                        "billed": false,
+                        "accepted_fields": [
+                          "date",
+                          "event",
+                          "event_urn",
+                          "league",
+                          "opponent",
+                          "season",
+                          "team"
+                        ],
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "not_found",
+                          "as_of": "2026-12-14T00:48:45.692863Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "reason_code": "fixture_not_found"
+                        },
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -331,7 +462,7 @@
         },
         "responses": {
           "200": {
-            "description": "Transport envelope as delivered by api.machina.gg; `data` carries the endpoint payload.",
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
             "content": {
               "application/json": {
                 "schema": {
@@ -458,7 +589,7 @@
                             "competition_urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba",
                             "name": "Indiana Pacers vs Detroit Pistons",
                             "start_time": "2026-12-13T22:00Z",
-                            "status": "live",
+                            "status": "closed",
                             "round": null,
                             "venue": "Gainbridge Fieldhouse",
                             "teams": [
@@ -469,8 +600,8 @@
                                 "provider_ids": {
                                   "espn": "11"
                                 },
-                                "score": "115",
-                                "record": "9-15"
+                                "score": "122",
+                                "record": "10-15"
                               },
                               {
                                 "team_urn": "urn:machina:sport:basketball:team:detroit-pistons:nba",
@@ -479,8 +610,8 @@
                                 "provider_ids": {
                                   "espn": "8"
                                 },
-                                "score": "107",
-                                "record": "15-8"
+                                "score": "108",
+                                "record": "15-9"
                               }
                             ],
                             "provider_ids": {
@@ -493,7 +624,7 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:24:36.466390Z",
+                          "as_of": "2026-12-14T00:48:45.693066Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
@@ -512,8 +643,28 @@
               }
             }
           },
+          "400": {
+            "description": "The request named a league that is not served (provenance.reason_code = unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
           "402": {
-            "description": "Payment required (payment layer). Not served until a price is activated for /leagues/v1.",
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -574,7 +725,7 @@
         },
         "responses": {
           "200": {
-            "description": "Transport envelope as delivered by api.machina.gg; `data` carries the endpoint payload.",
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
             "content": {
               "application/json": {
                 "schema": {
@@ -655,7 +806,7 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:24:39.586068Z",
+                          "as_of": "2026-12-14T00:48:48.836328Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
@@ -747,7 +898,7 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:24:37.603103Z",
+                          "as_of": "2026-12-14T00:48:46.839565Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
@@ -766,8 +917,28 @@
               }
             }
           },
+          "400": {
+            "description": "The request named a league that is not served (provenance.reason_code = unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
           "402": {
-            "description": "Payment required (payment layer). Not served until a price is activated for /leagues/v1.",
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -808,7 +979,7 @@
         },
         "responses": {
           "200": {
-            "description": "Transport envelope as delivered by api.machina.gg; `data` carries the endpoint payload.",
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
             "content": {
               "application/json": {
                 "schema": {
@@ -970,7 +1141,7 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:24:39.676624Z",
+                          "as_of": "2026-12-14T00:48:49.103306Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
@@ -989,8 +1160,38 @@
               }
             }
           },
+          "400": {
+            "description": "The request did not identify one fixture (provenance.reason_code = fixture_selector_required / fixture_ambiguous; candidates lists the matches) or named a league that is not served (unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
           "402": {
-            "description": "Payment required (payment layer). Not served until a price is activated for /leagues/v1.",
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No fixture matched the league, teams and day (provenance.reason_code = fixture_not_found). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1039,7 +1240,7 @@
         },
         "responses": {
           "200": {
-            "description": "Transport envelope as delivered by api.machina.gg; `data` carries the endpoint payload.",
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1247,7 +1448,7 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:24:41.968870Z",
+                          "as_of": "2026-12-14T00:48:51.438129Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
@@ -1278,7 +1479,7 @@
                         },
                         "event_context": {
                           "event": {
-                            "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-afc-bournemouth:20261213:eng",
+                            "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026:eng",
                             "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng",
                             "name": "Arsenal vs AFC Bournemouth",
                             "start_time": "2026-12-13T14:00Z",
@@ -1296,7 +1497,7 @@
                                 "score": 4
                               },
                               {
-                                "team_urn": "urn:machina:sport:soccer:team:afc-bournemouth:eng",
+                                "team_urn": "urn:machina:sport:soccer:team:bournemouth:eng",
                                 "name": "AFC Bournemouth",
                                 "qualifier": "away",
                                 "provider_ids": {
@@ -1365,14 +1566,14 @@
                               ]
                             },
                             {
-                              "team_urn": "urn:machina:sport:soccer:team:afc-bournemouth:eng",
+                              "team_urn": "urn:machina:sport:soccer:team:bournemouth:eng",
                               "name": "AFC Bournemouth",
                               "qualifier": "away",
                               "table": {
                                 "rank": 10,
                                 "team": {
                                   "name": "AFC Bournemouth",
-                                  "team_urn": "urn:machina:sport:soccer:team:afc-bournemouth:eng",
+                                  "team_urn": "urn:machina:sport:soccer:team:bournemouth:eng",
                                   "provider_ids": {
                                     "espn": "349"
                                   }
@@ -1424,12 +1625,12 @@
                             "markets": "unavailable"
                           }
                         },
-                        "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-afc-bournemouth:20261213:eng",
+                        "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026:eng",
                         "candidates": [],
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:24:42.995498Z",
+                          "as_of": "2026-12-14T00:48:52.372280Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
@@ -1455,8 +1656,38 @@
               }
             }
           },
+          "400": {
+            "description": "The request did not identify one fixture (provenance.reason_code = fixture_selector_required / fixture_ambiguous; candidates lists the matches) or named a league that is not served (unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
           "402": {
-            "description": "Payment required (payment layer). Not served until a price is activated for /leagues/v1.",
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No fixture matched the league, teams and day (provenance.reason_code = fixture_not_found). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -1492,7 +1723,7 @@
           "data",
           "error"
         ],
-        "description": "Transport envelope of a non-2xx answer from the Machina gateway / payment layer.",
+        "description": "Transport envelope of every non-2xx answer. Unserved answers (provenance.status not ok) are typed here and are never billed, as for /world-cup/v1. Needs the /leagues/v1 gateway routes with this mapping.",
         "properties": {
           "meta": {
             "allOf": [
@@ -1519,11 +1750,44 @@
                 "type": "integer",
                 "description": "Mirrors the HTTP status code."
               },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "capability_unavailable",
+                  "not_found",
+                  "selector_ambiguous",
+                  "selector_required",
+                  "unsupported_parameter"
+                ],
+                "description": "Gateway classification of an unserved answer (absent on payment errors)."
+              },
+              "reason_code": {
+                "$ref": "#/components/schemas/Provenance/properties/reason_code"
+              },
               "message": {
                 "type": "string"
               },
               "billed": {
-                "type": "boolean"
+                "const": false,
+                "description": "Always false: no credit debit, no ZeroClick usage."
+              },
+              "accepted_fields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Candidate"
+                }
+              },
+              "provenance": {
+                "$ref": "#/components/schemas/Provenance"
+              },
+              "disclaimer": {
+                "type": "string"
               },
               "top_up_url": {
                 "type": "string",
@@ -1585,7 +1849,12 @@
             ]
           },
           "commercial_use": {
-            "type": "boolean"
+            "enum": [
+              true,
+              false,
+              "unverified"
+            ],
+            "description": "unverified = a licence exists but its resale terms are not cited."
           },
           "rights_note": {
             "type": "string"
@@ -1600,7 +1869,7 @@
           "sources",
           "commercial_use"
         ],
-        "description": "Per-response provenance. commercial_use is true only when every source used allows commercial use.",
+        "description": "Per-response provenance. commercial_use is false when any source forbids it or the answer carries no data, true only when every source allows it, unverified otherwise.",
         "properties": {
           "mode": {
             "const": "live"
@@ -1628,7 +1897,22 @@
             }
           },
           "commercial_use": {
-            "type": "boolean"
+            "enum": [
+              true,
+              false,
+              "unverified"
+            ]
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "fixture_ambiguous",
+              "fixture_not_found",
+              "fixture_selector_required",
+              "provider_unavailable",
+              "unsupported_parameter"
+            ],
+            "description": "Present whenever status is not ok, as World Cup Intelligence coverage.reason_code. Request-side codes (fixture_selector_required / fixture_ambiguous / unsupported_parameter) map to HTTP 400, fixture_not_found to 404, provider_unavailable to 503. None of these calls is billed."
           }
         }
       },

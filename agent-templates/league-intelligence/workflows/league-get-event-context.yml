@@ -24,7 +24,7 @@ workflow:
     event_context: "$.get('context', {}).get('event_context', {})"
     event_urn: "$.get('resolved', {}).get('event', {}).get('event_urn', '')"
     candidates: "$.get('resolved', {}).get('candidates', [])"
-    provenance: "$.get('context', {}).get('provenance') or {'mode': 'live', 'status': 'unavailable', 'as_of': None, 'sources': [], 'commercial_use': False}"
+    provenance: "$.get('plan', {}).get('provenance') or $.get('context', {}).get('provenance') or {'mode': 'live', 'status': 'unavailable', 'as_of': None, 'sources': [], 'commercial_use': False}"
     warnings: "$.get('plan', {}).get('warnings', []) + $.get('resolved', {}).get('warnings', []) + $.get('standings', {}).get('warnings', []) + $.get('injuries', {}).get('warnings', [])"
     disclaimer: "'Informational sports market intelligence only. Not betting, trading, financial, or investment advice.'"
     workflow-status: "'executed' if $.get('context', {}).get('event_context') else 'skipped'"

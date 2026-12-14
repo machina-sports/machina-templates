@@ -179,7 +179,12 @@ def _sources(*keys: str) -> list[dict[str, Any]]:
     return out
 
 
-def provenance(source_keys: list[str], status: str | None = None) -> dict[str, Any]:
+# Same contract as World Cup Intelligence coverage.reason_code: request-side codes are HTTP 400/404,
+# provider_unavailable is 503, and the gateway never bills any of them.
+_DEFAULT_REASON = {"ambiguous": "fixture_ambiguous", "not_found": "fixture_not_found", "unavailable": "provider_unavailable"}
+
+
+def provenance(source_keys: list[str], status: str | None = None, reason_code: str | None = None) -> dict[str, Any]:
     """Per-response provenance. commercial_use: False if any source forbids it or the answer carries
     no data (ambiguous, not found, unavailable); True only if every source allows it; else "unverified"."""
     sources = _sources(*source_keys)
@@ -189,13 +194,16 @@ def provenance(source_keys: list[str], status: str | None = None) -> dict[str, A
         commercial_use: bool | str = False
     else:
         commercial_use = True if all(f is True for f in flags) else "unverified"
-    return {
+    out = {
         "mode": "live",
         "status": status,
         "as_of": _now_iso(),
         "sources": sources,
         "commercial_use": commercial_use,
     }
+    if status != "ok":
+        out["reason_code"] = reason_code or _DEFAULT_REASON.get(status, "provider_unavailable")
+    return out
 
 
 def league_profile(key: Any) -> dict[str, Any] | None:
@@ -280,10 +288,13 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
     if params.get("require_team") and profile and not team:
         warnings.append("Pass team (and optionally opponent/date) or an event_urn to pick one fixture.")
     ok = bool(profile) and (team or not params.get("require_team"))
+    reason = None if ok else ("fixture_selector_required" if profile else "unsupported_parameter")
     af = (profile or {}).get("api_football") or {}
     espn = (profile or {}).get("espn") or {}
     return {"status": True, "data": {
         "served": bool(ok),
+        # only when not served: the workflow answers with this instead of a provider result
+        "provenance": None if ok else provenance([], "unavailable", reason),
         "league": _public_league(profile) if profile else {},
         "league_key": (profile or {}).get("key", ""),
         "sport": (profile or {}).get("sport", ""),

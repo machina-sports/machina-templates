@@ -19,7 +19,7 @@ workflow:
     league: "$.get('plan', {}).get('league', {})"
     events: "$.get('resolved', {}).get('events', [])"
     date: "$.get('plan', {}).get('date', '')"
-    provenance: "$.get('resolved', {}).get('provenance') or {'mode': 'live', 'status': 'unavailable', 'as_of': None, 'sources': [], 'commercial_use': False}"
+    provenance: "$.get('plan', {}).get('provenance') or $.get('resolved', {}).get('provenance') or {'mode': 'live', 'status': 'unavailable', 'as_of': None, 'sources': [], 'commercial_use': False}"
     warnings: "$.get('plan', {}).get('warnings', []) + $.get('resolved', {}).get('warnings', [])"
     disclaimer: "'Informational sports market intelligence only. Not betting, trading, financial, or investment advice.'"
     workflow-status: "'executed' if $.get('resolved', {}).get('provenance', {}).get('status') == 'ok' else 'skipped'"

@@ -143,6 +143,15 @@ def test_season_scoped_soccer_urn_resolves_without_a_day_and_keeps_home_away():
     assert data["event"]["provider_ids"] == {"api_football": "2"}
 
 
+@pytest.mark.parametrize("params,reason", [
+    ({"league": "brasileirao", "team": "Flamengo"}, "unsupported_parameter"),
+    ({"league": "epl"}, "fixture_selector_required"),
+])
+def test_unserved_plans_carry_the_reason_the_gateway_maps_to_4xx(params, reason):
+    plan = run("plan_request", require_team=True, **params)
+    assert plan["provenance"]["reason_code"] == reason and plan["provenance"]["commercial_use"] is False
+
+
 def test_brasileirao_and_unknown_leagues_are_refused():
     assert run("plan_request", league="brasileirao", team="Flamengo")["served"] is False
     assert "2026-10-19" in run("plan_request", league="brasileirao", team="Flamengo")["warnings"][0]

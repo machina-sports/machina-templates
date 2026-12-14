@@ -17,7 +17,7 @@ workflow:
   outputs:
     league: "$.get('plan', {}).get('league', {})"
     standings: "{'groups': $.get('standings', {}).get('groups', [])}"
-    provenance: "$.get('standings', {}).get('provenance') or {'mode': 'live', 'status': 'unavailable', 'as_of': None, 'sources': [], 'commercial_use': False}"
+    provenance: "$.get('plan', {}).get('provenance') or $.get('standings', {}).get('provenance') or {'mode': 'live', 'status': 'unavailable', 'as_of': None, 'sources': [], 'commercial_use': False}"
     warnings: "$.get('plan', {}).get('warnings', []) + $.get('standings', {}).get('warnings', [])"
     disclaimer: "'Informational sports market intelligence only. Not betting, trading, financial, or investment advice.'"
     workflow-status: "'executed' if $.get('standings', {}).get('groups') else 'skipped'"
