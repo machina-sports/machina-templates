@@ -69,8 +69,9 @@ SOURCES: dict[str, dict[str, Any]] = {
 }
 
 _TEAM_STOPWORDS = {"fc", "afc", "cf", "sc", "the", "and", "club", "de", "ac", "ssc", "as"}
-# Provider spellings that share no tokens. Values are compared after slugging.
-_TEAM_ALIASES = {
+# Provider spellings that share no tokens, per league (an alias like "spurs" means a
+# different team in each sport). Keys and values are slugs.
+_SOCCER_ALIASES = {
     "wolves": "wolverhampton-wanderers",
     "spurs": "tottenham-hotspur",
     "man-utd": "manchester-united",
@@ -80,6 +81,32 @@ _TEAM_ALIASES = {
     "inter-milan": "internazionale",
     "bayern-munchen": "bayern-munich",
     "psg": "paris-saint-germain",
+}
+_TEAM_ALIASES: dict[str, dict[str, str]] = {
+    "epl": _SOCCER_ALIASES,
+    "ucl": _SOCCER_ALIASES,
+    # ESPN abbreviations (2026-12 standings) -> ESPN display name
+    "nfl": {
+        "lac": "los-angeles-chargers", "ten": "tennessee-titans", "mia": "miami-dolphins", "buf": "buffalo-bills",
+        "den": "denver-broncos", "cin": "cincinnati-bengals", "kc": "kansas-city-chiefs", "jax": "jacksonville-jaguars",
+        "pit": "pittsburgh-steelers", "cle": "cleveland-browns", "ne": "new-england-patriots", "hou": "houston-texans",
+        "lv": "las-vegas-raiders", "nyj": "new-york-jets", "bal": "baltimore-ravens", "ind": "indianapolis-colts",
+        "ari": "arizona-cardinals", "atl": "atlanta-falcons", "no": "new-orleans-saints", "sf": "san-francisco-49ers",
+        "chi": "chicago-bears", "det": "detroit-lions", "min": "minnesota-vikings", "nyg": "new-york-giants",
+        "gb": "green-bay-packers", "sea": "seattle-seahawks", "lar": "los-angeles-rams", "car": "carolina-panthers",
+        "wsh": "washington-commanders", "tb": "tampa-bay-buccaneers", "dal": "dallas-cowboys", "phi": "philadelphia-eagles",
+    },
+    "nba": {
+        "mil": "milwaukee-bucks", "cha": "charlotte-hornets", "bkn": "brooklyn-nets", "wsh": "washington-wizards",
+        "ind": "indiana-pacers", "cle": "cleveland-cavaliers", "chi": "chicago-bulls", "tor": "toronto-raptors",
+        "orl": "orlando-magic", "ny": "new-york-knicks", "atl": "atlanta-hawks", "det": "detroit-pistons",
+        "mia": "miami-heat", "bos": "boston-celtics", "phi": "philadelphia-76ers", "sac": "sacramento-kings",
+        "lac": "la-clippers", "utah": "utah-jazz", "no": "new-orleans-pelicans", "phx": "phoenix-suns",
+        "okc": "oklahoma-city-thunder", "dal": "dallas-mavericks", "den": "denver-nuggets", "gs": "golden-state-warriors",
+        "por": "portland-trail-blazers", "mem": "memphis-grizzlies", "lal": "los-angeles-lakers", "min": "minnesota-timberwolves",
+        "hou": "houston-rockets", "sa": "san-antonio-spurs",
+        "los-angeles-clippers": "la-clippers",
+    },
 }
 # whole-word separators only: "Patriots at Jets" must not split inside "Patriots"
 _LABEL_SPLIT = re.compile(r"\s+(?:vs\.?|v|x|@|at|-)\s+", re.IGNORECASE)
@@ -103,18 +130,18 @@ def _slugify(name: Any) -> str:
     return re.sub(r"[\s-]+", "-", ascii_str).strip("-") or "unknown"
 
 
-def _team_tokens(name: Any) -> frozenset[str]:
+def _team_tokens(name: Any, league: str | None = None) -> frozenset[str]:
     slug = _slugify(name)
-    slug = _TEAM_ALIASES.get(slug, slug)
+    slug = _TEAM_ALIASES.get(league or "", {}).get(slug, slug)
     return frozenset(t for t in slug.split("-") if t and t not in _TEAM_STOPWORDS)
 
 
-def team_matches(a: Any, b: Any) -> bool:
+def team_matches(a: Any, b: Any, league: str | None = None) -> bool:
     """Same team across providers: equal token sets, or one contained in the other.
 
     "Brighton" ~ "Brighton & Hove Albion", "AFC Bournemouth" ~ "Bournemouth", but
     "Manchester City" !~ "Manchester United"."""
-    ta, tb = _team_tokens(a), _team_tokens(b)
+    ta, tb = _team_tokens(a, league), _team_tokens(b, league)
     return bool(ta and tb) and (ta <= tb or tb <= ta)
 
 
@@ -272,9 +299,9 @@ def _espn_events(profile: dict[str, Any], espn: Any) -> list[dict[str, Any]]:
     return out
 
 
-def _same_fixture(a: dict[str, Any], b: dict[str, Any]) -> bool:
-    return (a["start"][:10] == b["start"][:10] and team_matches(a["home"]["name"], b["home"]["name"])
-            and team_matches(a["away"]["name"], b["away"]["name"]))
+def _same_fixture(a: dict[str, Any], b: dict[str, Any], league: str) -> bool:
+    return (a["start"][:10] == b["start"][:10] and team_matches(a["home"]["name"], b["home"]["name"], league)
+            and team_matches(a["away"]["name"], b["away"]["name"], league))
 
 
 def _canonical(profile, primary, primary_src, other, other_src, day="") -> dict[str, Any]:
@@ -327,7 +354,7 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
     espn_events = _espn_events(profile, params.get("espn"))
     events, used_espn = [], set()
     for a in af_events:
-        match = next((e for e in espn_events if _same_fixture(a, e)), None)
+        match = next((e for e in espn_events if _same_fixture(a, e, profile["key"])), None)
         if match:
             used_espn.add(match["event_id"])
         events.append(_canonical(profile, a, "api_football", match, "espn", day))
@@ -340,9 +367,9 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
         warnings.append("API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn).")
     team, opponent = _text(params.get("team")), _text(params.get("opponent"))
     if team:
-        events = [ev for ev in events if any(team_matches(team, t["name"]) for t in ev["teams"])]
+        events = [ev for ev in events if any(team_matches(team, t["name"], profile["key"]) for t in ev["teams"])]
     if opponent:
-        events = [ev for ev in events if any(team_matches(opponent, t["name"]) for t in ev["teams"])]
+        events = [ev for ev in events if any(team_matches(opponent, t["name"], profile["key"]) for t in ev["teams"])]
     events.sort(key=lambda ev: (ev["start_time"], ev["event_urn"]))
     event, candidates = {}, []
     if len(events) == 1:
@@ -431,7 +458,7 @@ def normalize_standings(request_data: dict[str, Any]) -> dict[str, Any]:
             used.append("espn")
     teams = [t for t in params.get("teams") or [] if _text(t)]
     if teams:
-        groups = [{"name": g["name"], "rows": [r for r in g["rows"] if any(team_matches(t, r["team"]["name"]) for t in teams)]}
+        groups = [{"name": g["name"], "rows": [r for r in g["rows"] if any(team_matches(t, r["team"]["name"], profile["key"]) for t in teams)]}
                   for g in groups]
         groups = [g for g in groups if g["rows"]]
     warnings = [] if groups else ["No standings returned by the providers."]
@@ -454,7 +481,7 @@ def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
     used = []
 
     def slot(name):
-        return next((o for o in out if team_matches(name, o["name"])), None)
+        return next((o for o in out if team_matches(name, o["name"], profile["key"])), None)
 
     af = params.get("af") if isinstance(params.get("af"), dict) else {}
     for row in af.get("response") or []:
@@ -491,7 +518,7 @@ def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
 def build_event_context(request_data: dict[str, Any]) -> dict[str, Any]:
     """Match Context: the canonical event plus both teams' table rows, form and absences.
 
-    Params: event, event_sources, standings (normalize_standings data), injuries (normalize_injuries data)."""
+    Params: league, event, event_sources, standings (normalize_standings data), injuries (normalize_injuries data)."""
     params = _params(request_data)
     event = params.get("event") if isinstance(params.get("event"), dict) else {}
     if not event:
@@ -499,9 +526,10 @@ def build_event_context(request_data: dict[str, Any]) -> dict[str, Any]:
     standings = params.get("standings") or {}
     injuries = params.get("injuries") or {}
     rows = [(g.get("name"), r) for g in standings.get("groups") or [] for r in g.get("rows") or []]
+    league = _text(params.get("league")) or None
     teams = []
     for t in event.get("teams") or []:
-        group, row = next(((g, r) for g, r in rows if team_matches(t["name"], (r.get("team") or {}).get("name"))), (None, None))
+        group, row = next(((g, r) for g, r in rows if team_matches(t["name"], (r.get("team") or {}).get("name"), league)), (None, None))
         absent = next((i["injuries"] for i in injuries.get("teams") or [] if i.get("team_urn") == t["team_urn"]), None)
         teams.append({
             "team_urn": t["team_urn"], "name": t["name"], "qualifier": t["qualifier"],

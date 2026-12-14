@@ -69,15 +69,16 @@ def _espn_event(eid, home, away, competition="premier-league", day="2026-12-13")
                             {"team": {"id": "20", "name": away}, "qualifier": "away"}]}
 
 
-@pytest.mark.parametrize("a,b,same", [
-    ("Brighton", "Brighton & Hove Albion", True),
-    ("AFC Bournemouth", "Bournemouth", True),
-    ("Wolves", "Wolverhampton Wanderers", True),
-    ("Manchester City", "Manchester United", False),
-    ("49ers", "San Francisco 49ers", True),
+@pytest.mark.parametrize("a,b,league,same", [
+    ("Brighton", "Brighton & Hove Albion", "epl", True),
+    ("AFC Bournemouth", "Bournemouth", "epl", True),
+    ("Wolves", "Wolverhampton Wanderers", "epl", True),
+    ("Manchester City", "Manchester United", "epl", False),
+    ("49ers", "San Francisco 49ers", "nfl", True),
+    ("Spurs", "Tottenham Hotspur", "nba", False),  # aliases are per league
 ])
-def test_team_matching_across_provider_spellings(a, b, same):
-    assert MODULE.team_matches(a, b) is same
+def test_team_matching_across_provider_spellings(a, b, league, same):
+    assert MODULE.team_matches(a, b, league) is same
 
 
 def test_soccer_fixture_carries_both_provider_ids_and_api_football_identity():

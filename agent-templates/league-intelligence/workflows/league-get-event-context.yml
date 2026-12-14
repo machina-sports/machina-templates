@@ -249,6 +249,7 @@ workflow:
         name: league-intelligence
         command: build_event_context
       inputs:
+        league: "$.get('plan', {}).get('league_key', '')"
         event: "$.get('resolved', {}).get('event', {})"
         event_sources: "$.get('resolved', {}).get('sources', [])"
         standings: "$.get('standings', {})"
