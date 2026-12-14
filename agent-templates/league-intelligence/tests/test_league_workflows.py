@@ -199,4 +199,5 @@ def test_standings_and_injuries_attach_canonical_teams():
     home = ctx["event_context"]["teams"][0]
     assert home["form"] == "WWDLW" and home["table"]["rank"] == 5
     assert ctx["event_context"]["context_coverage"] == {"table": "partial", "injuries": "available", "markets": "unavailable"}
-    assert ctx["provenance"]["commercial_use"] == "unverified"  # api-football licence not cited
+    assert ctx["provenance"]["commercial_use"] is False  # api-football licence not cited
+    assert ctx["provenance"]["commercial_use_status"] == "unverified"

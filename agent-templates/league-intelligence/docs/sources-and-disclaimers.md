@@ -1,10 +1,10 @@
 # Sources and Disclaimers
 
 League Intelligence serves EPL, UCL, NFL and NBA live (no archive, no document
-cache). Every response carries `provenance`: the sources used, each with
-`commercial_use`, and a response-level `commercial_use`: false when any source
-forbids it or the answer carries no data, true only when every source allows it,
-`"unverified"` otherwise.
+cache). Every response carries `provenance`: the sources used and a response-level
+`commercial_use`, always a boolean, true only when every source allows commercial
+use and the answer carries data. `commercial_use_status` (`allowed`, `not_allowed`,
+`unverified`, `no_data`) and `commercial_use_reason` say why.
 
 ## Source per league
 
@@ -15,11 +15,11 @@ forbids it or the answer carries no data, true only when every source allows it,
 | NFL (`nfl`) | ESPN | ESPN | ESPN | ESPN injury report |
 | NBA (`nba`) | ESPN | ESPN | ESPN | ESPN injury report |
 
-| Source | `commercial_use` | Basis |
+| Source | `commercial_use` / status | Basis |
 |---|---|---|
-| `api-football` | `"unverified"` | Machina API-Football subscription, the source of truth for soccer as in World Cup Intelligence; no licence or contract terms for resale are cited, so the claim stays unverified until the data-rights decision |
-| `sports-skills/espn` | false | Public ESPN data; the sports-skills package marks it `commercial_use: false` |
-| `sports-skills/fpl` | false | Fantasy Premier League availability feed; public, not licensed for resale |
+| `api-football` | false / `unverified` | Machina API-Football subscription, the source of truth for soccer as in World Cup Intelligence; no licence or contract terms for resale are cited, so the claim stays unverified until the data-rights decision |
+| `sports-skills/espn` | false / `not_allowed` | Public ESPN data; the sports-skills package marks it `commercial_use: false` |
+| `sports-skills/fpl` | false / `not_allowed` | Fantasy Premier League availability feed; public, not licensed for resale |
 
 When API-Football does not answer, soccer falls back to ESPN: the response says
 so in `warnings`, `identity_basis` is `espn`, and `commercial_use` is false.
@@ -69,7 +69,7 @@ Nothing is priced in `openapi-import-source.json`. Proposal for when the
 data-rights decision (owner: André) is taken: $0.01 per call, service
 `match-context`, the same as the World Cup Match Context, billed only when
 `provenance.commercial_use` is true. Today no answer qualifies: API-Football is
-`"unverified"` and ESPN/FPL are false.
+`unverified` and ESPN/FPL are `not_allowed`.
 
 Required disclaimer:
 

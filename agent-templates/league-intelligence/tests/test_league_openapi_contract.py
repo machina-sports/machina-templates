@@ -61,12 +61,15 @@ def test_every_200_is_the_transport_envelope_and_examples_validate(path):
 def test_response_commercial_use_follows_its_sources(path):
     for name, example in SPEC["paths"][path]["post"]["responses"]["200"]["content"]["application/json"]["examples"].items():
         prov = example["value"]["data"]["provenance"]
-        flags = [s["commercial_use"] for s in prov["sources"]]
-        if prov["status"] != "ok" or not flags or False in flags:
-            expected = False
+        flags = [s["commercial_use_status"] for s in prov["sources"]]
+        if prov["status"] != "ok" or not flags:
+            expected = "no_data"
+        elif "not_allowed" in flags:
+            expected = "not_allowed"
         else:
-            expected = True if all(f is True for f in flags) else "unverified"
-        assert prov["commercial_use"] == expected, (path, name)
+            expected = "allowed" if all(f == "allowed" for f in flags) else "unverified"
+        assert prov["commercial_use_status"] == expected, (path, name)
+        assert prov["commercial_use"] is (expected == "allowed"), (path, name)
 
 
 @pytest.mark.parametrize("path", PATHS)

@@ -168,15 +168,18 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:48:29.911348Z",
+                          "as_of": "2026-12-14T01:03:10.390861Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
                             }
                           ],
-                          "commercial_use": false
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -198,7 +201,7 @@
                           "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng"
                         },
                         "event": {
-                          "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026:eng",
+                          "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026-league:eng",
                           "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng",
                           "name": "Arsenal vs AFC Bournemouth",
                           "start_time": "2026-12-13T14:00Z",
@@ -234,15 +237,18 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:48:45.610331Z",
+                          "as_of": "2026-12-14T01:03:25.966680Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
                             }
                           ],
-                          "commercial_use": false
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
                         },
                         "warnings": [
                           "API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn)."
@@ -290,9 +296,11 @@
                         "provenance": {
                           "mode": "live",
                           "status": "unavailable",
-                          "as_of": "2026-12-14T00:48:45.610418Z",
+                          "as_of": "2026-12-14T01:03:25.966811Z",
                           "sources": [],
                           "commercial_use": false,
+                          "commercial_use_status": "no_data",
+                          "commercial_use_reason": "The answer carries no data.",
                           "reason_code": "unsupported_parameter"
                         },
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -326,9 +334,11 @@
                         "provenance": {
                           "mode": "live",
                           "status": "unavailable",
-                          "as_of": "2026-12-14T00:48:45.692900Z",
+                          "as_of": "2026-12-14T01:03:26.154964Z",
                           "sources": [],
                           "commercial_use": false,
+                          "commercial_use_status": "no_data",
+                          "commercial_use_reason": "The answer carries no data.",
                           "reason_code": "fixture_selector_required"
                         },
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -384,15 +394,18 @@
                         "provenance": {
                           "mode": "live",
                           "status": "not_found",
-                          "as_of": "2026-12-14T00:48:45.692863Z",
+                          "as_of": "2026-12-14T01:03:26.154905Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
                             }
                           ],
                           "commercial_use": false,
+                          "commercial_use_status": "no_data",
+                          "commercial_use_reason": "The answer carries no data.",
                           "reason_code": "fixture_not_found"
                         },
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -624,15 +637,18 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:48:45.693066Z",
+                          "as_of": "2026-12-14T01:03:26.155182Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
                             }
                           ],
-                          "commercial_use": false
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -806,15 +822,18 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:48:48.836328Z",
+                          "as_of": "2026-12-14T01:03:30.188435Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
                             }
                           ],
-                          "commercial_use": false
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -898,15 +917,18 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:48:46.839565Z",
+                          "as_of": "2026-12-14T01:03:27.320041Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
                             }
                           ],
-                          "commercial_use": false
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -943,6 +965,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "teamNotFound": {
+                    "summary": "Derived from a live workflow answer on 2026-12-14, in the shape the gateway must emit; the /leagues/v1 gateway mapping does not exist yet",
+                    "value": {
+                      "status": "error",
+                      "meta": {
+                        "code": 404
+                      },
+                      "data": {},
+                      "error": {
+                        "code": 404,
+                        "type": "not_found",
+                        "reason_code": "team_not_found",
+                        "message": "No team in the Premier League 2026/27 table matches Flamengo.",
+                        "billed": false,
+                        "accepted_fields": [
+                          "league",
+                          "season",
+                          "team"
+                        ],
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "not_found",
+                          "as_of": "2026-12-14T01:03:34.607691Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "no_data",
+                          "commercial_use_reason": "The answer carries no data.",
+                          "reason_code": "team_not_found"
+                        },
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1151,15 +1216,18 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:48:49.103306Z",
+                          "as_of": "2026-12-14T01:03:30.287057Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
                             }
                           ],
-                          "commercial_use": false
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -1458,15 +1526,18 @@
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:48:51.438129Z",
+                          "as_of": "2026-12-14T01:03:33.624502Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
                             }
                           ],
-                          "commercial_use": false
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -1489,7 +1560,7 @@
                         },
                         "event_context": {
                           "event": {
-                            "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026:eng",
+                            "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026-league:eng",
                             "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng",
                             "name": "Arsenal vs AFC Bournemouth",
                             "start_time": "2026-12-13T14:00Z",
@@ -1635,25 +1706,29 @@
                             "markets": "unavailable"
                           }
                         },
-                        "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026:eng",
+                        "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026-league:eng",
                         "candidates": [],
                         "provenance": {
                           "mode": "live",
                           "status": "ok",
-                          "as_of": "2026-12-14T00:48:52.372280Z",
+                          "as_of": "2026-12-14T01:03:34.607441Z",
                           "sources": [
                             {
                               "source": "sports-skills/espn",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
                             },
                             {
                               "source": "sports-skills/fpl",
                               "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
                               "rights_note": "Fantasy Premier League availability through sports-skills; public, not licensed for resale."
                             }
                           ],
-                          "commercial_use": false
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
                         },
                         "warnings": [
                           "API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn)."
@@ -1848,7 +1923,8 @@
         "type": "object",
         "required": [
           "source",
-          "commercial_use"
+          "commercial_use",
+          "commercial_use_status"
         ],
         "properties": {
           "source": {
@@ -1859,27 +1935,34 @@
             ]
           },
           "commercial_use": {
-            "enum": [
-              true,
-              false,
-              "unverified"
-            ],
-            "description": "unverified = a licence exists but its resale terms are not cited."
+            "type": "boolean",
+            "description": "True only when the source allows commercial use."
           },
           "rights_note": {
             "type": "string"
+          },
+          "commercial_use_status": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "not_allowed",
+              "unverified",
+              "no_data"
+            ],
+            "description": "unverified = a licence exists but its resale terms are not cited; no_data = the answer carries no data."
           }
         }
       },
       "Provenance": {
         "type": "object",
         "required": [
+          "commercial_use",
+          "commercial_use_status",
           "mode",
-          "status",
           "sources",
-          "commercial_use"
+          "status"
         ],
-        "description": "Per-response provenance. commercial_use is false when any source forbids it or the answer carries no data, true only when every source allows it, unverified otherwise.",
+        "description": "Per-response provenance. commercial_use is a boolean, true only when every source allows commercial use and the answer carries data; commercial_use_status and commercial_use_reason say why.",
         "properties": {
           "mode": {
             "const": "live"
@@ -1907,11 +1990,7 @@
             }
           },
           "commercial_use": {
-            "enum": [
-              true,
-              false,
-              "unverified"
-            ]
+            "type": "boolean"
           },
           "reason_code": {
             "type": "string",
@@ -1924,6 +2003,19 @@
               "unsupported_parameter"
             ],
             "description": "Present whenever status is not ok, as World Cup Intelligence coverage.reason_code. Request-side codes (fixture_selector_required / fixture_ambiguous / unsupported_parameter) map to HTTP 400, fixture_not_found / team_not_found to 404, provider_unavailable to 503. None of these calls is billed."
+          },
+          "commercial_use_status": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "not_allowed",
+              "unverified",
+              "no_data"
+            ],
+            "description": "unverified = a licence exists but its resale terms are not cited; no_data = the answer carries no data."
+          },
+          "commercial_use_reason": {
+            "type": "string"
           }
         }
       },

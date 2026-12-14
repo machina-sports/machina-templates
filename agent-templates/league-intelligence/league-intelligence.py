@@ -61,11 +61,11 @@ EXCLUDED_LEAGUES = {
 
 SOURCES: dict[str, dict[str, Any]] = {
     # No licence is cited in the repo: keep the claim unverified until the data-rights decision (owner: André).
-    "api-football": {"source": "api-football", "commercial_use": "unverified",
+    "api-football": {"source": "api-football", "commercial_use": False, "commercial_use_status": "unverified",
                      "rights_note": "Machina API-Football subscription; no licence or contract terms for resale are cited, so commercial use is unverified."},
-    "espn": {"source": "sports-skills/espn", "commercial_use": False,
+    "espn": {"source": "sports-skills/espn", "commercial_use": False, "commercial_use_status": "not_allowed",
              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."},
-    "fpl": {"source": "sports-skills/fpl", "commercial_use": False,
+    "fpl": {"source": "sports-skills/fpl", "commercial_use": False, "commercial_use_status": "not_allowed",
             "rights_note": "Fantasy Premier League availability through sports-skills; public, not licensed for resale."},
 }
 
@@ -181,25 +181,36 @@ def _sources(*keys: str) -> list[dict[str, Any]]:
 
 # Same contract as World Cup Intelligence coverage.reason_code: request-side codes are HTTP 400/404,
 # provider_unavailable is 503, and the gateway never bills any of them.
+_CU_REASON = {
+    "allowed": "Every source used allows commercial use.",
+    "not_allowed": "At least one source used does not allow commercial use.",
+    "unverified": "A source's resale terms are not cited; pending the data-rights decision.",
+    "no_data": "The answer carries no data.",
+}
 _DEFAULT_REASON = {"ambiguous": "fixture_ambiguous", "not_found": "fixture_not_found", "unavailable": "provider_unavailable"}
 
 
 def provenance(source_keys: list[str], status: str | None = None, reason_code: str | None = None) -> dict[str, Any]:
-    """Per-response provenance. commercial_use: False if any source forbids it or the answer carries
-    no data (ambiguous, not found, unavailable); True only if every source allows it; else "unverified"."""
+    """Per-response provenance. commercial_use is a boolean, True only when every source allows it and
+    the answer carries data; commercial_use_status says why (allowed / not_allowed / unverified / no_data)."""
     sources = _sources(*source_keys)
     status = status or ("ok" if sources else "unavailable")
-    flags = [s["commercial_use"] for s in sources]
-    if status != "ok" or not flags or False in flags:
-        commercial_use: bool | str = False
+    flags = [s["commercial_use_status"] for s in sources]
+    if status != "ok" or not flags:
+        cu_status = "no_data"
+    elif "not_allowed" in flags:
+        cu_status = "not_allowed"
     else:
-        commercial_use = True if all(f is True for f in flags) else "unverified"
+        cu_status = "allowed" if all(f == "allowed" for f in flags) else "unverified"
     out = {
         "mode": "live",
         "status": status,
         "as_of": _now_iso(),
         "sources": sources,
-        "commercial_use": commercial_use,
+        # a plain boolean, so "if commercial_use" never bills an unverified answer
+        "commercial_use": cu_status == "allowed",
+        "commercial_use_status": cu_status,
+        "commercial_use_reason": _CU_REASON[cu_status],
     }
     if status != "ok":
         out["reason_code"] = reason_code or _DEFAULT_REASON.get(status, "provider_unavailable")
