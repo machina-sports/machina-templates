@@ -177,6 +177,7 @@ workflow:
       inputs:
         league: "$.get('plan', {}).get('league_key', '')"
         event: "$.get('resolved', {}).get('event', {})"
+        resolution: "$.get('resolved', {}).get('provenance', {})"
         af: "$.get('af_injuries', {})"
         espn: "$.get('espn_injuries', {})"
       outputs:

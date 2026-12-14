@@ -563,17 +563,27 @@ def normalize_standings(request_data: dict[str, Any]) -> dict[str, Any]:
                                      "provenance": provenance(used, "ok" if groups else "unavailable"), "warnings": warnings}}
 
 
+def _unresolved(resolution: Any) -> dict[str, Any]:
+    """No fixture: keep why resolve failed (ambiguous 400, provider down 503), not a blanket 404."""
+    resolution = resolution if isinstance(resolution, dict) else {}
+    status = resolution.get("status")
+    if status in (None, "ok"):
+        return provenance([], "not_found")
+    return provenance([], status, resolution.get("reason_code"))
+
+
 def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
     """Split provider absence feeds onto the two teams of a canonical event.
 
-    Params: league, event (from build_events), af (raw /injuries?fixture= body),
-    espn (sports-skills get_injuries data for nfl/nba, get_missing_players for soccer).
+    Params: league, event (from build_events), resolution (build_events provenance, for its
+    reason when there is no event), af (raw /injuries?fixture= body), espn (sports-skills
+    get_injuries data for nfl/nba, get_missing_players for soccer).
     An empty list means the feed reported nobody, not that the squad is fit."""
     params = _params(request_data)
     profile = league_profile(params.get("league"))
     event = params.get("event") if isinstance(params.get("event"), dict) else {}
     if not profile or not event.get("teams"):
-        return {"status": True, "data": {"teams": [], "sources": [], "provenance": provenance([], "not_found"), "warnings": []}}
+        return {"status": True, "data": {"teams": [], "sources": [], "provenance": _unresolved(params.get("resolution")), "warnings": []}}
     out = [{"team_urn": t["team_urn"], "name": t["name"], "qualifier": t["qualifier"], "injuries": []} for t in event["teams"]]
     used = []
 
@@ -618,11 +628,12 @@ def normalize_injuries(request_data: dict[str, Any]) -> dict[str, Any]:
 def build_event_context(request_data: dict[str, Any]) -> dict[str, Any]:
     """Match Context: the canonical event plus both teams' table rows, form and absences.
 
-    Params: league, event, event_sources, standings (normalize_standings data), injuries (normalize_injuries data)."""
+    Params: league, event, resolution (build_events provenance), event_sources, standings
+    (normalize_standings data), injuries (normalize_injuries data)."""
     params = _params(request_data)
     event = params.get("event") if isinstance(params.get("event"), dict) else {}
     if not event:
-        return {"status": True, "data": {"event_context": {}, "sources": [], "provenance": provenance([], "not_found")}}
+        return {"status": True, "data": {"event_context": {}, "sources": [], "provenance": _unresolved(params.get("resolution"))}}
     standings = params.get("standings") or {}
     injuries = params.get("injuries") or {}
     rows = [(g.get("name"), r) for g in standings.get("groups") or [] for r in g.get("rows") or []]
