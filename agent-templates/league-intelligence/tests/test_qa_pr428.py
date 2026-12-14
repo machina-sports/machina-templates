@@ -1,8 +1,12 @@
 """QA PR #428 (commit 300e3c32): each test encodes the expected behaviour and FAILS on the commit."""
-import importlib.util, json, os
+import importlib.util
+import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
-import pytest, yaml
+
+import pytest
+import yaml
 
 ROOT = Path(os.environ.get("LI_ROOT", Path(__file__).resolve().parents[1]))
 spec = importlib.util.spec_from_file_location("li", ROOT / "league-intelligence.py")
