@@ -25,3 +25,4 @@ html5rdf==1.2.1
 pyparsing==3.3.2
 wcwidth==0.8.2
 packaging==26.3
+jsonschema==4.26.0

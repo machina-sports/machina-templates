@@ -5,3 +5,4 @@ python3 -m unittest discover -s tests -p test_sociavault_contract.py -v
 # Install requirements-iptc-validator.txt in the active environment.
 python3 tools/iptc/validate_graph.py --consumer-tier prototype tests/sports/nba-synthetic-envelope.json
 python3 -m unittest discover -s tests -p test_sports_contract.py -v
+python3 -m unittest discover -s tests -p test_fantasy_contract.py -v
