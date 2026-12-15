@@ -44,3 +44,29 @@ class SportsContract(unittest.TestCase):
             "provider_id": event["provider_id"], "observed_at": block["provenance"]["observed_at"],
             "rights": {"data_class": "synthetic", "prototype_only": False, "commercial_use": True},
         })
+
+    def test_identity_is_scoped_and_tuple_boundaries_are_preserved(self):
+        from itertools import product
+        from tools.iptc.canonical.ids import surrogate_resolver
+
+        seen = set()
+        for namespace in ("sports-skills/espn", "fixture", "fixture:a"):
+            resolve = surrogate_resolver(namespace)
+            for kind in ("event", "team", "competition"):
+                self.assertEqual(resolve(kind, 1), resolve(kind, "1"))
+                for parts in product(("a", "ab", "bc", "c", "a:b", "b:c", "01", "1"), repeat=2):
+                    key = resolve(kind, *parts)
+                    self.assertNotIn(key, seen, (namespace, kind, parts))
+                    seen.add(key)
+
+    def test_production_requires_two_explicit_boolean_grants(self):
+        from itertools import product
+
+        doc = json.loads(FULL.read_text())
+        for prototype, commercial in product((True, False, 0, 1, None, "true", "false"), repeat=2):
+            rights = dict(data_class="synthetic", prototype_only=prototype, commercial_use=commercial)
+            block = doc["machina_sports_schema"]
+            block["rights"] = block["provenance"]["rights"] = rights
+            with self.subTest(rights=rights):
+                self.assertEqual(not rights_findings(doc, "production"),
+                                 prototype is False and commercial is True)
