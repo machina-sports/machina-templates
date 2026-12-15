@@ -41,7 +41,7 @@ def get_credits(request_data):
             try:
                 with urllib.request.urlopen(req, timeout=30) as resp:
                     raw = json.loads(resp.read().decode())
-                if isinstance(raw, dict) and "success" in raw and "credits_used" in raw:
+                if isinstance(raw, dict) and "success" in raw:
                     if not raw.get("success"):
                         return {"error": True, "message": raw.get("message", "API returned success=false")}
                     return raw.get("data", raw)
@@ -70,13 +70,16 @@ def get_credits(request_data):
                 return {"status": False, "data": None, "message": "Invalid API key. Please check your SociaVault-API-Key secret."}
             return {"status": False, "data": None, "message": f"API error ({status_code}): {response.get('message', '')}"}
 
+        if not isinstance(response, dict) or response.get("credits") is None:
+            return {"status": False, "data": None, "message": "Missing credit balance"}
+
         return {
             "status": True,
             "data": {
-                "credits": response.get("credits", 0),
+                "credits": response["credits"],
                 "subscription_status": response.get("subscription_status", "unknown")
             },
-            "message": f"Credits: {response.get('credits', 0)}"
+            "message": f"Credits: {response['credits']}"
         }
     except Exception as e:
         return {"status": False, "data": None, "message": f"Error fetching credits: {str(e)}"}
