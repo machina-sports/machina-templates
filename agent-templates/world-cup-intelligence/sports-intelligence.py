@@ -5,7 +5,14 @@ from datetime import datetime, timezone
 
 def _runtime():
     from core.system.database import MongoDBConnection
-    from scripts import market_mongo
+    from celery.utils.imports import cwd_in_path
+    from pathlib import Path
+
+    # Celery removes the temporary application path after loading -A core.
+    if Path.cwd() != Path("/usr/src/app"):
+        raise RuntimeError("Unexpected worker directory")
+    with cwd_in_path():
+        from scripts import market_mongo
 
     collection = MongoDBConnection().get_collection(market_mongo.COLLECTION)
     return market_mongo, collection

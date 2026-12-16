@@ -28,11 +28,14 @@ class SportsIntelligence(unittest.TestCase):
             self.assertIn(name + ".yml", paths)
         agent = load("agents/sports-intelligence-agent.yml")["agent"]
         self.assertEqual(agent["status"], "inactive")
-        self.assertEqual(
-            agent["context"], {"status": "inactive", "config-frequency": 1}
-        )
+        self.assertEqual(agent["context"], {"status": "inactive"})
         self.assertEqual(
             [w["name"] for w in agent["workflows"]], ["sports-intelligence-collect"]
+        )
+        (job,) = agent["jobs"]
+        self.assertEqual(
+            (job["target"], job["type"], job["interval"], job["enabled"]),
+            (agent["name"], "agent", 60, True),
         )
         connector = load("sports-intelligence.yml")["connector"]
         commands = {c["value"] for c in connector["commands"]}

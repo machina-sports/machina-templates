@@ -17,3 +17,7 @@ def test_market_release_keeps_existing_operations():
     schema = operation["requestBody"]["content"]["application/json"]["schema"]
     assert "authorized_for_processing" in schema["required"]
     assert schema["properties"]["markets"]["minItems"] == schema["properties"]["markets"]["maxItems"] == 2
+    binding = operation["x-machina-storefront"]
+    assert operation["tags"] == operation["x-zeroclick-services"] == [binding["service_slug"]]
+    assert binding["meter_slug"] == payment["rates"][0]["meter"]
+    assert binding["price"] == {"amount": "0.02", "currency": "USD", "per": "call"}
