@@ -1,0 +1,24 @@
+workflow:
+  name: sports-intelligence-rankings
+  title: Sports Intelligence - Paper performance
+  description: Compare later bids and verified binary outcomes by signal within one league.
+  context-variables:
+    debugger:
+      enabled: false
+  inputs:
+    league: "$.get('league', '')"
+  outputs:
+    rows: "$.get('rows', [])"
+    paper_only: "True"
+    workflow-status: "'executed' if $.get('rows') else 'skipped'"
+  tasks:
+    - type: connector
+      name: read-paper-results
+      description: Aggregate entries after costs without calling a venue or model.
+      connector:
+        name: sports-intelligence
+        command: paper_rankings
+      inputs:
+        league: "$.get('league', '')"
+      outputs:
+        rows: "$.get('rows', [])"
