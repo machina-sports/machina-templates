@@ -1,6 +1,6 @@
 connector:
   name: "league-intelligence"
-  description: "Read-only League Intelligence utilities: canonical event/team identity across API-Football and sports-skills (ESPN), standings, injuries and Match Context with per-response provenance."
+  description: "Read-only League Intelligence utilities: canonical event/team identity from sports-skills (ESPN), standings, injuries and Match Context with per-response provenance."
   filename: "league-intelligence.py"
   filetype: "pyscript"
   commands:

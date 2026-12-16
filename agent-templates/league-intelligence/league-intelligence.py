@@ -2,8 +2,8 @@
 
 Same contract shape as World Cup Intelligence, served live instead of from an
 archive. Every command is a pure function over provider payloads that the
-workflows fetch first (API-Football for soccer, sports-skills/ESPN for all four
-leagues), so the module needs no network and no secrets.
+workflows fetch from sports-skills. Legacy payload parsers remain for replay
+of historical fixtures. The module needs no network or secrets.
 
 The value is the canonical entity: one event URN and one team URN per
 competition, with each provider's own id attached, plus per-response provenance
@@ -24,21 +24,20 @@ LEAGUES: dict[str, dict[str, Any]] = {
     "epl": {
         "key": "epl", "name": "Premier League 2026/27", "sport": "soccer", "code": "eng",
         "urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng",
-        "api_football": {"league": "39", "season": "2026"},
+        "season": "2026",
         "espn": {"command": "invoke_football", "competition": "premier-league", "season_id": "premier-league-2026"},
         "aliases": ("epl", "premier-league", "premier league", "premier-league-2026", "39", "eng"),
     },
     "ucl": {
         "key": "ucl", "name": "UEFA Champions League 2026/27", "sport": "soccer", "code": "uefa",
         "urn": "urn:machina:sport:soccer:competition:uefa-champions-league-2026:uefa",
-        "api_football": {"league": "2", "season": "2026"},
+        "season": "2026",
         "espn": {"command": "invoke_football", "competition": "champions-league", "season_id": "champions-league-2026"},
         "aliases": ("ucl", "champions-league", "champions league", "uefa-champions-league", "champions-league-2026", "2", "uefa"),
     },
     "nfl": {
         "key": "nfl", "name": "NFL 2026", "sport": "american-football", "code": "nfl",
         "urn": "urn:machina:sport:american-football:competition:nfl-2026:nfl",
-        "api_football": None,
         "espn": {"command": "invoke_nfl", "competition": "nfl", "season_id": ""},
         "day_tz": "America/New_York",  # ESPN groups US games by the US Eastern day
         "aliases": ("nfl", "nfl-2026"),
@@ -46,7 +45,6 @@ LEAGUES: dict[str, dict[str, Any]] = {
     "nba": {
         "key": "nba", "name": "NBA 2026-27", "sport": "basketball", "code": "nba",
         "urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba",
-        "api_football": None,
         "espn": {"command": "invoke_nba", "competition": "nba", "season_id": ""},
         "day_tz": "America/New_York",
         "aliases": ("nba", "nba-2026-27"),
@@ -319,7 +317,7 @@ def soccer_phase(profile: dict[str, Any], start: Any, season: Any = "") -> str:
     text, so every provider mints the same URN. Empty when no calendar covers the date."""
     if profile["key"] == "epl":
         return "league"  # one phase all season
-    season = _text(season) or profile["api_football"]["season"]
+    season = _text(season) or profile["season"]
     day = _text(start)[:10]
     windows = _UCL_CALENDAR.get(season, ())
     if not windows or not (windows[0][0] <= day <= _UCL_SEASON_END[season]):
@@ -333,7 +331,7 @@ def event_urn(profile: dict[str, Any], home: Any, away: Any, start: Any, season:
     apart). NFL/NBA repeat pairings, and a soccer phase that cannot be told, keep the day."""
     day = re.sub(r"[^0-9]", "", _text(start))[:8] or "00000000"
     if profile["sport"] == "soccer":
-        season = _text(season) or profile["api_football"]["season"]
+        season = _text(season) or profile["season"]
         phase = soccer_phase(profile, start, season)
         day = f"{season}-{phase}" if phase else day
     return (f"urn:machina:sport:{profile['sport']}:event:{canonical_slug(home, profile['key'])}-vs-"
@@ -365,7 +363,7 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
     if _text(params.get("event_urn")) and not parsed:
         warnings.append(f"event_urn {params.get('event_urn')!r} is not a Machina event URN.")
     if parsed:
-        # a season-scoped soccer URN has no day: API-Football is then asked for the whole season
+        # A season-scoped soccer URN has no schedule day.
         team, opponent, date = parsed["home"], parsed["away"], date or parsed["date"]
         league_key = league_key or parsed["code"]
     event_text = _text(params.get("event"))
@@ -382,7 +380,11 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
         warnings.append("Pass team (and optionally opponent/date) or an event_urn to pick one fixture.")
     ok = bool(profile) and (team or not params.get("require_team"))
     reason = None if ok else ("fixture_selector_required" if profile else "unsupported_parameter")
-    af = (profile or {}).get("api_football") or {}
+    if params.get("daily_only") and parsed and parsed.get("season") and not date:
+        ok = False
+        reason = "fixture_selector_required"
+        warnings.append("Supply the schedule date for a season-scoped soccer URN.")
+    season = _text(params.get("season")) or (parsed or {}).get("season") or (profile or {}).get("season", "")
     espn = (profile or {}).get("espn") or {}
     return {"status": True, "data": {
         "served": bool(ok),
@@ -393,8 +395,8 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
         "sport": (profile or {}).get("sport", ""),
         "espn_command": espn.get("command", ""),
         "espn_season_id": espn.get("season_id", ""),
-        "af_league": af.get("league", ""),
-        "af_season": _text(params.get("season")) or (parsed or {}).get("season") or af.get("season", ""),
+        "season": season,
+        "af_season": season,
         "date": date or ("" if (parsed or {}).get("season") else _today(profile)),
         "team": team,
         "opponent": opponent,
@@ -508,7 +510,7 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
     day = _text(params.get("date"))[:10]
     season = _text(params.get("season"))
     af_raw = params.get("af") if isinstance(params.get("af"), dict) else {}
-    af_events = _af_events(_af_rows(af_raw, warnings)) if profile["api_football"] else []
+    af_events = _af_events(_af_rows(af_raw, warnings)) if profile["sport"] == "soccer" else []
     espn_events = _espn_events(profile, params.get("espn"))
     events, used_espn = [], set()
     for a in af_events:
@@ -523,9 +525,9 @@ def build_events(request_data: dict[str, Any]) -> dict[str, Any]:
     for e in espn_events:
         if e["event_id"] not in used_espn:
             events.append(_canonical(profile, e, "espn", None, "", day, season))
-            if profile["api_football"] and af_events:
+            if profile["sport"] == "soccer" and af_events:
                 warnings.append(f"ESPN event {e['event_id']} has no API-Football match; identity minted from ESPN names.")
-    if profile["api_football"] and not af_events and espn_events:
+    if af_raw and profile["sport"] == "soccer" and not af_events and espn_events:
         warnings.append("API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn).")
     team, opponent = _text(params.get("team")), _text(params.get("opponent"))
     if team:

@@ -309,3 +309,26 @@ def test_a_team_off_the_table_is_warned_not_snapped():
     assert data["events"][0]["teams"][0]["team_urn"] == "urn:machina:sport:soccer:team:arsenal-tula:uefa"
     assert any("'Arsenal Tula' is not in the UEFA Champions League 2026/27 canonical team table" in w for w in data["warnings"])
     assert not any("Real Madrid" in w and "canonical team table" in w for w in data["warnings"])
+
+
+def test_live_workflows_use_only_sports_skills():
+    install = yaml.safe_load((ROOT / "_install.yml").read_text())
+    assert install["setup"]["integrations"] == ["sports-skills"]
+    for path in WORKFLOWS:
+        workflow = load(path)
+        assert set(workflow["context-variables"]) == {"debugger"}
+        assert {task["connector"]["name"] for task in workflow["tasks"]} == {"league-intelligence", "sports-skills"}
+        assert all("af" not in task.get("inputs", {}) for task in workflow["tasks"])
+        assert "af_" not in path.read_text()
+        if "event_urn" in workflow["inputs"]:
+            assert workflow["tasks"][0]["inputs"]["daily_only"] == "True"
+
+
+def test_daily_soccer_urn_needs_schedule_day():
+    urn = "urn:machina:sport:soccer:event:arsenal-vs-everton:2026-league:eng"
+    params = dict(league="epl", event_urn=urn, daily_only=True, require_team=True)
+    missing = run("plan_request", **params)
+    assert not missing["served"]
+    assert missing["provenance"]["reason_code"] == "fixture_selector_required"
+    plan = run("plan_request", date="2026-12-13", **params)
+    assert plan["served"] and plan["season"] == "2026"

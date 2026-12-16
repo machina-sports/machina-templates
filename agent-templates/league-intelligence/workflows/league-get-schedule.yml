@@ -8,8 +8,6 @@ workflow:
   context-variables:
     debugger:
       enabled: true
-    api-football:
-      x-apisports-key: $TEMP_CONTEXT_VARIABLE_API_FOOTBALL_API_KEY
   inputs:
     league: "$.get('league', '')"
     date: "$.get('date', '')"
@@ -40,23 +38,8 @@ workflow:
         # runner strips our connector's {status,data} envelope -> $ is the data.
         plan: "$"
     - type: connector
-      name: fetch-fixtures-af
-      description: Soccer fixtures for the day from API-Football (identity basis for EPL/UCL).
-      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('af_league', '') != ''"
-      continue_on_error: true
-      connector:
-        name: api-football
-        command: get-fixtures
-      inputs:
-        league: "$.get('plan', {}).get('af_league')"
-        season: "$.get('plan', {}).get('af_season')"
-        # None, not '': the restapi executor sends params via requests, which drops None (whole season); '' would send date=
-        date: "$.get('plan', {}).get('date') or None"
-      outputs:
-        af_fixtures: "$"
-    - type: connector
       name: fetch-events-espn-football
-      description: ESPN soccer events for the day (sports-skills), used to attach ESPN ids.
+      description: ESPN soccer events for the day (sports-skills), used for fixture identity.
       condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football' and $.get('plan', {}).get('date')"
       continue_on_error: true
       connector:
@@ -95,18 +78,17 @@ workflow:
         espn_events: "$.get('data', {}) if $.get('status') else {}"
     - type: connector
       name: build-events
-      description: Merge provider fixtures into canonical events (event_urn, team URNs, provider ids) and apply the team filter.
+      description: Normalize ESPN fixtures into canonical events (event_urn, team URNs, provider ids) and apply the team filter.
       connector:
         name: league-intelligence
         command: build_events
       inputs:
         league: "$.get('plan', {}).get('league_key', '')"
         date: "$.get('plan', {}).get('date', '')"
-        af: "$.get('af_fixtures', {})"
         espn: "$.get('espn_events', {})"
         team: "$.get('plan', {}).get('team', '')"
         opponent: "$.get('plan', {}).get('opponent', '')"
-        season: "$.get('plan', {}).get('af_season', '')"
+        season: "$.get('plan', {}).get('season', '')"
         require_team: "False"
       outputs:
         resolved: "$"

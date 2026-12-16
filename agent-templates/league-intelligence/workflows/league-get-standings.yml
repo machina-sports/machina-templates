@@ -2,14 +2,11 @@ workflow:
   name: league-get-standings
   title: League Intelligence - Standings
   description: |
-    League table with canonical team URNs. Soccer from API-Football with a
-    sports-skills/ESPN fallback; NFL/NBA from sports-skills/ESPN. Optional team filter.
+    League table with canonical team URNs. Uses sports-skills/ESPN. Optional team filter.
 
   context-variables:
     debugger:
       enabled: true
-    api-football:
-      x-apisports-key: $TEMP_CONTEXT_VARIABLE_API_FOOTBALL_API_KEY
   inputs:
     league: "$.get('league', '')"
     team: "$.get('team', '')"
@@ -37,23 +34,9 @@ workflow:
         # runner strips our connector's {status,data} envelope -> $ is the data.
         plan: "$"
     - type: connector
-      name: fetch-standings-af
-      description: Soccer standings from API-Football.
-      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('af_league', '') != ''"
-      continue_on_error: true
-      connector:
-        name: api-football
-        command: get-standings
-      inputs:
-        league: "$.get('plan', {}).get('af_league')"
-        season: "$.get('plan', {}).get('af_season')"
-      outputs:
-        af_standings: "$"
-        af_group_count: "len(((($.get('response') or [{}])[0] or {}).get('league', {}) or {}).get('standings', []) or [])"
-    - type: connector
       name: fetch-standings-espn-football
-      description: Soccer standings fallback from sports-skills/ESPN when API-Football returns none.
-      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football' and $.get('af_group_count', 0) == 0"
+      description: Soccer standings from sports-skills/ESPN.
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football'"
       continue_on_error: true
       connector:
         name: sports-skills
@@ -95,7 +78,6 @@ workflow:
         command: normalize_standings
       inputs:
         league: "$.get('plan', {}).get('league_key', '')"
-        af: "$.get('af_standings', {})"
         espn: "$.get('espn_standings', {})"
         teams: "[$.get('plan', {}).get('team')] if $.get('plan', {}).get('team') else []"
       outputs:
