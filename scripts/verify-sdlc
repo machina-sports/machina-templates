@@ -7,3 +7,4 @@ python3 tools/iptc/validate_graph.py --consumer-tier prototype tests/sports/nba-
 python3 -m unittest discover -s tests -p test_sports_contract.py -v
 python3 -m unittest discover -s tests -p test_fantasy_contract.py -v
 python3 -m unittest discover -s tests -p test_sports_catalog.py -v
+python3 -m unittest discover -s tests -p test_sports_intelligence.py -v

@@ -1,0 +1,15 @@
+agent:
+  name: sports-intelligence-monitor
+  title: Sports Intelligence - Market Monitor
+  description: One bounded batch per minute when enabled. No payment or execution.
+  status: inactive
+  context:
+    config-frequency: 1
+    status: inactive
+  context-agent: {}
+  workflows:
+    - name: sports-intelligence-collect
+      description: Observe public books across the rotating sports-skills competition list.
+      inputs: {}
+      outputs:
+        counts: "$.get('counts', {})"

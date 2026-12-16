@@ -1,0 +1,21 @@
+workflow:
+  name: sports-intelligence-collect
+  title: Sports Intelligence - Public market observations
+  description: Collect one rotating batch of competitions using the existing worker and MongoDB.
+  context-variables:
+    debugger:
+      enabled: false
+  inputs: {}
+  outputs:
+    counts: "$.get('counts', {})"
+    workflow-status: "'executed' if $.get('counts') else 'skipped'"
+  tasks:
+    - type: connector
+      name: observe-public-markets
+      description: Record fresh public books, price changes and pending signal observations.
+      connector:
+        name: sports-intelligence
+        command: collect_market_batch
+      inputs: {}
+      outputs:
+        counts: "$.get('counts', {})"
