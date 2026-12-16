@@ -695,7 +695,7 @@
     "/leagues/v1/get-standings": {
       "post": {
         "summary": "League table with canonical team URNs",
-        "description": "Soccer from API-Football with a sports-skills/ESPN fallback; NFL/NBA from sports-skills/ESPN. Runs workflow `league-get-standings`.",
+        "description": "Standings from sports-skills/ESPN. Runs workflow `league-get-standings`.",
         "x-zeroclick-services": [
           "match-context"
         ],
@@ -1028,7 +1028,7 @@
     "/leagues/v1/get-injuries": {
       "post": {
         "summary": "Absences for both teams of one fixture",
-        "description": "Soccer from API-Football (fixture-scoped) with an FPL fallback for the Premier League; NFL/NBA from the ESPN injury report. Runs workflow `league-get-injuries`.",
+        "description": "EPL availability from FPL. UCL injuries unavailable. NFL/NBA use the ESPN injury report. Runs workflow `league-get-injuries`.",
         "x-zeroclick-services": [
           "match-context"
         ],
@@ -1884,7 +1884,7 @@
       },
       "ProviderIds": {
         "type": "object",
-        "description": "Each provider's own id for the same entity (api_football, espn, fpl).",
+        "description": "Each provider's own id for the same entity (machina, espn, fpl).",
         "additionalProperties": {
           "type": [
             "string",
@@ -1929,7 +1929,7 @@
         "properties": {
           "source": {
             "enum": [
-              "api-football",
+              "machina-original",
               "sports-skills/espn",
               "sports-skills/fpl"
             ]
@@ -2083,7 +2083,7 @@
           },
           "status": {
             "type": "string",
-            "description": "Provider status (API-Football short code or ESPN state)."
+            "description": "Provider status (provider state)."
           },
           "round": {
             "type": [
@@ -2110,7 +2110,7 @@
           },
           "identity_basis": {
             "enum": [
-              "api_football",
+              "machina_original",
               "espn"
             ],
             "description": "Which provider names minted the URNs."

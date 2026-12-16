@@ -10,19 +10,17 @@ use and the answer carries data. `commercial_use_status` (`allowed`, `not_allowe
 
 | League | Identity basis | Schedule / resolve | Standings | Injuries |
 |---|---|---|---|---|
-| EPL (`epl`) | API-Football | API-Football + ESPN ids | API-Football, ESPN fallback | API-Football (fixture), FPL fallback |
-| UCL (`ucl`) | API-Football | API-Football + ESPN ids | API-Football, ESPN fallback | API-Football (fixture) |
+| EPL (`epl`) | ESPN | ESPN | ESPN | FPL availability |
+| UCL (`ucl`) | ESPN | ESPN | ESPN | unavailable |
 | NFL (`nfl`) | ESPN | ESPN | ESPN | ESPN injury report |
 | NBA (`nba`) | ESPN | ESPN | ESPN | ESPN injury report |
 
 | Source | `commercial_use` / status | Basis |
 |---|---|---|
-| `api-football` | false / `unverified` | Machina API-Football subscription, the source of truth for soccer as in World Cup Intelligence; no licence or contract terms for resale are cited, so the claim stays unverified until the data-rights decision |
 | `sports-skills/espn` | false / `not_allowed` | Public ESPN data; the sports-skills package marks it `commercial_use: false` |
 | `sports-skills/fpl` | false / `not_allowed` | Fantasy Premier League availability feed; public, not licensed for resale |
 
-When API-Football does not answer, soccer falls back to ESPN: the response says
-so in `warnings`, `identity_basis` is `espn`, and `commercial_use` is false.
+The reviewed seller can separately ingest independently authored Machina records. Public records must retain their provenance.
 
 Brasileirão is refused by name: the BR competition sync was disabled on
 2026-10-19 because of the betting MP.
@@ -36,10 +34,9 @@ Brasileirão is refused by name: the BR competition sync was disabled on
   knockout repeat of a league-phase pairing gets its own URN. The phase comes from
   the match date and the official UEFA 2026/27 calendar (league phase until the
   play-offs start on 16 Feb 2027, then play-off, R16, QF, SF, final), never from a
-  provider's round text, so API-Football and ESPN mint the same URN; a postponed match
+  provider's round text. A postponed match
   keeps its phase within its window. EPL is always `league`. A UCL season with no
-  calendar in the code falls back to the day. A soccer URN without a day is resolved through
-  API-Football's whole-season fixture list.
+  calendar in the code falls back to the day. Pass a schedule date alongside season-scoped soccer URNs for daily lookups. The reviewed seller can match an already indexed URN directly.
 - NFL/NBA repeat pairings, so their scope is the ESPN schedule day (US Eastern); a
   postponed NFL/NBA game gets a new URN.
 - Competition URNs for EPL and UCL match the World Cup connector registry.
@@ -74,9 +71,8 @@ precondition for any import.
 
 Nothing is priced in `openapi-import-source.json`. Proposal for when the
 data-rights decision (owner: André) is taken: $0.01 per call, service
-`match-context`, the same as the World Cup Match Context, billed only when
-`provenance.commercial_use` is true. Today no answer qualifies: API-Football is
-`unverified` and ESPN/FPL are `not_allowed`.
+`league-intelligence`, billed only when
+`provenance.commercial_use` is true. ESPN and FPL remain `not_allowed` for commercial use.
 
 Required disclaimer:
 
