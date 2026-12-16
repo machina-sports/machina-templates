@@ -3,6 +3,7 @@
 import argparse
 import json
 from copy import deepcopy
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / "agent-templates"
@@ -79,6 +80,48 @@ def trend(name, keys):
             "default": {"description": "No usage on error"},
         },
     }
+
+
+def priced(doc, op, service, meter, price):
+    payment = deepcopy(doc["paths"]["/world-cup/v1/resolve"]["post"]["x-payment-info"])
+    payment["access"] = "payg"
+    payment["price"]["amount"] = price
+    payment["rates"][0].update(service=service, meter=meter, priceUsd=price)
+    payment["offers"][0].update(
+        amount=str(int(Decimal(price) * 1_000_000)),
+        description=f"${price} per call ({meter}, service {service})",
+    )
+    op.update({"x-zeroclick-services": [service], "x-payment-info": payment})
+
+
+def analysis_draft(contract):
+    """This launch can be reviewed independently of provider-fed products."""
+    doc = json.loads(LIVE.read_text())
+    doc["info"].update(
+        title="Machina market analysis (unpublished draft)",
+        version="1.7.0-analysis-draft",
+        description="Existing services plus one proposed customer-input operation. No new feed.",
+    )
+    doc["x-publication"] = {"status": "draft", "approved": False}
+    op = {
+        "operationId": "machina_market_analysis",
+        "summary": "Compare two customer-supplied binary sports markets",
+        "description": "USD 1 YES contracts. Supply authorized inputs, matching settlement terms and UTC observations within 120 seconds. Fees are additive basis points of payout. Cost gap is first minus second. Threshold crossings use the latest interval. No trading, venue lookup or background monitoring.",
+        "requestBody": {
+            "required": True,
+            "content": {"application/json": {"schema": contract["request"]}},
+        },
+        "responses": {
+            "200": {
+                "description": "Comparison based on supplied observations",
+                "content": {"application/json": {"schema": contract["response"]}},
+            },
+            "default": {"description": "Rejected or unavailable. No usage."},
+        },
+    }
+    priced(doc, op, "market-analysis", "market_analysis", "0.020000")
+    doc["paths"]["/markets/v1/analyze"] = {"post": op}
+    return doc
 
 
 def build():
@@ -169,17 +212,7 @@ def build():
             name.replace("-", "_") if trends else "league_" + name[4:].replace("-", "_")
         )
         price = "0.020000" if trends else "0.010000"
-        payment = deepcopy(
-            doc["paths"]["/world-cup/v1/resolve"]["post"]["x-payment-info"]
-        )
-        payment["access"] = "payg"
-        payment["price"]["amount"] = price
-        payment["rates"][0].update(service=service, meter=meter, priceUsd=price)
-        payment["offers"][0].update(
-            amount="20000" if trends else "10000",
-            description=f"${price} per call ({meter}, service {service})",
-        )
-        op.update({"x-zeroclick-services": [service], "x-payment-info": payment})
+        priced(doc, op, service, meter, price)
         # Captured league examples explicitly disallow commercial use.
         op["responses"]["200"]["content"]["application/json"].pop("examples", None)
     assert not paths.keys() & doc["paths"].keys()
@@ -190,5 +223,15 @@ def build():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "--analysis-contract",
+        type=Path,
+        help="Build only the market analysis expansion from the Client API schema",
+    )
     args = parser.parse_args()
-    args.output.write_text(json.dumps(build(), indent=2, ensure_ascii=False) + "\n")
+    doc = (
+        analysis_draft(json.loads(args.analysis_contract.read_text()))
+        if args.analysis_contract
+        else build()
+    )
+    args.output.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")

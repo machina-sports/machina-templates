@@ -55,3 +55,16 @@ class Draft(unittest.TestCase):
                 self.assertEqual(payment["price"]["amount"], rate["priceUsd"])
                 meters.add(rate["meter"])
         self.assertEqual(len(meters), 7)
+
+    def test_analysis_is_independent(self):
+        contract = {"request": {"type": "object"}, "response": {"type": "object"}}
+        draft = builder.analysis_draft(contract)
+        self.assertFalse(draft["x-publication"]["approved"])
+        post = draft["paths"].pop("/markets/v1/analyze")["post"]
+        self.assertEqual(draft["paths"], json.loads(builder.LIVE.read_text())["paths"])
+        self.assertEqual(
+            post["requestBody"]["content"]["application/json"]["schema"],
+            contract["request"],
+        )
+        self.assertEqual(post["x-payment-info"]["offers"][0]["amount"], "20000")
+        self.assertEqual(post["x-payment-info"]["rates"][0]["meter"], "market_analysis")
