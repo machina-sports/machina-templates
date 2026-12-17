@@ -8,6 +8,10 @@ import source plus the Market Link Snapshot operation.
 published, does not register meters or prices, and moves no money. Nothing here
 says the snapshot operation is live or billable today.
 
+`openapi-zeroclick-markets.json` is this document plus `POST /markets/v1/analyze`.
+Import that file to publish Market Analysis; importing this one leaves the
+market-analysis service without an operation.
+
 ## Files
 
 | Path | Role |

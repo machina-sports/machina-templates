@@ -2934,7 +2934,7 @@
   "info": {
     "description": "World Cup intelligence, single-game link snapshots and comparisons of two caller-supplied binary sports contracts.",
     "title": "Machina Sports | World Cup Intelligence and Prediction Markets",
-    "version": "1.7.0"
+    "version": "1.7.1"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -9096,7 +9096,7 @@
     "/markets/v1/analyze": {
       "post": {
         "operationId": "machina_market_analysis",
-        "summary": "Compare two customer-supplied binary sports markets",
+        "summary": "Market Analysis — compare two customer-supplied binary sports markets",
         "description": "USD 1 YES contracts. Supply authorized inputs, matching settlement terms and UTC observations within 120 seconds. Fees are additive basis points of payout. Cost gap is first minus second. Threshold crossings use the latest interval. No trading, venue lookup or background monitoring. For individual winners supply competitor:<id> using the same event-scoped lowercase identifier in both observations. No raw feeds or orders.",
         "requestBody": {
           "required": true,
@@ -9482,7 +9482,23 @@
           {
             "zeroclickSignature": []
           }
-        ]
+        ],
+        "tags": [
+          "market-analysis"
+        ],
+        "x-machina-operation": "market_analysis",
+        "x-machina-permission": "zeroclick_signed_request",
+        "x-machina-cost-class": "market",
+        "x-machina-storefront": {
+          "service_slug": "market-analysis",
+          "meter_slug": "market_analysis",
+          "price": {
+            "amount": "0.02",
+            "currency": "USD",
+            "per": "call"
+          },
+          "price_status": "approved"
+        }
       }
     }
   },
@@ -9498,10 +9514,10 @@
     }
   ],
   "x-publication": {
-    "status": "import_source_awaiting_dashboard_import",
+    "status": "import_source",
     "live": false,
     "manual_gate": "Authorized ZeroClick dashboard import and post-import verification are required; committing this file or changing openApiUrl alone does not publish, overwrite the catalog, register meters or set prices.",
-    "openApiUrl_after_merge": "https://raw.githubusercontent.com/machina-sports/machina-templates/main/agent-templates/world-cup-intelligence/docs/openapi-zeroclick-combined.json",
+    "openApiUrl_after_merge": "https://raw.githubusercontent.com/machina-sports/machina-templates/main/agent-templates/world-cup-intelligence/docs/openapi-zeroclick-markets.json",
     "sources": {
       "world_cup": {
         "repo": "machina-sports/machina-templates",
@@ -9509,18 +9525,8 @@
         "path": "agent-templates/world-cup-intelligence/docs/openapi-import-source.json",
         "version": "1.5.1",
         "buyer_facing_spec": "https://agents.machina.gg/zcj/ajgpivnid8bn"
-      },
-      "market_link_snapshot": {
-        "repo": "machina-sports/machina-client-api",
-        "commit": "c9c8743a8a96dd3b70546b6d7537bd587bf6707c",
-        "paths": [
-          "docs/contracts/sports-markets/v1/openapi/market-link-snapshot-v1.yaml",
-          "docs/contracts/sports-markets/v1/openapi/market-link-snapshot-v2.yaml"
-        ],
-        "bundling": "Components prefixed MarketLinkV1*/MarketLinkV2*; refs rewritten to local pointers."
       }
-    },
-    "upstream_blocker": "On 2026-10-18 a public GET https://api.machina.gg/markets/v1/link-snapshot returned 404. The cause is not verified; upstream route availability must be resolved and checked separately from publishing this document."
+    }
   },
   "x-transport-contract": "Scope: WORLD CUP paths (/world-cup/v1/*) ONLY. Since 1.5.0 every 200 schema and example describes the body exactly as api.machina.gg and the ZeroClick storefront deliver it: the transport envelope {status:'success', meta:{code:200}, data:<endpoint payload>}. The endpoint payload (archive, coverage, warnings and the endpoint-specific fields) is what the workflow returns; the envelope is platform-owned (machina-client-api SystemResponse). Every non-2xx uses the GatewayError envelope {status:'error', meta:{code}, data:{}, error:{code, type, reason_code, message, billed:false, accepted_fields, candidates, archive, coverage}}. Unserved answers (archive.status unavailable/error) are mapped by the gateway to HTTP 400/404/503/502 before any debit and are never billed, neither on Machina credits nor as ZeroClick usage. Before 1.5.0 the 200 schemas described only the inner data block (ZeroClick report, 2026-09-22). Market Link Snapshot (/markets/v1/link-snapshot) responses are NOT wrapped in this envelope: every snapshot response body is the bare document its schema describes (MarketLinkV1SnapshotResponse / MarketLinkV2SnapshotResponse, or the listed refusal objects)."
 }

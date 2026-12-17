@@ -4,8 +4,14 @@ agent:
   description: One bounded batch per minute when enabled. No payment or execution.
   status: inactive
   context:
-    config-frequency: 1
     status: inactive
+  jobs:
+    - name: sports-intelligence-minute
+      type: agent
+      target: sports-intelligence-monitor
+      interval: 60
+      enabled: true
+      context: {}
   context-agent: {}
   workflows:
     - name: sports-intelligence-collect
