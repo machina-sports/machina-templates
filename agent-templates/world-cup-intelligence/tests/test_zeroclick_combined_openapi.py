@@ -186,12 +186,15 @@ def test_publication_is_an_import_source_not_a_live_listing():
     publication = COMBINED["x-publication"]
     assert publication["status"] == "import_source_awaiting_dashboard_import"
     assert publication["live"] is False
-    assert publication["sources"]["market_link_snapshot"]["commit"] == UPSTREAM_SHA
+    snapshot_source = publication["sources"]["market_link_snapshot"]
+    assert snapshot_source["commit"] == UPSTREAM_SHA
+    assert snapshot_source["contracts"] == ["sports-market-link-snapshot/1", "sports-market-link-snapshot/2"]
+    assert set(snapshot_source) == {"contracts", "commit", "bundling"}
     assert "404" in publication["upstream_blocker"]
     assert COMBINED["info"]["version"] == "1.6.0"
     assert "Combined" in COMBINED["info"]["title"]
     dumped = json.dumps(COMBINED)
-    for local in ("/Users/", ".hermes", "market-link-snapshot-v1.yaml#"):
+    for local in ("/Users/", ".hermes", "market-link-snapshot-v1.yaml#", "machina-client-api", "docs/contracts/"):
         assert local not in dumped, local
 
 

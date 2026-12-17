@@ -41,3 +41,11 @@ def test_market_release_import_url_points_at_the_document_with_analysis():
     }
     assert "/markets/v1/analyze" in imported["paths"]
     assert {"market-analysis", "market-link-snapshot"} <= services
+
+
+def test_public_import_documents_name_no_private_repository():
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    for name in ("openapi-zeroclick-markets.json", "openapi-zeroclick-combined.json"):
+        text = (docs / name).read_text()
+        for private in ("machina-client-api", "machina-core-api", "core/worldcup/", "docs/contracts/"):
+            assert private not in text, (name, private)
