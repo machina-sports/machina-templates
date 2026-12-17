@@ -119,3 +119,11 @@ def test_reason_codes_match_the_connector():
     declared = set(SPEC["components"]["schemas"]["Provenance"]["properties"]["reason_code"]["enum"])
     extra = {"fixture_selector_required", "unsupported_parameter", "team_not_found"}
     assert set(module._DEFAULT_REASON.values()) | extra == declared == set(HTTP_FOR_REASON)
+
+
+def test_every_operation_binds_the_service_slug_the_runtime_guards():
+    """machina-client-api core/sports/markets/league_catalog.py guards /leagues/v1 as
+    ``league-intelligence``. ``match-context`` is the World Cup service on the storefront,
+    with other meters: importing under it would bind league calls to the wrong service."""
+    for path in PATHS:
+        assert SPEC["paths"][path]["post"]["x-zeroclick-services"] == ["league-intelligence"], path

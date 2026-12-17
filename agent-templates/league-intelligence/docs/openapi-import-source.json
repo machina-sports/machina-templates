@@ -29,7 +29,7 @@
         "summary": "Resolve a fixture to its canonical identity",
         "description": "League + team (+ opponent, date) or an event_urn to one canonical fixture: event_urn, team URNs and each provider id. Runs workflow `league-resolve`.",
         "x-zeroclick-services": [
-          "match-context"
+          "league-intelligence"
         ],
         "requestBody": {
           "required": true,
@@ -434,7 +434,7 @@
         "summary": "One day of fixtures as canonical events",
         "description": "Fixtures for one schedule day (default today UTC), optional team filter. Runs workflow `league-get-schedule`.",
         "x-zeroclick-services": [
-          "match-context"
+          "league-intelligence"
         ],
         "requestBody": {
           "required": true,
@@ -697,7 +697,7 @@
         "summary": "League table with canonical team URNs",
         "description": "Standings from sports-skills/ESPN. Runs workflow `league-get-standings`.",
         "x-zeroclick-services": [
-          "match-context"
+          "league-intelligence"
         ],
         "requestBody": {
           "required": true,
@@ -1030,7 +1030,7 @@
         "summary": "Absences for both teams of one fixture",
         "description": "EPL availability from FPL. UCL injuries unavailable. NFL/NBA use the ESPN injury report. Runs workflow `league-get-injuries`.",
         "x-zeroclick-services": [
-          "match-context"
+          "league-intelligence"
         ],
         "requestBody": {
           "required": true,
@@ -1286,7 +1286,7 @@
         "summary": "Match Context for one fixture",
         "description": "Canonical event, both teams' table rows and form, and their absences. Market links are not included yet. Runs workflow `league-get-event-context`.",
         "x-zeroclick-services": [
-          "match-context"
+          "league-intelligence"
         ],
         "requestBody": {
           "required": true,
