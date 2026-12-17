@@ -21,3 +21,23 @@ def test_market_release_keeps_existing_operations():
     assert operation["tags"] == operation["x-zeroclick-services"] == [binding["service_slug"]]
     assert binding["meter_slug"] == payment["rates"][0]["meter"]
     assert binding["price"] == {"amount": "0.02", "currency": "USD", "per": "call"}
+
+
+def test_market_release_import_url_points_at_the_document_with_analysis():
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    release = json.loads((docs / "openapi-zeroclick-markets.json").read_text())
+    url = release["x-publication"]["openApiUrl_after_merge"]
+    prefix = "https://raw.githubusercontent.com/machina-sports/machina-templates/main/"
+    assert url.startswith(prefix)
+    target = Path(__file__).resolve().parents[3] / url[len(prefix):]
+    imported = json.loads(target.read_text())
+    # The storefront builds each service document from the imported paths.
+    services = {
+        service
+        for ops in imported["paths"].values()
+        for op in ops.values()
+        if isinstance(op, dict)
+        for service in op.get("x-zeroclick-services", op.get("tags", []))
+    }
+    assert "/markets/v1/analyze" in imported["paths"]
+    assert {"market-analysis", "market-link-snapshot"} <= services

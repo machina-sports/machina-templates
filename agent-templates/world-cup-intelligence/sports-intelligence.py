@@ -4,9 +4,10 @@ from datetime import datetime, timezone
 
 
 def _runtime():
-    from core.system.database import MongoDBConnection
-    from celery.utils.imports import cwd_in_path
     from pathlib import Path
+
+    from celery.utils.imports import cwd_in_path
+    from core.system.database import MongoDBConnection
 
     # Celery removes the temporary application path after loading -A core.
     if Path.cwd() != Path("/usr/src/app"):

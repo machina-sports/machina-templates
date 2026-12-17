@@ -29,6 +29,9 @@ class SportsIntelligence(unittest.TestCase):
         agent = load("agents/sports-intelligence-agent.yml")["agent"]
         self.assertEqual(agent["status"], "inactive")
         self.assertEqual(agent["context"], {"status": "inactive"})
+        # config-frequency drives a second, legacy scheduler; with the job it
+        # would run the monitor twice per minute.
+        self.assertNotIn("config-frequency", repr(agent))
         self.assertEqual(
             [w["name"] for w in agent["workflows"]], ["sports-intelligence-collect"]
         )
@@ -66,6 +69,51 @@ class SportsIntelligence(unittest.TestCase):
             ttl["partialFilterExpression"] = {"name": monitor.SNAPSHOT}
             monitor.cycle.return_value = {"baseline": 1}
             self.assertEqual(fn({})["data"]["counts"], {"baseline": 1})
+
+    def test_runtime_imports_mounted_scripts_from_app_directory_only(self):
+        try:
+            import celery.utils.imports  # noqa: F401
+        except ImportError:
+            self.skipTest("celery is not installed")
+        import os
+        import sys
+        import tempfile
+        import types
+
+        runtime = runpy.run_path(str(ROOT / "sports-intelligence.py"))["_runtime"]
+        database = types.ModuleType("core.system.database")
+        database.MongoDBConnection = Mock()
+        stubs = {
+            "core": types.ModuleType("core"),
+            "core.system": types.ModuleType("core.system"),
+            "core.system.database": database,
+        }
+        previous = os.getcwd()
+        with tempfile.TemporaryDirectory() as app:
+            (Path(app) / "scripts").mkdir()
+            (Path(app) / "scripts/__init__.py").write_text("")
+            (Path(app) / "scripts/market_mongo.py").write_text("COLLECTION = 'si'\n")
+            os.chdir(app)
+            # Celery drops the working directory from sys.path after -A core.
+            path = [p for p in sys.path if p not in ("", ".", app)]
+            try:
+                with patch.dict(sys.modules, stubs), patch.object(sys, "path", path):
+                    sys.modules.pop("scripts", None)
+                    sys.modules.pop("scripts.market_mongo", None)
+                    with self.assertRaises(RuntimeError):
+                        runtime()
+                    with patch("pathlib.Path.cwd", return_value=Path("/usr/src/app")):
+                        monitor, _ = runtime()
+                    self.assertEqual(monitor.COLLECTION, "si")
+                    self.assertEqual(
+                        Path(monitor.__file__).resolve().parent, (Path(app) / "scripts").resolve()
+                    )
+                    self.assertNotIn(app, sys.path)
+                    database.MongoDBConnection.return_value.get_collection.assert_called_with("si")
+            finally:
+                os.chdir(previous)
+                sys.modules.pop("scripts", None)
+                sys.modules.pop("scripts.market_mongo", None)
 
     def test_patch_keeps_service_selector_and_api_image(self):
         renderer = runpy.run_path(

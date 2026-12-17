@@ -9517,7 +9517,7 @@
     "status": "import_source",
     "live": false,
     "manual_gate": "Authorized ZeroClick dashboard import and post-import verification are required; committing this file or changing openApiUrl alone does not publish, overwrite the catalog, register meters or set prices.",
-    "openApiUrl_after_merge": "https://raw.githubusercontent.com/machina-sports/machina-templates/main/agent-templates/world-cup-intelligence/docs/openapi-zeroclick-combined.json",
+    "openApiUrl_after_merge": "https://raw.githubusercontent.com/machina-sports/machina-templates/main/agent-templates/world-cup-intelligence/docs/openapi-zeroclick-markets.json",
     "sources": {
       "world_cup": {
         "repo": "machina-sports/machina-templates",
