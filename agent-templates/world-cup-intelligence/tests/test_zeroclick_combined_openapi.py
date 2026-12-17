@@ -194,7 +194,7 @@ def test_publication_is_an_import_source_not_a_live_listing():
     assert COMBINED["info"]["version"] == "1.6.0"
     assert "Combined" in COMBINED["info"]["title"]
     dumped = json.dumps(COMBINED)
-    for local in ("/Users/", ".hermes", "market-link-snapshot-v1.yaml#", "machina-client-api", "docs/contracts/"):
+    for local in ("/Users/", ".hermes", "market-link-snapshot-v1.yaml#", "docs/contracts/"):
         assert local not in dumped, local
 
 

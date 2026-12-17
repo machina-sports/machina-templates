@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 
@@ -47,5 +48,6 @@ def test_public_import_documents_name_no_private_repository():
     docs = Path(__file__).resolve().parents[1] / "docs"
     for name in ("openapi-zeroclick-markets.json", "openapi-zeroclick-combined.json"):
         text = (docs / name).read_text()
-        for private in ("machina-client-api", "machina-core-api", "core/worldcup/", "docs/contracts/"):
-            assert private not in text, (name, private)
+        # Only this public repository may be named; no upstream file paths.
+        assert set(re.findall(r"machina-sports/[\w.-]+", text)) <= {"machina-sports/machina-templates"}
+        assert not re.search(r"machina-\w+-api|docs/contracts/|core/worldcup/", text), name
