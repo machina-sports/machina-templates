@@ -9525,20 +9525,6 @@
         "path": "agent-templates/world-cup-intelligence/docs/openapi-import-source.json",
         "version": "1.5.1",
         "buyer_facing_spec": "https://agents.machina.gg/zcj/ajgpivnid8bn"
-      },
-      "market_link_snapshot": {
-        "repo": "machina-sports/machina-client-api",
-        "commit": "c9c8743a8a96dd3b70546b6d7537bd587bf6707c",
-        "paths": [
-          "docs/contracts/sports-markets/v1/openapi/market-link-snapshot-v1.yaml",
-          "docs/contracts/sports-markets/v1/openapi/market-link-snapshot-v2.yaml"
-        ],
-        "bundling": "Components prefixed MarketLinkV1*/MarketLinkV2*; refs rewritten to local pointers."
-      },
-      "market_analysis": {
-        "repo": "machina-sports/machina-client-api",
-        "commit": "7702386bb736e11f4f418cdbde602f76b8850022",
-        "path": "core/sports/markets/market_analysis.json"
       }
     }
   },
