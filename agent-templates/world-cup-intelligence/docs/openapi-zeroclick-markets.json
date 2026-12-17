@@ -9133,26 +9133,41 @@
                         "event_urn": {
                           "type": "string",
                           "maxLength": 160,
-                          "pattern": "^urn:machina:sport:[a-z0-9-]+:event:[a-z0-9-]+:[a-z0-9-]+:[a-z0-9-]+$"
+                          "pattern": "^urn:machina:sport:[a-z0-9-]+:event:[a-z0-9-]+:[a-z0-9-]+:[a-z0-9-]+$",
+                          "examples": [
+                            "urn:machina:sport:soccer:event:psg-vs-barcelona:2026-10-20:ucl"
+                          ]
                         },
                         "outcome": {
                           "type": "string",
-                          "pattern": "^(home_win|away_win|draw|competitor:[a-z0-9][a-z0-9-]{0,79})$"
+                          "pattern": "^(home_win|away_win|draw|competitor:[a-z0-9][a-z0-9-]{0,79})$",
+                          "examples": [
+                            "home_win"
+                          ]
                         },
                         "venue": {
                           "type": "string",
                           "maxLength": 160,
-                          "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+                          "examples": [
+                            "kalshi"
+                          ]
                         },
                         "market_id": {
                           "type": "string",
                           "maxLength": 160,
-                          "pattern": "^[a-z0-9][a-z0-9_.:-]{0,95}$"
+                          "pattern": "^[a-z0-9][a-z0-9_.:-]{0,95}$",
+                          "examples": [
+                            "kxuclgame-26oct20psgbar-psg"
+                          ]
                         },
                         "resolution_source": {
                           "type": "string",
                           "maxLength": 160,
-                          "pattern": "^[a-z0-9][a-z0-9_.:-]{0,95}$"
+                          "pattern": "^[a-z0-9][a-z0-9_.:-]{0,95}$",
+                          "examples": [
+                            "uefa"
+                          ]
                         },
                         "terms": {
                           "type": "object",
@@ -9173,10 +9188,16 @@
                               ]
                             },
                             "extra_time_counts": {
-                              "type": "boolean"
+                              "type": "boolean",
+                              "examples": [
+                                false
+                              ]
                             },
                             "penalties_count": {
-                              "type": "boolean"
+                              "type": "boolean",
+                              "examples": [
+                                false
+                              ]
                             },
                             "postponement": {
                               "type": "string",
@@ -9216,7 +9237,10 @@
                         "fee_bps": {
                           "type": "integer",
                           "minimum": 0,
-                          "maximum": 10000
+                          "maximum": 10000,
+                          "examples": [
+                            150
+                          ]
                         },
                         "points": {
                           "type": "array",
@@ -9231,17 +9255,26 @@
                               "at": {
                                 "type": "string",
                                 "maxLength": 160,
-                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+                                "examples": [
+                                  "2026-10-20T18:00:00Z"
+                                ]
                               },
                               "bid": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "maximum": 10000
+                                "maximum": 10000,
+                                "examples": [
+                                  48
+                                ]
                               },
                               "ask": {
                                 "type": "integer",
                                 "minimum": 0,
-                                "maximum": 10000
+                                "maximum": 10000,
+                                "examples": [
+                                  49
+                                ]
                               }
                             },
                             "additionalProperties": false
@@ -9258,10 +9291,149 @@
                   "threshold_bps": {
                     "type": "integer",
                     "minimum": 1,
-                    "maximum": 9999
+                    "maximum": 9999,
+                    "examples": [
+                      5000
+                    ]
                   }
                 },
-                "additionalProperties": false
+                "additionalProperties": false,
+                "examples": [
+                  {
+                    "authorized_for_processing": true,
+                    "markets": [
+                      {
+                        "event_urn": "urn:machina:sport:soccer:event:psg-vs-barcelona:2026-10-20:ucl",
+                        "outcome": "home_win",
+                        "venue": "kalshi",
+                        "market_id": "kxuclgame-26oct20psgbar-psg",
+                        "resolution_source": "uefa",
+                        "terms": {
+                          "period": "regulation",
+                          "extra_time_counts": false,
+                          "penalties_count": false,
+                          "postponement": "void",
+                          "cancellation": "void",
+                          "no_data_fallback": "void"
+                        },
+                        "unit": "cents",
+                        "fee_bps": 150,
+                        "points": [
+                          {
+                            "at": "2026-10-20T18:00:00Z",
+                            "bid": 48,
+                            "ask": 49
+                          },
+                          {
+                            "at": "2026-10-20T18:01:00Z",
+                            "bid": 53,
+                            "ask": 54
+                          }
+                        ]
+                      },
+                      {
+                        "event_urn": "urn:machina:sport:soccer:event:psg-vs-barcelona:2026-10-20:ucl",
+                        "outcome": "home_win",
+                        "venue": "polymarket",
+                        "market_id": "ucl-psg-fcb-2026-10-20-psg",
+                        "resolution_source": "uefa",
+                        "terms": {
+                          "period": "regulation",
+                          "extra_time_counts": false,
+                          "penalties_count": false,
+                          "postponement": "void",
+                          "cancellation": "void",
+                          "no_data_fallback": "void"
+                        },
+                        "unit": "bps",
+                        "fee_bps": 10,
+                        "points": [
+                          {
+                            "at": "2026-10-20T18:00:00Z",
+                            "bid": 5349,
+                            "ask": 5350
+                          },
+                          {
+                            "at": "2026-10-20T18:01:00Z",
+                            "bid": 5400,
+                            "ask": 5500
+                          }
+                        ]
+                      }
+                    ],
+                    "threshold_bps": 5000
+                  }
+                ]
+              },
+              "examples": {
+                "kalshi_vs_polymarket": {
+                  "summary": "Same PSG home-win contract quoted on Kalshi and Polymarket before kickoff",
+                  "description": "Illustrative values. Send your own current observations: the latest point at each venue must be at most 120 seconds old and within 30 seconds of the other venue, otherwise the request is rejected and not billed.",
+                  "value": {
+                    "authorized_for_processing": true,
+                    "markets": [
+                      {
+                        "event_urn": "urn:machina:sport:soccer:event:psg-vs-barcelona:2026-10-20:ucl",
+                        "outcome": "home_win",
+                        "venue": "kalshi",
+                        "market_id": "kxuclgame-26oct20psgbar-psg",
+                        "resolution_source": "uefa",
+                        "terms": {
+                          "period": "regulation",
+                          "extra_time_counts": false,
+                          "penalties_count": false,
+                          "postponement": "void",
+                          "cancellation": "void",
+                          "no_data_fallback": "void"
+                        },
+                        "unit": "cents",
+                        "fee_bps": 150,
+                        "points": [
+                          {
+                            "at": "2026-10-20T18:00:00Z",
+                            "bid": 48,
+                            "ask": 49
+                          },
+                          {
+                            "at": "2026-10-20T18:01:00Z",
+                            "bid": 53,
+                            "ask": 54
+                          }
+                        ]
+                      },
+                      {
+                        "event_urn": "urn:machina:sport:soccer:event:psg-vs-barcelona:2026-10-20:ucl",
+                        "outcome": "home_win",
+                        "venue": "polymarket",
+                        "market_id": "ucl-psg-fcb-2026-10-20-psg",
+                        "resolution_source": "uefa",
+                        "terms": {
+                          "period": "regulation",
+                          "extra_time_counts": false,
+                          "penalties_count": false,
+                          "postponement": "void",
+                          "cancellation": "void",
+                          "no_data_fallback": "void"
+                        },
+                        "unit": "bps",
+                        "fee_bps": 10,
+                        "points": [
+                          {
+                            "at": "2026-10-20T18:00:00Z",
+                            "bid": 5349,
+                            "ask": 5350
+                          },
+                          {
+                            "at": "2026-10-20T18:01:00Z",
+                            "bid": 5400,
+                            "ask": 5500
+                          }
+                        ]
+                      }
+                    ],
+                    "threshold_bps": 5000
+                  }
+                }
               }
             }
           }
@@ -9423,7 +9595,99 @@
                       "additionalProperties": false
                     }
                   },
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "examples": [
+                    {
+                      "billable": true,
+                      "data": {
+                        "event_urn": "urn:machina:sport:soccer:event:psg-vs-barcelona:2026-10-20:ucl",
+                        "outcome": "home_win",
+                        "markets": [
+                          {
+                            "venue": "kalshi",
+                            "market_id": "kxuclgame-26oct20psgbar-psg",
+                            "as_of": "2026-10-20T18:01:00Z",
+                            "bid_bps": 5300,
+                            "ask_bps": 5400,
+                            "cost_bps": 5550,
+                            "change_bps": 500,
+                            "window_start": "2026-10-20T18:00:00Z",
+                            "samples": 2
+                          },
+                          {
+                            "venue": "polymarket",
+                            "market_id": "ucl-psg-fcb-2026-10-20-psg",
+                            "as_of": "2026-10-20T18:01:00Z",
+                            "bid_bps": 5400,
+                            "ask_bps": 5500,
+                            "cost_bps": 5510,
+                            "change_bps": 150,
+                            "window_start": "2026-10-20T18:00:00Z",
+                            "samples": 2
+                          }
+                        ],
+                        "cost_gap_bps": 40,
+                        "threshold_bps": 5000,
+                        "crossings": [
+                          {
+                            "venue": "kalshi",
+                            "direction": "up",
+                            "at": "2026-10-20T18:01:00Z"
+                          }
+                        ],
+                        "basis": "customer_supplied",
+                        "execution_guaranteed": false
+                      }
+                    }
+                  ]
+                },
+                "examples": {
+                  "kalshi_vs_polymarket": {
+                    "summary": "Result for the request example, evaluated at 2026-10-20T18:01:10Z",
+                    "description": "Kalshi costs 40 bps more after fees (cost_gap_bps is first minus second), and its ask crossed the 5000 bps threshold upward in the latest interval.",
+                    "value": {
+                      "billable": true,
+                      "data": {
+                        "event_urn": "urn:machina:sport:soccer:event:psg-vs-barcelona:2026-10-20:ucl",
+                        "outcome": "home_win",
+                        "markets": [
+                          {
+                            "venue": "kalshi",
+                            "market_id": "kxuclgame-26oct20psgbar-psg",
+                            "as_of": "2026-10-20T18:01:00Z",
+                            "bid_bps": 5300,
+                            "ask_bps": 5400,
+                            "cost_bps": 5550,
+                            "change_bps": 500,
+                            "window_start": "2026-10-20T18:00:00Z",
+                            "samples": 2
+                          },
+                          {
+                            "venue": "polymarket",
+                            "market_id": "ucl-psg-fcb-2026-10-20-psg",
+                            "as_of": "2026-10-20T18:01:00Z",
+                            "bid_bps": 5400,
+                            "ask_bps": 5500,
+                            "cost_bps": 5510,
+                            "change_bps": 150,
+                            "window_start": "2026-10-20T18:00:00Z",
+                            "samples": 2
+                          }
+                        ],
+                        "cost_gap_bps": 40,
+                        "threshold_bps": 5000,
+                        "crossings": [
+                          {
+                            "venue": "kalshi",
+                            "direction": "up",
+                            "at": "2026-10-20T18:01:00Z"
+                          }
+                        ],
+                        "basis": "customer_supplied",
+                        "execution_guaranteed": false
+                      }
+                    }
+                  }
                 }
               }
             }
