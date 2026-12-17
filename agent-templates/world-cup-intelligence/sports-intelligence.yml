@@ -1,0 +1,10 @@
+connector:
+  name: sports-intelligence
+  description: Bounded public venue observations and paper performance on this pod.
+  filename: sports-intelligence.py
+  filetype: pyscript
+  commands:
+    - name: Collect one scheduled competition batch
+      value: collect_market_batch
+    - name: Read paper performance for one competition
+      value: paper_rankings

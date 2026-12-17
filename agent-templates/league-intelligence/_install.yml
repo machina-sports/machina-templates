@@ -1,0 +1,32 @@
+setup:
+  title: League Intelligence
+  description: Match Context for in-season leagues (EPL, UCL, NFL, NBA) in the World Cup Intelligence shape, served live with one canonical event and team identity for each fixture.
+  category:
+    - sports
+    - match-context
+  estimatedTime: 2 minutes
+  features:
+    - Canonical event and team URNs from sports-skills (ESPN), with ESPN identifiers.
+    - Resolve, schedule, standings, injuries and Match Context workflows for EPL, UCL, NFL and NBA.
+    - Per-response provenance (source + commercial_use) so licensed and public data are never mixed silently.
+    - Brasileirão refused by name (BR competition sync disabled since 2026-10-19).
+  integrations:
+    - sports-skills
+  status: available
+  value: agent-templates/league-intelligence
+  version: 0.2.0
+
+datasets:
+  - type: connector
+    path: league-intelligence.yml
+
+  - type: workflow
+    path: workflows/league-resolve.yml
+  - type: workflow
+    path: workflows/league-get-schedule.yml
+  - type: workflow
+    path: workflows/league-get-standings.yml
+  - type: workflow
+    path: workflows/league-get-injuries.yml
+  - type: workflow
+    path: workflows/league-get-event-context.yml

@@ -1,0 +1,84 @@
+workflow:
+  name: league-get-standings
+  title: League Intelligence - Standings
+  description: |
+    League table with canonical team URNs. Uses sports-skills/ESPN. Optional team filter.
+
+  context-variables:
+    debugger:
+      enabled: true
+  inputs:
+    league: "$.get('league', '')"
+    team: "$.get('team', '')"
+    season: "$.get('season', '')"
+  outputs:
+    league: "$.get('plan', {}).get('league', {})"
+    standings: "{'groups': $.get('standings', {}).get('groups', [])}"
+    provenance: "$.get('plan', {}).get('provenance') or $.get('standings', {}).get('provenance') or {'mode': 'live', 'status': 'unavailable', 'as_of': None, 'sources': [], 'commercial_use': False}"
+    warnings: "$.get('plan', {}).get('warnings', []) + $.get('standings', {}).get('warnings', [])"
+    disclaimer: "'Informational sports market intelligence only. Not betting, trading, financial, or investment advice.'"
+    workflow-status: "'executed' if $.get('standings', {}).get('groups') else 'skipped'"
+  tasks:
+    - type: connector
+      name: plan-request
+      description: Map the selector (league + team/opponent/date, or event_urn) to provider anchors; refuses leagues not served.
+      connector:
+        name: league-intelligence
+        command: plan_request
+      inputs:
+        league: "$.get('league', '')"
+        team: "$.get('team', '')"
+        season: "$.get('season', '')"
+        require_team: "False"
+      outputs:
+        # runner strips our connector's {status,data} envelope -> $ is the data.
+        plan: "$"
+    - type: connector
+      name: fetch-standings-espn-football
+      description: Soccer standings from sports-skills/ESPN.
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_football
+      inputs:
+        command: "'get_season_standings'"
+        season_id: "$.get('plan', {}).get('espn_season_id')"
+      outputs:
+        espn_standings: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-standings-espn-nfl
+      description: NFL standings (sports-skills/ESPN).
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nfl'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nfl
+      inputs:
+        command: "'get_standings'"
+      outputs:
+        espn_standings: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-standings-espn-nba
+      description: NBA standings (sports-skills/ESPN).
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nba'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nba
+      inputs:
+        command: "'get_standings'"
+      outputs:
+        espn_standings: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: normalize-standings
+      description: Unify provider standings into groups of rows with canonical team URNs.
+      connector:
+        name: league-intelligence
+        command: normalize_standings
+      inputs:
+        league: "$.get('plan', {}).get('league_key', '')"
+        espn: "$.get('espn_standings', {})"
+        teams: "[$.get('plan', {}).get('team')] if $.get('plan', {}).get('team') else []"
+      outputs:
+        standings: "$"

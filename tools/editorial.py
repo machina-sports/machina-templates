@@ -25,14 +25,18 @@ def draft(row):
     ref = row["machina_event"]
     rights = ref["rights"]
     identity = surrogate_resolver(ref["provider_namespace"])("event", ref["provider_id"])
-    if (identity != ref["event_id"] or row["teams"] != expected["teams"]
+    if (set(ref) != set(expected["machina_event"])
+            or identity != ref["event_id"] or row["teams"] != expected["teams"]
             or row["status"] != "closed" or rights.get("commercial_use") is not True
             or rights.get("prototype_only") is not False or rights.get("data_class") != "synthetic"
             or any(ref[k] != expected["machina_event"][k] for k in expected["machina_event"] if k != "observed_at")):
         raise ValueError("Unapproved identity, source or rights")
     when = datetime.fromisoformat(ref["observed_at"].replace("Z", "+00:00"))
+    if not isinstance(row["score"], list) or len(row["score"]) != 2:
+        raise ValueError("Expected two scores")
     home, away = row["score"]
-    if not when.tzinfo or home == away or any(type(n) is not int or n < 0 for n in (home, away)):
+    start = datetime.fromisoformat(game["start_time"].replace("Z", "+00:00"))
+    if not when.tzinfo or when < start or home == away or any(type(n) is not int or n < 0 for n in (home, away)):
         raise ValueError("Invalid final")
     a, b = row["teams"]
     result = f"{a} {home}, {b} {away}"
@@ -67,8 +71,12 @@ class Desk:
                 if revision == previous[0] and payload != previous[1]:
                     raise ValueError("Conflicting revision")
                 return
-            if previous and previous[1] and payload:
-                last = json.loads(previous[1])["evidence"]["observed_at"]
+            # A withdrawal invalidates export, not the observation history.
+            prior = self.db.execute(
+                "SELECT payload FROM revisions WHERE tenant=? AND payload IS NOT NULL "
+                "ORDER BY revision DESC LIMIT 1", (tenant,)).fetchone()
+            if prior and payload:
+                last = json.loads(prior[0])["evidence"]["observed_at"]
                 if datetime.fromisoformat(last.replace("Z", "+00:00")) >= datetime.fromisoformat(
                         row["machina_event"]["observed_at"].replace("Z", "+00:00")):
                     raise ValueError("Non-advancing observation")
@@ -94,7 +102,7 @@ class Desk:
         previous = json.loads(rows[1][1]) if len(rows) > 1 and rows[1][1] else {}
         current = json.loads(payload) if payload else {}
         return {"revision": revision, "state": "withdrawn" if not payload else "accepted" if accepted else "needs_review",
-                "changed_fields": [k for k in ("headline", "summary", "captions") if previous.get(k)!=current.get(k)],
+                "changed_fields": [k for k in ("headline", "summary", "captions") if previous.get(k) != current.get(k)],
                 "previous": previous, "current": current}
 
     def export(self, tenant):

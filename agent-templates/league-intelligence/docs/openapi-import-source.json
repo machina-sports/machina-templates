@@ -1,0 +1,2668 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Machina Sports League Intelligence",
+    "version": "0.2.0",
+    "description": "Match Context for in-season leagues (EPL, UCL, NFL, NBA) in the World Cup Intelligence shape: one canonical event and team identity across providers, with per-response provenance (source + commercial_use). Live, read-only. No price is active; see docs/sources-and-disclaimers.md."
+  },
+  "servers": [
+    {
+      "url": "https://api.machina.gg",
+      "description": "Upstream Machina API used by the ZeroClick catalog importer; not the buyer-facing gateway."
+    }
+  ],
+  "security": [
+    {
+      "payPerUse": []
+    }
+  ],
+  "x-publication": {
+    "status": "import_source_awaiting_dashboard_import",
+    "openApiUrl": "https://raw.githubusercontent.com/machina-sports/machina-templates/main/agent-templates/league-intelligence/docs/openapi-import-source.json",
+    "manual_gate": "Not imported. Needs: the package installed on the serving pod, /leagues/v1 gateway routes that map provenance.reason_code to unbilled 4xx/503 as for /world-cup/v1, a decision on data rights, and an authorized dashboard import.",
+    "pricing": "Not active. Proposal only, in docs/sources-and-disclaimers.md."
+  },
+  "x-transport-contract": "Every 200 is the transport envelope {status:'success', meta:{code:200}, data:<endpoint payload>} and carries only served answers (provenance.status ok). Unserved answers (provenance.status ambiguous / not_found / unavailable) are mapped by provenance.reason_code to HTTP 400 / 404 / 503 in the GatewayError envelope and are never billed, the same contract as /world-cup/v1. That mapping exists for /world-cup/v1 only: the gateway needs /leagues/v1 routes with it before any import.",
+  "paths": {
+    "/leagues/v1/resolve": {
+      "post": {
+        "summary": "Resolve a fixture to its canonical identity",
+        "description": "League + team (+ opponent, date) or an event_urn to one canonical fixture: event_urn, team URNs and each provider id. Runs workflow `league-resolve`.",
+        "x-zeroclick-services": [
+          "match-context"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FixtureSelector"
+              },
+              "examples": {
+                "captured": {
+                  "summary": "Request used for the captured 200 example",
+                  "value": {
+                    "league": "nfl",
+                    "team": "49ers",
+                    "opponent": "Rams",
+                    "date": "2026-12-13"
+                  }
+                },
+                "soccer": {
+                  "summary": "Soccer by fixture label",
+                  "value": {
+                    "league": "epl",
+                    "event": "Arsenal vs Bournemouth",
+                    "date": "2026-12-13"
+                  }
+                },
+                "notServed": {
+                  "summary": "League not served",
+                  "value": {
+                    "league": "brasileirao",
+                    "team": "Flamengo",
+                    "date": "2026-12-13"
+                  }
+                },
+                "notFound": {
+                  "summary": "No game that day",
+                  "value": {
+                    "league": "nba",
+                    "team": "Lakers",
+                    "date": "2026-12-13"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "description": "Transport envelope as delivered by api.machina.gg and the ZeroClick storefront; `data` carries the endpoint payload.",
+                  "properties": {
+                    "status": {
+                      "const": "success"
+                    },
+                    "meta": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/TransportMeta"
+                        }
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": 200
+                        }
+                      }
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/ResolveResponse"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "examples": {
+                  "nfl": {
+                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items",
+                    "value": {
+                      "status": "success",
+                      "meta": {
+                        "code": 200
+                      },
+                      "data": {
+                        "league": {
+                          "key": "nfl",
+                          "name": "NFL 2026",
+                          "sport": "american-football",
+                          "competition_urn": "urn:machina:sport:american-football:competition:nfl-2026:nfl"
+                        },
+                        "event": {
+                          "event_urn": "urn:machina:sport:american-football:event:san-francisco-49ers-vs-los-angeles-rams:20261213:nfl",
+                          "competition_urn": "urn:machina:sport:american-football:competition:nfl-2026:nfl",
+                          "name": "San Francisco 49ers vs Los Angeles Rams",
+                          "start_time": "2026-12-13T21:25Z",
+                          "status": "closed",
+                          "round": "14",
+                          "venue": "Levi's Stadium",
+                          "teams": [
+                            {
+                              "team_urn": "urn:machina:sport:american-football:team:san-francisco-49ers:nfl",
+                              "name": "San Francisco 49ers",
+                              "qualifier": "home",
+                              "provider_ids": {
+                                "espn": "25"
+                              },
+                              "score": "27",
+                              "record": "12-1"
+                            },
+                            {
+                              "team_urn": "urn:machina:sport:american-football:team:los-angeles-rams:nfl",
+                              "name": "Los Angeles Rams",
+                              "qualifier": "away",
+                              "provider_ids": {
+                                "espn": "14"
+                              },
+                              "score": "12",
+                              "record": "7-6"
+                            }
+                          ],
+                          "provider_ids": {
+                            "espn": "401873120"
+                          },
+                          "identity_basis": "espn"
+                        },
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "ok",
+                          "as_of": "2026-12-14T01:03:10.390861Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                        },
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  },
+                  "soccerEspnBasis": {
+                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items",
+                    "value": {
+                      "status": "success",
+                      "meta": {
+                        "code": 200
+                      },
+                      "data": {
+                        "league": {
+                          "key": "epl",
+                          "name": "Premier League 2026/27",
+                          "sport": "soccer",
+                          "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng"
+                        },
+                        "event": {
+                          "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026-league:eng",
+                          "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng",
+                          "name": "Arsenal vs AFC Bournemouth",
+                          "start_time": "2026-12-13T14:00Z",
+                          "status": "closed",
+                          "round": null,
+                          "venue": "Emirates Stadium",
+                          "teams": [
+                            {
+                              "team_urn": "urn:machina:sport:soccer:team:arsenal:eng",
+                              "name": "Arsenal",
+                              "qualifier": "home",
+                              "provider_ids": {
+                                "espn": "359"
+                              },
+                              "score": 4
+                            },
+                            {
+                              "team_urn": "urn:machina:sport:soccer:team:bournemouth:eng",
+                              "name": "AFC Bournemouth",
+                              "qualifier": "away",
+                              "provider_ids": {
+                                "espn": "349"
+                              },
+                              "score": 1
+                            }
+                          ],
+                          "provider_ids": {
+                            "espn": "401878746"
+                          },
+                          "identity_basis": "espn"
+                        },
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "ok",
+                          "as_of": "2026-12-14T01:03:25.966680Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                        },
+                        "warnings": [
+                          "API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn)."
+                        ],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not identify one fixture (provenance.reason_code = fixture_selector_required / fixture_ambiguous; candidates lists the matches) or named a league that is not served (unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "notServed": {
+                    "summary": "Derived from a live workflow answer on 2026-12-14, in the shape the gateway must emit; the /leagues/v1 gateway mapping does not exist yet",
+                    "value": {
+                      "status": "error",
+                      "meta": {
+                        "code": 400
+                      },
+                      "data": {},
+                      "error": {
+                        "code": 400,
+                        "type": "unsupported_parameter",
+                        "reason_code": "unsupported_parameter",
+                        "message": "Brasileirão is not served: the BR competition sync was disabled on 2026-10-19 (MP das apostas).",
+                        "billed": false,
+                        "accepted_fields": [
+                          "date",
+                          "event",
+                          "event_urn",
+                          "league",
+                          "opponent",
+                          "season",
+                          "team"
+                        ],
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "unavailable",
+                          "as_of": "2026-12-14T01:03:25.966811Z",
+                          "sources": [],
+                          "commercial_use": false,
+                          "commercial_use_status": "no_data",
+                          "commercial_use_reason": "The answer carries no data.",
+                          "reason_code": "unsupported_parameter"
+                        },
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  },
+                  "selectorRequired": {
+                    "summary": "Derived from a live workflow answer on 2026-12-14, in the shape the gateway must emit; the /leagues/v1 gateway mapping does not exist yet",
+                    "value": {
+                      "status": "error",
+                      "meta": {
+                        "code": 400
+                      },
+                      "data": {},
+                      "error": {
+                        "code": 400,
+                        "type": "selector_required",
+                        "reason_code": "fixture_selector_required",
+                        "message": "Pass team (and optionally opponent/date) or an event_urn to pick one fixture.",
+                        "billed": false,
+                        "accepted_fields": [
+                          "date",
+                          "event",
+                          "event_urn",
+                          "league",
+                          "opponent",
+                          "season",
+                          "team"
+                        ],
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "unavailable",
+                          "as_of": "2026-12-14T01:03:26.154964Z",
+                          "sources": [],
+                          "commercial_use": false,
+                          "commercial_use_status": "no_data",
+                          "commercial_use_reason": "The answer carries no data.",
+                          "reason_code": "fixture_selector_required"
+                        },
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No fixture matched the league, teams and day (provenance.reason_code = fixture_not_found). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "notFound": {
+                    "summary": "Derived from a live workflow answer on 2026-12-14, in the shape the gateway must emit; the /leagues/v1 gateway mapping does not exist yet",
+                    "value": {
+                      "status": "error",
+                      "meta": {
+                        "code": 404
+                      },
+                      "data": {},
+                      "error": {
+                        "code": 404,
+                        "type": "not_found",
+                        "reason_code": "fixture_not_found",
+                        "message": "No fixture matched that league, team and date.",
+                        "billed": false,
+                        "accepted_fields": [
+                          "date",
+                          "event",
+                          "event_urn",
+                          "league",
+                          "opponent",
+                          "season",
+                          "team"
+                        ],
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "not_found",
+                          "as_of": "2026-12-14T01:03:26.154905Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "no_data",
+                          "commercial_use_reason": "The answer carries no data.",
+                          "reason_code": "fixture_not_found"
+                        },
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leagues/v1/get-schedule": {
+      "post": {
+        "summary": "One day of fixtures as canonical events",
+        "description": "Fixtures for one schedule day (default today UTC), optional team filter. Runs workflow `league-get-schedule`.",
+        "x-zeroclick-services": [
+          "match-context"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "league"
+                ],
+                "properties": {
+                  "league": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "team": {
+                    "type": "string"
+                  },
+                  "season": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "captured": {
+                  "summary": "Request used for the captured 200 example",
+                  "value": {
+                    "league": "nba",
+                    "date": "2026-12-13"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "description": "Transport envelope as delivered by api.machina.gg and the ZeroClick storefront; `data` carries the endpoint payload.",
+                  "properties": {
+                    "status": {
+                      "const": "success"
+                    },
+                    "meta": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/TransportMeta"
+                        }
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": 200
+                        }
+                      }
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/ScheduleResponse"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "examples": {
+                  "nba": {
+                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items",
+                    "value": {
+                      "status": "success",
+                      "meta": {
+                        "code": 200
+                      },
+                      "data": {
+                        "league": {
+                          "key": "nba",
+                          "name": "NBA 2026-27",
+                          "sport": "basketball",
+                          "competition_urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba"
+                        },
+                        "events": [
+                          {
+                            "event_urn": "urn:machina:sport:basketball:event:brooklyn-nets-vs-boston-celtics:20261213:nba",
+                            "competition_urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba",
+                            "name": "Brooklyn Nets vs Boston Celtics",
+                            "start_time": "2026-12-13T20:00Z",
+                            "status": "closed",
+                            "round": null,
+                            "venue": "Barclays Center",
+                            "teams": [
+                              {
+                                "team_urn": "urn:machina:sport:basketball:team:brooklyn-nets:nba",
+                                "name": "Brooklyn Nets",
+                                "qualifier": "home",
+                                "provider_ids": {
+                                  "espn": "17"
+                                },
+                                "score": "105",
+                                "record": "8-16"
+                              },
+                              {
+                                "team_urn": "urn:machina:sport:basketball:team:boston-celtics:nba",
+                                "name": "Boston Celtics",
+                                "qualifier": "away",
+                                "provider_ids": {
+                                  "espn": "2"
+                                },
+                                "score": "115",
+                                "record": "17-8"
+                              }
+                            ],
+                            "provider_ids": {
+                              "espn": "401910098"
+                            },
+                            "identity_basis": "espn"
+                          },
+                          {
+                            "event_urn": "urn:machina:sport:basketball:event:oklahoma-city-thunder-vs-toronto-raptors:20261213:nba",
+                            "competition_urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba",
+                            "name": "Oklahoma City Thunder vs Toronto Raptors",
+                            "start_time": "2026-12-13T20:30Z",
+                            "status": "closed",
+                            "round": null,
+                            "venue": "Paycom Center",
+                            "teams": [
+                              {
+                                "team_urn": "urn:machina:sport:basketball:team:oklahoma-city-thunder:nba",
+                                "name": "Oklahoma City Thunder",
+                                "qualifier": "home",
+                                "provider_ids": {
+                                  "espn": "25"
+                                },
+                                "score": "116",
+                                "record": "13-12"
+                              },
+                              {
+                                "team_urn": "urn:machina:sport:basketball:team:toronto-raptors:nba",
+                                "name": "Toronto Raptors",
+                                "qualifier": "away",
+                                "provider_ids": {
+                                  "espn": "28"
+                                },
+                                "score": "110",
+                                "record": "10-14"
+                              }
+                            ],
+                            "provider_ids": {
+                              "espn": "401910099"
+                            },
+                            "identity_basis": "espn"
+                          },
+                          {
+                            "event_urn": "urn:machina:sport:basketball:event:indiana-pacers-vs-detroit-pistons:20261213:nba",
+                            "competition_urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba",
+                            "name": "Indiana Pacers vs Detroit Pistons",
+                            "start_time": "2026-12-13T22:00Z",
+                            "status": "closed",
+                            "round": null,
+                            "venue": "Gainbridge Fieldhouse",
+                            "teams": [
+                              {
+                                "team_urn": "urn:machina:sport:basketball:team:indiana-pacers:nba",
+                                "name": "Indiana Pacers",
+                                "qualifier": "home",
+                                "provider_ids": {
+                                  "espn": "11"
+                                },
+                                "score": "122",
+                                "record": "10-15"
+                              },
+                              {
+                                "team_urn": "urn:machina:sport:basketball:team:detroit-pistons:nba",
+                                "name": "Detroit Pistons",
+                                "qualifier": "away",
+                                "provider_ids": {
+                                  "espn": "8"
+                                },
+                                "score": "108",
+                                "record": "15-9"
+                              }
+                            ],
+                            "provider_ids": {
+                              "espn": "401910100"
+                            },
+                            "identity_basis": "espn"
+                          }
+                        ],
+                        "date": "2026-12-13",
+                        "provenance": {
+                          "mode": "live",
+                          "status": "ok",
+                          "as_of": "2026-12-14T01:03:26.155182Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                        },
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request named a league that is not served (provenance.reason_code = unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leagues/v1/get-standings": {
+      "post": {
+        "summary": "League table with canonical team URNs",
+        "description": "Standings from sports-skills/ESPN. Runs workflow `league-get-standings`.",
+        "x-zeroclick-services": [
+          "match-context"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "league"
+                ],
+                "properties": {
+                  "league": {
+                    "type": "string"
+                  },
+                  "team": {
+                    "type": "string",
+                    "description": "Keep only rows for this team."
+                  },
+                  "season": {
+                    "type": "string"
+                  }
+                }
+              },
+              "examples": {
+                "captured": {
+                  "summary": "Request used for the captured 200 example",
+                  "value": {
+                    "league": "nba",
+                    "team": "Celtics"
+                  }
+                },
+                "ucl": {
+                  "summary": "Whole table",
+                  "value": {
+                    "league": "ucl"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "description": "Transport envelope as delivered by api.machina.gg and the ZeroClick storefront; `data` carries the endpoint payload.",
+                  "properties": {
+                    "status": {
+                      "const": "success"
+                    },
+                    "meta": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/TransportMeta"
+                        }
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": 200
+                        }
+                      }
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/StandingsResponse"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "examples": {
+                  "nba": {
+                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items",
+                    "value": {
+                      "status": "success",
+                      "meta": {
+                        "code": 200
+                      },
+                      "data": {
+                        "league": {
+                          "key": "nba",
+                          "name": "NBA 2026-27",
+                          "sport": "basketball",
+                          "competition_urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba"
+                        },
+                        "standings": {
+                          "groups": [
+                            {
+                              "name": "Eastern Conference",
+                              "rows": [
+                                {
+                                  "rank": 2,
+                                  "team": {
+                                    "name": "Boston Celtics",
+                                    "team_urn": "urn:machina:sport:basketball:team:boston-celtics:nba",
+                                    "provider_ids": {
+                                      "espn": "2"
+                                    }
+                                  },
+                                  "won": 17,
+                                  "lost": 8,
+                                  "tied": null,
+                                  "win_pct": ".680",
+                                  "games_back": "0.5",
+                                  "streak": "W5",
+                                  "division": "Atlantic",
+                                  "last_ten": "6-4"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "provenance": {
+                          "mode": "live",
+                          "status": "ok",
+                          "as_of": "2026-12-14T01:03:30.188435Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                        },
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  },
+                  "ucl": {
+                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items",
+                    "value": {
+                      "status": "success",
+                      "meta": {
+                        "code": 200
+                      },
+                      "data": {
+                        "league": {
+                          "key": "ucl",
+                          "name": "UEFA Champions League 2026/27",
+                          "sport": "soccer",
+                          "competition_urn": "urn:machina:sport:soccer:competition:uefa-champions-league-2026:uefa"
+                        },
+                        "standings": {
+                          "groups": [
+                            {
+                              "name": "League Phase",
+                              "rows": [
+                                {
+                                  "rank": 1,
+                                  "team": {
+                                    "name": "Real Madrid",
+                                    "team_urn": "urn:machina:sport:soccer:team:real-madrid:uefa",
+                                    "provider_ids": {
+                                      "espn": "86"
+                                    }
+                                  },
+                                  "played": 6,
+                                  "won": 6,
+                                  "drawn": 0,
+                                  "lost": 0,
+                                  "goal_difference": 12,
+                                  "points": 18,
+                                  "form": ""
+                                },
+                                {
+                                  "rank": 2,
+                                  "team": {
+                                    "name": "Barcelona",
+                                    "team_urn": "urn:machina:sport:soccer:team:barcelona:uefa",
+                                    "provider_ids": {
+                                      "espn": "83"
+                                    }
+                                  },
+                                  "played": 6,
+                                  "won": 5,
+                                  "drawn": 0,
+                                  "lost": 1,
+                                  "goal_difference": 12,
+                                  "points": 15,
+                                  "form": ""
+                                },
+                                {
+                                  "rank": 3,
+                                  "team": {
+                                    "name": "Paris Saint-Germain",
+                                    "team_urn": "urn:machina:sport:soccer:team:paris-saint-germain:uefa",
+                                    "provider_ids": {
+                                      "espn": "160"
+                                    }
+                                  },
+                                  "played": 6,
+                                  "won": 4,
+                                  "drawn": 2,
+                                  "lost": 0,
+                                  "goal_difference": 15,
+                                  "points": 14,
+                                  "form": ""
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "provenance": {
+                          "mode": "live",
+                          "status": "ok",
+                          "as_of": "2026-12-14T01:03:27.320041Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                        },
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request named a league that is not served (provenance.reason_code = unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The table came back but no row matches the requested team (provenance.reason_code = team_not_found). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                },
+                "examples": {
+                  "teamNotFound": {
+                    "summary": "Derived from a live workflow answer on 2026-12-14, in the shape the gateway must emit; the /leagues/v1 gateway mapping does not exist yet",
+                    "value": {
+                      "status": "error",
+                      "meta": {
+                        "code": 404
+                      },
+                      "data": {},
+                      "error": {
+                        "code": 404,
+                        "type": "not_found",
+                        "reason_code": "team_not_found",
+                        "message": "No team in the Premier League 2026/27 table matches Flamengo.",
+                        "billed": false,
+                        "accepted_fields": [
+                          "league",
+                          "season",
+                          "team"
+                        ],
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "not_found",
+                          "as_of": "2026-12-14T01:03:34.607691Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "no_data",
+                          "commercial_use_reason": "The answer carries no data.",
+                          "reason_code": "team_not_found"
+                        },
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leagues/v1/get-injuries": {
+      "post": {
+        "summary": "Absences for both teams of one fixture",
+        "description": "EPL availability from FPL. UCL injuries unavailable. NFL/NBA use the ESPN injury report. Runs workflow `league-get-injuries`.",
+        "x-zeroclick-services": [
+          "match-context"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FixtureSelector"
+              },
+              "examples": {
+                "captured": {
+                  "summary": "Request used for the captured 200 example",
+                  "value": {
+                    "league": "nba",
+                    "team": "Celtics",
+                    "date": "2026-12-13"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "description": "Transport envelope as delivered by api.machina.gg and the ZeroClick storefront; `data` carries the endpoint payload.",
+                  "properties": {
+                    "status": {
+                      "const": "success"
+                    },
+                    "meta": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/TransportMeta"
+                        }
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": 200
+                        }
+                      }
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/InjuriesResponse"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "examples": {
+                  "nba": {
+                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items",
+                    "value": {
+                      "status": "success",
+                      "meta": {
+                        "code": 200
+                      },
+                      "data": {
+                        "league": {
+                          "key": "nba",
+                          "name": "NBA 2026-27",
+                          "sport": "basketball",
+                          "competition_urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba"
+                        },
+                        "event": {
+                          "event_urn": "urn:machina:sport:basketball:event:brooklyn-nets-vs-boston-celtics:20261213:nba",
+                          "competition_urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba",
+                          "name": "Brooklyn Nets vs Boston Celtics",
+                          "start_time": "2026-12-13T20:00Z",
+                          "status": "closed",
+                          "round": null,
+                          "venue": "Barclays Center",
+                          "teams": [
+                            {
+                              "team_urn": "urn:machina:sport:basketball:team:brooklyn-nets:nba",
+                              "name": "Brooklyn Nets",
+                              "qualifier": "home",
+                              "provider_ids": {
+                                "espn": "17"
+                              },
+                              "score": "105",
+                              "record": "8-16"
+                            },
+                            {
+                              "team_urn": "urn:machina:sport:basketball:team:boston-celtics:nba",
+                              "name": "Boston Celtics",
+                              "qualifier": "away",
+                              "provider_ids": {
+                                "espn": "2"
+                              },
+                              "score": "115",
+                              "record": "17-8"
+                            }
+                          ],
+                          "provider_ids": {
+                            "espn": "401910098"
+                          },
+                          "identity_basis": "espn"
+                        },
+                        "candidates": [],
+                        "injuries": {
+                          "teams": [
+                            {
+                              "team_urn": "urn:machina:sport:basketball:team:brooklyn-nets:nba",
+                              "name": "Brooklyn Nets",
+                              "qualifier": "home",
+                              "injuries": [
+                                {
+                                  "player": "Grant Nelson",
+                                  "status": "Out",
+                                  "reason": "Ankle",
+                                  "return_date": "2026-12-14",
+                                  "provider_ids": {
+                                    "espn": "4702670"
+                                  }
+                                },
+                                {
+                                  "player": "Moritz Wagner",
+                                  "status": "Out",
+                                  "reason": "Knee",
+                                  "return_date": "2026-12-18",
+                                  "provider_ids": {
+                                    "espn": "3150844"
+                                  }
+                                },
+                                {
+                                  "player": "Nolan Traore",
+                                  "status": "Out",
+                                  "reason": "Hamstring",
+                                  "return_date": "2027-01-27",
+                                  "provider_ids": {
+                                    "espn": "5279130"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "team_urn": "urn:machina:sport:basketball:team:boston-celtics:nba",
+                              "name": "Boston Celtics",
+                              "qualifier": "away",
+                              "injuries": [
+                                {
+                                  "player": "Neemias Queta",
+                                  "status": "Out",
+                                  "reason": "Rest",
+                                  "return_date": "2026-12-14",
+                                  "provider_ids": {
+                                    "espn": "4397424"
+                                  }
+                                },
+                                {
+                                  "player": "Paul George",
+                                  "status": "Out",
+                                  "reason": "Rest",
+                                  "return_date": "2026-12-14",
+                                  "provider_ids": {
+                                    "espn": "4251"
+                                  }
+                                },
+                                {
+                                  "player": "Payton Pritchard",
+                                  "status": "Out",
+                                  "reason": "Personal",
+                                  "return_date": "2026-12-14",
+                                  "provider_ids": {
+                                    "espn": "4066354"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        "provenance": {
+                          "mode": "live",
+                          "status": "ok",
+                          "as_of": "2026-12-14T01:03:30.287057Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                        },
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not identify one fixture (provenance.reason_code = fixture_selector_required / fixture_ambiguous; candidates lists the matches) or named a league that is not served (unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No fixture matched the league, teams and day (provenance.reason_code = fixture_not_found). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/leagues/v1/get-event-context": {
+      "post": {
+        "summary": "Match Context for one fixture",
+        "description": "Canonical event, both teams' table rows and form, and their absences. Market links are not included yet. Runs workflow `league-get-event-context`.",
+        "x-zeroclick-services": [
+          "match-context"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FixtureSelector"
+              },
+              "examples": {
+                "captured": {
+                  "summary": "Request used for the captured 200 example",
+                  "value": {
+                    "league": "nfl",
+                    "event": "Rams at 49ers",
+                    "date": "2026-12-13"
+                  }
+                },
+                "soccer": {
+                  "summary": "Soccer by team and date",
+                  "value": {
+                    "league": "epl",
+                    "team": "Arsenal",
+                    "date": "2026-12-13"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Served answer (provenance.status ok) in the transport envelope; unserved answers are the 4xx/503 below.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "data",
+                    "meta"
+                  ],
+                  "description": "Transport envelope as delivered by api.machina.gg and the ZeroClick storefront; `data` carries the endpoint payload.",
+                  "properties": {
+                    "status": {
+                      "const": "success"
+                    },
+                    "meta": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/TransportMeta"
+                        }
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": 200
+                        }
+                      }
+                    },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/EventContextResponse"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "examples": {
+                  "nfl": {
+                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items",
+                    "value": {
+                      "status": "success",
+                      "meta": {
+                        "code": 200
+                      },
+                      "data": {
+                        "league": {
+                          "key": "nfl",
+                          "name": "NFL 2026",
+                          "sport": "american-football",
+                          "competition_urn": "urn:machina:sport:american-football:competition:nfl-2026:nfl"
+                        },
+                        "event_context": {
+                          "event": {
+                            "event_urn": "urn:machina:sport:american-football:event:san-francisco-49ers-vs-los-angeles-rams:20261213:nfl",
+                            "competition_urn": "urn:machina:sport:american-football:competition:nfl-2026:nfl",
+                            "name": "San Francisco 49ers vs Los Angeles Rams",
+                            "start_time": "2026-12-13T21:25Z",
+                            "status": "closed",
+                            "round": "14",
+                            "venue": "Levi's Stadium",
+                            "teams": [
+                              {
+                                "team_urn": "urn:machina:sport:american-football:team:san-francisco-49ers:nfl",
+                                "name": "San Francisco 49ers",
+                                "qualifier": "home",
+                                "provider_ids": {
+                                  "espn": "25"
+                                },
+                                "score": "27",
+                                "record": "12-1"
+                              },
+                              {
+                                "team_urn": "urn:machina:sport:american-football:team:los-angeles-rams:nfl",
+                                "name": "Los Angeles Rams",
+                                "qualifier": "away",
+                                "provider_ids": {
+                                  "espn": "14"
+                                },
+                                "score": "12",
+                                "record": "7-6"
+                              }
+                            ],
+                            "provider_ids": {
+                              "espn": "401873120"
+                            },
+                            "identity_basis": "espn"
+                          },
+                          "teams": [
+                            {
+                              "team_urn": "urn:machina:sport:american-football:team:san-francisco-49ers:nfl",
+                              "name": "San Francisco 49ers",
+                              "qualifier": "home",
+                              "table": {
+                                "rank": 1,
+                                "team": {
+                                  "name": "San Francisco 49ers",
+                                  "team_urn": "urn:machina:sport:american-football:team:san-francisco-49ers:nfl",
+                                  "provider_ids": {
+                                    "espn": "25"
+                                  }
+                                },
+                                "won": 12,
+                                "lost": 1,
+                                "tied": 0,
+                                "win_pct": ".923",
+                                "games_back": null,
+                                "streak": "W6",
+                                "division": "NFC West",
+                                "last_ten": null,
+                                "group": "National Football Conference"
+                              },
+                              "form": "W6",
+                              "injuries": [
+                                {
+                                  "player": "Kurtis Rourke",
+                                  "status": "Out",
+                                  "reason": "Coach's Decision",
+                                  "return_date": "2026-12-17",
+                                  "provider_ids": {
+                                    "espn": "4430431"
+                                  }
+                                },
+                                {
+                                  "player": "Brandin Cooks",
+                                  "status": "Out",
+                                  "reason": "Coach's Decision",
+                                  "return_date": "2026-12-17",
+                                  "provider_ids": {
+                                    "espn": "16731"
+                                  }
+                                },
+                                {
+                                  "player": "Ephesians Prysock",
+                                  "status": "Out",
+                                  "reason": "Coach's Decision",
+                                  "return_date": "2026-12-17",
+                                  "provider_ids": {
+                                    "espn": "4685523"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "team_urn": "urn:machina:sport:american-football:team:los-angeles-rams:nfl",
+                              "name": "Los Angeles Rams",
+                              "qualifier": "away",
+                              "table": {
+                                "rank": 9,
+                                "team": {
+                                  "name": "Los Angeles Rams",
+                                  "team_urn": "urn:machina:sport:american-football:team:los-angeles-rams:nfl",
+                                  "provider_ids": {
+                                    "espn": "14"
+                                  }
+                                },
+                                "won": 7,
+                                "lost": 6,
+                                "tied": 0,
+                                "win_pct": ".538",
+                                "games_back": null,
+                                "streak": "L2",
+                                "division": "NFC West",
+                                "last_ten": null,
+                                "group": "National Football Conference"
+                              },
+                              "form": "L2",
+                              "injuries": [
+                                {
+                                  "player": "Josh Wallace",
+                                  "status": "Out",
+                                  "reason": "Hamstring",
+                                  "return_date": "2026-12-20",
+                                  "provider_ids": {
+                                    "espn": "4572371"
+                                  }
+                                },
+                                {
+                                  "player": "Ty Simpson",
+                                  "status": "Out",
+                                  "reason": "Coach's Decision",
+                                  "return_date": "2026-12-20",
+                                  "provider_ids": {
+                                    "espn": "4685522"
+                                  }
+                                },
+                                {
+                                  "player": "Brennan Presley",
+                                  "status": "Out",
+                                  "reason": "Coach's Decision",
+                                  "return_date": "2026-12-20",
+                                  "provider_ids": {
+                                    "espn": "4431342"
+                                  }
+                                }
+                              ]
+                            }
+                          ],
+                          "context_coverage": {
+                            "table": "available",
+                            "injuries": "available",
+                            "markets": "unavailable"
+                          }
+                        },
+                        "event_urn": "urn:machina:sport:american-football:event:san-francisco-49ers-vs-los-angeles-rams:20261213:nfl",
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "ok",
+                          "as_of": "2026-12-14T01:03:33.624502Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                        },
+                        "warnings": [],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  },
+                  "soccer": {
+                    "summary": "Real 200 body from a live run on 2026-12-14 (sports-skills/ESPN; API-Football not called), arrays trimmed to 3 items",
+                    "value": {
+                      "status": "success",
+                      "meta": {
+                        "code": 200
+                      },
+                      "data": {
+                        "league": {
+                          "key": "epl",
+                          "name": "Premier League 2026/27",
+                          "sport": "soccer",
+                          "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng"
+                        },
+                        "event_context": {
+                          "event": {
+                            "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026-league:eng",
+                            "competition_urn": "urn:machina:sport:soccer:competition:premier-league-2026:eng",
+                            "name": "Arsenal vs AFC Bournemouth",
+                            "start_time": "2026-12-13T14:00Z",
+                            "status": "closed",
+                            "round": null,
+                            "venue": "Emirates Stadium",
+                            "teams": [
+                              {
+                                "team_urn": "urn:machina:sport:soccer:team:arsenal:eng",
+                                "name": "Arsenal",
+                                "qualifier": "home",
+                                "provider_ids": {
+                                  "espn": "359"
+                                },
+                                "score": 4
+                              },
+                              {
+                                "team_urn": "urn:machina:sport:soccer:team:bournemouth:eng",
+                                "name": "AFC Bournemouth",
+                                "qualifier": "away",
+                                "provider_ids": {
+                                  "espn": "349"
+                                },
+                                "score": 1
+                              }
+                            ],
+                            "provider_ids": {
+                              "espn": "401878746"
+                            },
+                            "identity_basis": "espn"
+                          },
+                          "teams": [
+                            {
+                              "team_urn": "urn:machina:sport:soccer:team:arsenal:eng",
+                              "name": "Arsenal",
+                              "qualifier": "home",
+                              "table": {
+                                "rank": 1,
+                                "team": {
+                                  "name": "Arsenal",
+                                  "team_urn": "urn:machina:sport:soccer:team:arsenal:eng",
+                                  "provider_ids": {
+                                    "espn": "359"
+                                  }
+                                },
+                                "played": 15,
+                                "won": 10,
+                                "drawn": 4,
+                                "lost": 1,
+                                "goal_difference": 13,
+                                "points": 34,
+                                "form": "",
+                                "group": "2026-27 English Premier League"
+                              },
+                              "form": null,
+                              "injuries": [
+                                {
+                                  "player": "Bukayo Saka",
+                                  "status": "injured",
+                                  "reason": "Thigh injury - Expected back 27 Dec",
+                                  "return_date": null,
+                                  "provider_ids": {
+                                    "fpl": "223340"
+                                  }
+                                },
+                                {
+                                  "player": "Gabriel Martinelli Silva",
+                                  "status": "unavailable",
+                                  "reason": "Has joined Al Hilal permanently",
+                                  "return_date": null,
+                                  "provider_ids": {
+                                    "fpl": "444145"
+                                  }
+                                },
+                                {
+                                  "player": "Martín Zubimendi Ibáñez",
+                                  "status": "doubtful",
+                                  "reason": "Hamstring injury - 75% chance of playing",
+                                  "return_date": null,
+                                  "provider_ids": {
+                                    "fpl": "481655"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "team_urn": "urn:machina:sport:soccer:team:bournemouth:eng",
+                              "name": "AFC Bournemouth",
+                              "qualifier": "away",
+                              "table": {
+                                "rank": 10,
+                                "team": {
+                                  "name": "AFC Bournemouth",
+                                  "team_urn": "urn:machina:sport:soccer:team:bournemouth:eng",
+                                  "provider_ids": {
+                                    "espn": "349"
+                                  }
+                                },
+                                "played": 15,
+                                "won": 6,
+                                "drawn": 4,
+                                "lost": 5,
+                                "goal_difference": 0,
+                                "points": 22,
+                                "form": "",
+                                "group": "2026-27 English Premier League"
+                              },
+                              "form": null,
+                              "injuries": [
+                                {
+                                  "player": "Will Dennis",
+                                  "status": "unavailable",
+                                  "reason": "Has joined MK Dons permanently",
+                                  "return_date": null,
+                                  "provider_ids": {
+                                    "fpl": "444172"
+                                  }
+                                },
+                                {
+                                  "player": "Julián Araujo Zúñiga",
+                                  "status": "injured",
+                                  "reason": "Thigh injury - Unknown return date",
+                                  "return_date": null,
+                                  "provider_ids": {
+                                    "fpl": "436893"
+                                  }
+                                },
+                                {
+                                  "player": "Alex Tóth",
+                                  "status": "injured",
+                                  "reason": "Hamstring injury - Unknown return date",
+                                  "return_date": null,
+                                  "provider_ids": {
+                                    "fpl": "614574"
+                                  }
+                                }
+                              ]
+                            }
+                          ],
+                          "context_coverage": {
+                            "table": "available",
+                            "injuries": "available",
+                            "markets": "unavailable"
+                          }
+                        },
+                        "event_urn": "urn:machina:sport:soccer:event:arsenal-vs-bournemouth:2026-league:eng",
+                        "candidates": [],
+                        "provenance": {
+                          "mode": "live",
+                          "status": "ok",
+                          "as_of": "2026-12-14T01:03:34.607441Z",
+                          "sources": [
+                            {
+                              "source": "sports-skills/espn",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                            },
+                            {
+                              "source": "sports-skills/fpl",
+                              "commercial_use": false,
+                              "commercial_use_status": "not_allowed",
+                              "rights_note": "Fantasy Premier League availability through sports-skills; public, not licensed for resale."
+                            }
+                          ],
+                          "commercial_use": false,
+                          "commercial_use_status": "not_allowed",
+                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                        },
+                        "warnings": [
+                          "API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn)."
+                        ],
+                        "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request did not identify one fixture (provenance.reason_code = fixture_selector_required / fixture_ambiguous; candidates lists the matches) or named a league that is not served (unsupported_parameter, e.g. Brasileirão). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required (payment layer).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No fixture matched the league, teams and day (provenance.reason_code = fixture_not_found). Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No provider answered (provenance.reason_code = provider_unavailable). Retry later. Never billed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GatewayError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TransportMeta": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "Mirrors the HTTP status code."
+          }
+        },
+        "description": "Platform-owned envelope metadata."
+      },
+      "GatewayError": {
+        "type": "object",
+        "required": [
+          "meta",
+          "status",
+          "data",
+          "error"
+        ],
+        "description": "Transport envelope of every non-2xx answer. Unserved answers (provenance.status not ok) are typed here and are never billed, as for /world-cup/v1. Needs the /leagues/v1 gateway routes with this mapping.",
+        "properties": {
+          "meta": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TransportMeta"
+              }
+            ]
+          },
+          "status": {
+            "const": "error"
+          },
+          "data": {
+            "type": "object",
+            "description": "Always empty on an error."
+          },
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "integer",
+                "description": "Mirrors the HTTP status code."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "capability_unavailable",
+                  "not_found",
+                  "selector_ambiguous",
+                  "selector_required",
+                  "unsupported_parameter"
+                ],
+                "description": "Gateway classification of an unserved answer (absent on payment errors)."
+              },
+              "reason_code": {
+                "$ref": "#/components/schemas/Provenance/properties/reason_code"
+              },
+              "message": {
+                "type": "string"
+              },
+              "billed": {
+                "const": false,
+                "description": "Always false: no credit debit, no ZeroClick usage."
+              },
+              "accepted_fields": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Candidate"
+                }
+              },
+              "provenance": {
+                "$ref": "#/components/schemas/Provenance"
+              },
+              "disclaimer": {
+                "type": "string"
+              },
+              "top_up_url": {
+                "type": "string",
+                "description": "On 402 only: where to buy credits."
+              }
+            }
+          }
+        }
+      },
+      "ProviderIds": {
+        "type": "object",
+        "description": "Each provider's own id for the same entity (machina, espn, fpl).",
+        "additionalProperties": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "League": {
+        "type": "object",
+        "description": "The served league. Empty object when the request named a league that is not served.",
+        "properties": {
+          "key": {
+            "enum": [
+              "epl",
+              "ucl",
+              "nfl",
+              "nba"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "sport": {
+            "enum": [
+              "soccer",
+              "american-football",
+              "basketball"
+            ]
+          },
+          "competition_urn": {
+            "type": "string"
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "required": [
+          "source",
+          "commercial_use",
+          "commercial_use_status"
+        ],
+        "properties": {
+          "source": {
+            "enum": [
+              "machina-original",
+              "sports-skills/espn",
+              "sports-skills/fpl"
+            ]
+          },
+          "commercial_use": {
+            "type": "boolean",
+            "description": "True only when the source allows commercial use."
+          },
+          "rights_note": {
+            "type": "string"
+          },
+          "commercial_use_status": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "not_allowed",
+              "unverified",
+              "no_data"
+            ],
+            "description": "unverified = a licence exists but its resale terms are not cited; no_data = the answer carries no data."
+          }
+        }
+      },
+      "Provenance": {
+        "type": "object",
+        "required": [
+          "commercial_use",
+          "commercial_use_status",
+          "mode",
+          "sources",
+          "status"
+        ],
+        "description": "Per-response provenance. commercial_use is a boolean, true only when every source allows commercial use and the answer carries data; commercial_use_status and commercial_use_reason say why.",
+        "properties": {
+          "mode": {
+            "const": "live"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "ambiguous",
+              "not_found",
+              "unavailable"
+            ],
+            "description": "ok = answered; ambiguous = several fixtures matched (see candidates); not_found = no fixture matched; unavailable = league not served or no provider answered."
+          },
+          "as_of": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When this response was assembled (UTC)."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "commercial_use": {
+            "type": "boolean"
+          },
+          "reason_code": {
+            "type": "string",
+            "enum": [
+              "fixture_ambiguous",
+              "fixture_not_found",
+              "fixture_selector_required",
+              "provider_unavailable",
+              "team_not_found",
+              "unsupported_parameter"
+            ],
+            "description": "Present whenever status is not ok, as World Cup Intelligence coverage.reason_code. Request-side codes (fixture_selector_required / fixture_ambiguous / unsupported_parameter) map to HTTP 400, fixture_not_found / team_not_found to 404, provider_unavailable to 503. None of these calls is billed."
+          },
+          "commercial_use_status": {
+            "type": "string",
+            "enum": [
+              "allowed",
+              "not_allowed",
+              "unverified",
+              "no_data"
+            ],
+            "description": "unverified = a licence exists but its resale terms are not cited; no_data = the answer carries no data."
+          },
+          "commercial_use_reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Team": {
+        "type": "object",
+        "required": [
+          "team_urn",
+          "name",
+          "qualifier",
+          "provider_ids"
+        ],
+        "properties": {
+          "team_urn": {
+            "type": "string",
+            "description": "Canonical team URN, scoped by league code."
+          },
+          "name": {
+            "type": "string"
+          },
+          "qualifier": {
+            "enum": [
+              "home",
+              "away"
+            ]
+          },
+          "provider_ids": {
+            "$ref": "#/components/schemas/ProviderIds"
+          },
+          "score": {
+            "type": [
+              "string",
+              "integer",
+              "null"
+            ]
+          },
+          "record": {
+            "type": "string"
+          }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "required": [
+          "event_urn",
+          "competition_urn",
+          "name",
+          "start_time",
+          "teams",
+          "provider_ids",
+          "identity_basis"
+        ],
+        "properties": {
+          "event_urn": {
+            "type": "string",
+            "description": "urn:machina:sport:<sport>:event:<home>-vs-<away>:<scope>:<league code>; scope is season + phase for soccer (e.g. 2026-league, 2026-r16; survives postponement) and the ESPN schedule day for NFL/NBA or an unknown soccer phase."
+          },
+          "competition_urn": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Provider status (provider state)."
+          },
+          "round": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "venue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "teams": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Team"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "provider_ids": {
+            "$ref": "#/components/schemas/ProviderIds"
+          },
+          "identity_basis": {
+            "enum": [
+              "machina_original",
+              "espn"
+            ],
+            "description": "Which provider names minted the URNs."
+          }
+        }
+      },
+      "Candidate": {
+        "type": "object",
+        "required": [
+          "event_urn",
+          "name",
+          "start_time"
+        ],
+        "properties": {
+          "event_urn": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          }
+        }
+      },
+      "StandingRow": {
+        "type": "object",
+        "required": [
+          "rank",
+          "team"
+        ],
+        "properties": {
+          "rank": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "team": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "team_urn": {
+                "type": "string"
+              },
+              "provider_ids": {
+                "$ref": "#/components/schemas/ProviderIds"
+              }
+            }
+          },
+          "played": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "won": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "drawn": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lost": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tied": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "goal_difference": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "points": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "form": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "win_pct": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "games_back": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "streak": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "division": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_ten": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "StandingGroup": {
+        "type": "object",
+        "required": [
+          "name",
+          "rows"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandingRow"
+            }
+          }
+        }
+      },
+      "Injury": {
+        "type": "object",
+        "required": [
+          "player"
+        ],
+        "properties": {
+          "player": {
+            "type": "string"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "return_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider_ids": {
+            "$ref": "#/components/schemas/ProviderIds"
+          }
+        }
+      },
+      "TeamInjuries": {
+        "type": "object",
+        "required": [
+          "team_urn",
+          "name",
+          "qualifier",
+          "injuries"
+        ],
+        "properties": {
+          "team_urn": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "qualifier": {
+            "enum": [
+              "home",
+              "away"
+            ]
+          },
+          "injuries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Injury"
+            },
+            "description": "Empty means the feed listed nobody, not a fit squad."
+          }
+        }
+      },
+      "ResponseBase": {
+        "type": "object",
+        "required": [
+          "league",
+          "provenance",
+          "warnings",
+          "disclaimer"
+        ],
+        "properties": {
+          "league": {
+            "$ref": "#/components/schemas/League"
+          },
+          "provenance": {
+            "$ref": "#/components/schemas/Provenance"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "disclaimer": {
+            "const": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
+          }
+        }
+      },
+      "ResolveResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ResponseBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "event",
+              "candidates"
+            ],
+            "properties": {
+              "event": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "maxProperties": 0
+                  }
+                ]
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Candidate"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ScheduleResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ResponseBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "events",
+              "date"
+            ],
+            "properties": {
+              "events": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        ]
+      },
+      "StandingsResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ResponseBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "standings"
+            ],
+            "properties": {
+              "standings": {
+                "type": "object",
+                "required": [
+                  "groups"
+                ],
+                "properties": {
+                  "groups": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/StandingGroup"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "InjuriesResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ResponseBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "event",
+              "candidates",
+              "injuries"
+            ],
+            "properties": {
+              "event": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  {
+                    "type": "object",
+                    "maxProperties": 0
+                  }
+                ]
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Candidate"
+                }
+              },
+              "injuries": {
+                "type": "object",
+                "required": [
+                  "teams"
+                ],
+                "properties": {
+                  "teams": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/TeamInjuries"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "EventContextResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ResponseBase"
+          },
+          {
+            "type": "object",
+            "required": [
+              "event_context",
+              "event_urn",
+              "candidates"
+            ],
+            "properties": {
+              "event_urn": {
+                "type": "string"
+              },
+              "candidates": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Candidate"
+                }
+              },
+              "event_context": {
+                "type": "object",
+                "properties": {
+                  "event": {
+                    "$ref": "#/components/schemas/Event"
+                  },
+                  "teams": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "team_urn",
+                        "name",
+                        "qualifier"
+                      ],
+                      "properties": {
+                        "team_urn": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "qualifier": {
+                          "enum": [
+                            "home",
+                            "away"
+                          ]
+                        },
+                        "table": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/components/schemas/StandingRow"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "form": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "injuries": {
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/Injury"
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "context_coverage": {
+                    "type": "object",
+                    "properties": {
+                      "table": {
+                        "enum": [
+                          "available",
+                          "partial",
+                          "unavailable"
+                        ]
+                      },
+                      "injuries": {
+                        "enum": [
+                          "available",
+                          "unavailable"
+                        ]
+                      },
+                      "markets": {
+                        "enum": [
+                          "available",
+                          "unavailable"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "FixtureSelector": {
+        "type": "object",
+        "required": [
+          "league"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "event_urn"
+            ]
+          },
+          {
+            "required": [
+              "event"
+            ]
+          },
+          {
+            "required": [
+              "team"
+            ]
+          }
+        ],
+        "description": "League plus enough team/date information to pick exactly one fixture, or an event_urn. Ambiguous requests return candidates.",
+        "properties": {
+          "league": {
+            "type": "string",
+            "description": "epl, ucl, nfl or nba (aliases and competition URNs accepted)."
+          },
+          "event_urn": {
+            "type": "string",
+            "description": "Canonical event URN from resolve or get-schedule."
+          },
+          "event": {
+            "type": "string",
+            "description": "Fixture label such as Arsenal vs Bournemouth or Rams at 49ers."
+          },
+          "team": {
+            "type": "string"
+          },
+          "opponent": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Schedule day, YYYY-MM-DD; default today (UTC for soccer, US Eastern for NFL/NBA, the day ESPN groups games by)."
+          },
+          "season": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "payPerUse": {
+        "description": "Pay-per-use access. An unpaid call returns 402 Payment Required with a signed challenge; settle it with x402 or MPP and retry.",
+        "in": "header",
+        "name": "x-payment",
+        "type": "apiKey"
+      }
+    }
+  }
+}

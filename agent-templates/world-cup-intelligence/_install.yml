@@ -8,6 +8,7 @@ setup:
     - market-intelligence
   estimatedTime: 3 minutes
   features:
+    - Optional Sports Intelligence monitor for cross-sport public markets on the same pod.
     - API-Football fixture ingestion normalized to IPTC Sport Schema with provider URNs.
     - World Cup market search across Kalshi and Polymarket.
     - Eleven standard completed-tournament endpoints use a versioned archive first; valid hits skip provider/model/write work and clean misses preserve legacy behavior during canary migration.
@@ -30,11 +31,13 @@ setup:
     - pod-document-store
   status: available
   value: agent-templates/world-cup-intelligence
-  version: 0.11.5
+  version: 0.11.6
 
 datasets:
   - type: connector
     path: worldcup-market-intelligence.yml
+  - type: connector
+    path: sports-intelligence.yml
   - type: connector
     path: wcbracket-engine.yml
 
@@ -44,6 +47,8 @@ datasets:
     path: agents/world-cup-market-analyst-agent.yml
   - type: agent
     path: agents/worldcup-market-sync-agent.yml
+  - type: agent
+    path: agents/sports-intelligence-agent.yml
   - type: agent
     path: agents/worldcup-coverage-hot-agent.yml
   - type: agent
@@ -57,6 +62,10 @@ datasets:
     path: workflows/worldcup-ingest-fixtures.yml
   - type: workflow
     path: workflows/worldcup-sync-market-sources.yml
+  - type: workflow
+    path: workflows/sports-intelligence-collect.yml
+  - type: workflow
+    path: workflows/sports-intelligence-rankings.yml
   - type: workflow
     path: workflows/worldcup-resolve.yml
   - type: workflow

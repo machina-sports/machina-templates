@@ -25,10 +25,24 @@ class EditorialTests(unittest.TestCase):
                        {"score": [True, 1]}, {"score": [1, 1]}, {"status": "live"}):
             with self.assertRaises(ValueError):
                 draft(dict(item, **change))
-        for change in ({"event_id": "other"}, {"rights": {}},
+        for change in ({"event_id": "other"}, {"rights": {}}, {"extra": True},
+                       {"observed_at": "2026-03-01T19:00:00Z"},
                        {"rights": {"data_class": "synthetic", "prototype_only": True, "commercial_use": True}}):
             with self.assertRaises(ValueError):
                 draft(dict(item, machina_event=dict(item["machina_event"], **change)))
+
+    def test_withdrawal_does_not_reset_observation_history(self):
+        row = rehearsal(self.game)["input"]
+        self.desk.receive("a", 1, row)
+        self.desk.accept("a", 1)
+        self.desk.receive("a", 2, None)
+        with self.assertRaisesRegex(ValueError, "Non-advancing"):
+            self.desk.receive("a", 3, row)
+        row["machina_event"]["observed_at"] = "2026-03-01T23:06:00Z"
+        self.desk.receive("a", 3, row)
+        self.assertIsNone(self.desk.export("a"))
+        self.desk.accept("a", 3)
+        self.assertEqual(self.desk.export("a"), draft(row))
 
     def test_scoped_revisions(self):
         row = rehearsal(self.game)["input"]

@@ -1,0 +1,94 @@
+workflow:
+  name: league-get-schedule
+  title: League Intelligence - Schedule
+  description: |
+    One day of fixtures for a league (default today UTC) as canonical events with
+    provider ids. Optional team filter. Read-only and live.
+
+  context-variables:
+    debugger:
+      enabled: true
+  inputs:
+    league: "$.get('league', '')"
+    date: "$.get('date', '')"
+    team: "$.get('team', '')"
+    season: "$.get('season', '')"
+  outputs:
+    league: "$.get('plan', {}).get('league', {})"
+    events: "$.get('resolved', {}).get('events', [])"
+    date: "$.get('plan', {}).get('date', '')"
+    provenance: "$.get('plan', {}).get('provenance') or $.get('resolved', {}).get('provenance') or {'mode': 'live', 'status': 'unavailable', 'as_of': None, 'sources': [], 'commercial_use': False}"
+    warnings: "$.get('plan', {}).get('warnings', []) + $.get('resolved', {}).get('warnings', [])"
+    disclaimer: "'Informational sports market intelligence only. Not betting, trading, financial, or investment advice.'"
+    workflow-status: "'executed' if $.get('resolved', {}).get('provenance', {}).get('status') == 'ok' else 'skipped'"
+  tasks:
+    - type: connector
+      name: plan-request
+      description: Map the selector (league + team/opponent/date, or event_urn) to provider anchors; refuses leagues not served.
+      connector:
+        name: league-intelligence
+        command: plan_request
+      inputs:
+        league: "$.get('league', '')"
+        team: "$.get('team', '')"
+        date: "$.get('date', '')"
+        season: "$.get('season', '')"
+        require_team: "False"
+      outputs:
+        # runner strips our connector's {status,data} envelope -> $ is the data.
+        plan: "$"
+    - type: connector
+      name: fetch-events-espn-football
+      description: ESPN soccer events for the day (sports-skills), used for fixture identity.
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_football' and $.get('plan', {}).get('date')"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_football
+      inputs:
+        command: "'get_daily_schedule'"
+        date: "$.get('plan', {}).get('date')"
+      outputs:
+        espn_events: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-events-espn-nfl
+      description: NFL scoreboard for the day (sports-skills/ESPN).
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nfl'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nfl
+      inputs:
+        command: "'get_scoreboard'"
+        date: "$.get('plan', {}).get('date')"
+      outputs:
+        espn_events: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: fetch-events-espn-nba
+      description: NBA scoreboard for the day (sports-skills/ESPN).
+      condition: "$.get('plan', {}).get('served') and $.get('plan', {}).get('espn_command') == 'invoke_nba'"
+      continue_on_error: true
+      connector:
+        name: sports-skills
+        command: invoke_nba
+      inputs:
+        command: "'get_scoreboard'"
+        date: "$.get('plan', {}).get('date')"
+      outputs:
+        espn_events: "$.get('data', {}) if $.get('status') else {}"
+    - type: connector
+      name: build-events
+      description: Normalize ESPN fixtures into canonical events (event_urn, team URNs, provider ids) and apply the team filter.
+      connector:
+        name: league-intelligence
+        command: build_events
+      inputs:
+        league: "$.get('plan', {}).get('league_key', '')"
+        date: "$.get('plan', {}).get('date', '')"
+        espn: "$.get('espn_events', {})"
+        team: "$.get('plan', {}).get('team', '')"
+        opponent: "$.get('plan', {}).get('opponent', '')"
+        season: "$.get('plan', {}).get('season', '')"
+        require_team: "False"
+      outputs:
+        resolved: "$"
