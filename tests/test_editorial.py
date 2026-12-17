@@ -31,6 +31,27 @@ class EditorialTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 draft(dict(item, machina_event=dict(item["machina_event"], **change)))
 
+    def test_future_observation_cannot_block_correction(self):
+        row = rehearsal(self.game)["input"]
+        future = dict(row["machina_event"], observed_at="2099-01-01T00:00:00Z")
+        with self.assertRaisesRegex(ValueError, "Future observation"):
+            self.desk.receive("a", 1, dict(row, machina_event=future))
+        self.desk.receive("a", 1, row)
+        self.assertEqual(self.desk.review("a")["state"], "needs_review")
+
+    def test_malformed_projection_raises_value_error(self):
+        row = rehearsal(self.game)["input"]
+        ref = row["machina_event"]
+        for invalid in (None, [], {}, dict(ref, rights=[]), dict(ref, observed_at=None)):
+            with self.subTest(event=invalid), self.assertRaises(ValueError):
+                draft(dict(row, machina_event=invalid))
+        for invalid in (None, {}, [1], [1, "2"]):
+            with self.subTest(score=invalid), self.assertRaises(ValueError):
+                draft(dict(row, score=invalid))
+        del row["score"]
+        with self.assertRaises(ValueError):
+            draft(row)
+
     def test_withdrawal_does_not_reset_observation_history(self):
         row = rehearsal(self.game)["input"]
         self.desk.receive("a", 1, row)

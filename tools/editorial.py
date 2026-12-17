@@ -4,7 +4,7 @@ import argparse
 import json
 import sqlite3
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from tools.iptc.canonical.ids import surrogate_resolver
@@ -22,22 +22,28 @@ def draft(row):
     # The only cleared input for this rehearsal is the shared synthetic NBA game.
     game = json.loads(FIXTURE.read_text())
     expected = projected(game)
+    if not isinstance(row, dict) or not isinstance(row.get("machina_event"), dict):
+        raise ValueError("Expected an event object")
     ref = row["machina_event"]
+    if (set(ref) != set(expected["machina_event"]) or not isinstance(ref["rights"], dict)
+            or not isinstance(ref["observed_at"], str)):
+        raise ValueError("Invalid event metadata")
     rights = ref["rights"]
     identity = surrogate_resolver(ref["provider_namespace"])("event", ref["provider_id"])
-    if (set(ref) != set(expected["machina_event"])
-            or identity != ref["event_id"] or row["teams"] != expected["teams"]
-            or row["status"] != "closed" or rights.get("commercial_use") is not True
+    if (identity != ref["event_id"] or row.get("teams") != expected["teams"]
+            or row.get("status") != "closed" or rights.get("commercial_use") is not True
             or rights.get("prototype_only") is not False or rights.get("data_class") != "synthetic"
             or any(ref[k] != expected["machina_event"][k] for k in expected["machina_event"] if k != "observed_at")):
         raise ValueError("Unapproved identity, source or rights")
     when = datetime.fromisoformat(ref["observed_at"].replace("Z", "+00:00"))
-    if not isinstance(row["score"], list) or len(row["score"]) != 2:
+    if not isinstance(row.get("score"), list) or len(row["score"]) != 2:
         raise ValueError("Expected two scores")
     home, away = row["score"]
     start = datetime.fromisoformat(game["start_time"].replace("Z", "+00:00"))
     if not when.tzinfo or when < start or home == away or any(type(n) is not int or n < 0 for n in (home, away)):
         raise ValueError("Invalid final")
+    if when > datetime.now(timezone.utc) + timedelta(minutes=2):
+        raise ValueError("Future observation")
     a, b = row["teams"]
     result = f"{a} {home}, {b} {away}"
     return {"headline": result, "summary": f"Final score: {result}.",
