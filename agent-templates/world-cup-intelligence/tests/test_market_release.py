@@ -44,9 +44,14 @@ def test_market_release_import_url_points_at_the_document_with_analysis():
     assert {"market-analysis", "market-link-snapshot"} <= services
 
 
-def test_public_import_documents_name_no_private_repository():
+def test_public_world_cup_docs_name_no_private_repository():
     docs = Path(__file__).resolve().parents[1] / "docs"
-    for name in ("openapi-zeroclick-markets.json", "openapi-zeroclick-combined.json"):
+    for name in (
+        "openapi-zeroclick-markets.json",
+        "openapi-zeroclick-combined.json",
+        "api-contracts.md",
+        "zeroclick-combined-import.md",
+    ):
         text = (docs / name).read_text()
         # Only this public repository may be named; no upstream file paths.
         assert set(re.findall(r"machina-sports/[\w.-]+", text)) <= {"machina-sports/machina-templates"}

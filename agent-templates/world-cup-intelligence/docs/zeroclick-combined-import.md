@@ -27,10 +27,9 @@ market-analysis service without an operation.
   `agent-templates/world-cup-intelligence/docs/openapi-import-source.json` (1.5.1).
   Every path, component and the root `security` (`payPerUse`) and `servers` are kept
   structurally identical (JSON-equal).
-- Market Link Snapshot: `machina-sports/machina-client-api` at commit
-  `c9c8743a8a96dd3b70546b6d7537bd587bf6707c`:
-  - `docs/contracts/sports-markets/v1/openapi/market-link-snapshot-v1.yaml` (`sports-market-link-snapshot/1`)
-  - `docs/contracts/sports-markets/v1/openapi/market-link-snapshot-v2.yaml` (`sports-market-link-snapshot/2`)
+- Market Link Snapshot: the `sports-market-link-snapshot/1` and `/2` contracts of the
+  upstream gateway service, pinned by `x-publication.sources.market_link_snapshot.bundle_sha256`
+  (sha256 of the bundled `MarketLinkV1*`/`MarketLinkV2*` schemas; the tests recompute it).
 
 ## What was combined
 
@@ -58,7 +57,7 @@ When updating this bundle, use the pinned upstream sources and preserve the merg
 above. Run
 `pytest agent-templates/world-cup-intelligence/tests/test_zeroclick_combined_openapi.py`.
 Also compare the bundled `MarketLinkV1*`/`MarketLinkV2*` schemas against the upstream
-contracts at the commit above.
+contracts and update `bundle_sha256` deliberately when they change.
 
 ## Dashboard flow (manual, authorized operator only)
 

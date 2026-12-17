@@ -1,8 +1,8 @@
 """The combined ZeroClick import document: World Cup storefront + Market Link Snapshot.
 
 docs/openapi-zeroclick-combined.json is the World Cup import source, unchanged,
-plus the upstream `sports-market-link-snapshot/1` and `/2` contracts
-(machina-client-api c9c8743a8a96dd3b70546b6d7537bd587bf6707c) bundled under
+plus the upstream `sports-market-link-snapshot/1` and `/2` contracts of
+the upstream gateway service, pinned by a sha256 of the bundle, under
 MarketLinkV1*/MarketLinkV2* component names. It is an import source awaiting
 dashboard import, not a live listing.
 
@@ -12,6 +12,7 @@ exercise the schemas. They are not observed, captured or production data.
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -23,7 +24,6 @@ SOURCE = json.loads((DOCS / "openapi-import-source.json").read_text(encoding="ut
 COMBINED = json.loads((DOCS / "openapi-zeroclick-combined.json").read_text(encoding="utf-8"))
 
 SNAPSHOT = "/markets/v1/link-snapshot"
-UPSTREAM_SHA = "c9c8743a8a96dd3b70546b6d7537bd587bf6707c"
 V1_RESPONSE = "#/components/schemas/MarketLinkV1SnapshotResponse"
 V2_RESPONSE = "#/components/schemas/MarketLinkV2SnapshotResponse"
 ANY_RESPONSE = "#/components/schemas/MarketLinkV2AnySnapshotResponse"
@@ -187,9 +187,15 @@ def test_publication_is_an_import_source_not_a_live_listing():
     assert publication["status"] == "import_source_awaiting_dashboard_import"
     assert publication["live"] is False
     snapshot_source = publication["sources"]["market_link_snapshot"]
-    assert snapshot_source["commit"] == UPSTREAM_SHA
+    bundle = {
+        name: schema
+        for name, schema in COMBINED["components"]["schemas"].items()
+        if name.startswith(("MarketLinkV1", "MarketLinkV2"))
+    }
+    canonical = json.dumps(bundle, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    assert snapshot_source["bundle_sha256"] == hashlib.sha256(canonical.encode("utf-8")).hexdigest()
     assert snapshot_source["contracts"] == ["sports-market-link-snapshot/1", "sports-market-link-snapshot/2"]
-    assert set(snapshot_source) == {"contracts", "commit", "bundling"}
+    assert set(snapshot_source) == {"contracts", "bundle_sha256", "bundle_digest", "bundling"}
     assert "404" in publication["upstream_blocker"]
     assert COMBINED["info"]["version"] == "1.6.0"
     assert "Combined" in COMBINED["info"]["title"]

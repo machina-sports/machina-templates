@@ -9123,7 +9123,8 @@
           "sports-market-link-snapshot/1",
           "sports-market-link-snapshot/2"
         ],
-        "commit": "c9c8743a8a96dd3b70546b6d7537bd587bf6707c",
+        "bundle_sha256": "855c06188acc4327ce3383bc09a1fde3a8ddf4bd9ed17bc4e3ab6b6b63997660",
+        "bundle_digest": "sha256 of components.schemas MarketLinkV1*/MarketLinkV2* as JSON with sorted keys, separators (\",\", \":\") and UTF-8",
         "bundling": "Components prefixed MarketLinkV1*/MarketLinkV2*; refs rewritten to local pointers."
       }
     },
