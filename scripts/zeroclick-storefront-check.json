@@ -1,0 +1,52 @@
+{
+  "storefront": "https://agents.machina.gg",
+  "upstream": "https://api.machina.gg",
+  "storefront_gate": {"status": 401, "json": {"error": "bearer_required"}},
+  "services": {
+    "market-link-snapshot": {"price_usd": "0.05"},
+    "market-analysis": {"price_usd": "0.02"},
+    "match-context": {"price_usd": "0.01"},
+    "forecasts": {"price_usd": "0.12"},
+    "finished-content": {"price_usd": "0.40"},
+    "league-intelligence": {"price_usd": "0.01"},
+    "sports-trends": {"price_usd": "0.02"},
+    "event-intelligence": {"price_usd": null},
+    "fantasy": {"price_usd": null}
+  },
+  "routes": [
+    {"status": "published", "method": "POST", "path": "/markets/v1/link-snapshot", "service": "market-link-snapshot", "meter": "market_link_snapshot", "body": {"url": "https://polymarket.com/event/nfl-ne-chi-2026-10-23"}},
+    {"status": "published", "method": "POST", "path": "/markets/v1/analyze", "service": "market-analysis", "meter": "market_analysis"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/resolve", "service": "match-context", "meter": "resolve"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/get-schedule", "service": "match-context", "meter": "schedule"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/get-standings", "service": "match-context", "meter": "standings"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/get-squads", "service": "match-context", "meter": "squads"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/get-injuries", "service": "match-context", "meter": "injuries"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/get-event-context", "service": "match-context", "meter": "event_context"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/get-player-performance-context", "service": "match-context", "meter": "player_performance"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/get-match-forecast", "service": "forecasts", "meter": "match_forecast"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/backtest-forecasts", "service": "forecasts", "meter": "backtest"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/skills/match-recap", "service": "finished-content", "meter": "match_recap"},
+    {"status": "published", "method": "POST", "path": "/world-cup/v1/skills/player-spotlight", "service": "finished-content", "meter": "player_spotlight"},
+    {"status": "pending", "method": "POST", "path": "/leagues/v1/resolve", "service": "league-intelligence", "meter": null},
+    {"status": "pending", "method": "POST", "path": "/leagues/v1/get-schedule", "service": "league-intelligence", "meter": "league_schedule"},
+    {"status": "pending", "method": "POST", "path": "/leagues/v1/get-standings", "service": "league-intelligence", "meter": "league_standings"},
+    {"status": "pending", "method": "POST", "path": "/leagues/v1/get-injuries", "service": "league-intelligence", "meter": "league_injuries"},
+    {"status": "pending", "method": "POST", "path": "/leagues/v1/get-event-context", "service": "league-intelligence", "meter": "league_event_context"},
+    {"status": "pending", "method": "POST", "path": "/trends/v1/market-history", "service": "sports-trends", "meter": "market_history"},
+    {"status": "pending", "method": "POST", "path": "/trends/v1/market-movers", "service": "sports-trends", "meter": "market_movers"},
+    {"status": "pending", "method": "POST", "path": "/trends/v1/player-trend", "service": "sports-trends", "meter": "player_trend"},
+    {"status": "pending", "method": "GET", "path": "/markets/v1/events", "service": "event-intelligence", "meter": null},
+    {"status": "pending", "method": "POST", "path": "/markets/v1/events/schedule", "service": "event-intelligence", "meter": "event_schedule"},
+    {"status": "pending", "method": "POST", "path": "/markets/v1/events/resolve", "service": "event-intelligence", "meter": "resolve_event"},
+    {"status": "pending", "method": "POST", "path": "/markets/v1/events/compare", "service": "event-intelligence", "meter": "compare_event"},
+    {"status": "pending", "method": "GET", "path": "/fantasy/v1/coverage", "service": "fantasy", "meter": null},
+    {"status": "pending", "method": "POST", "path": "/fantasy/v1/changes", "service": "fantasy", "meter": "changes"}
+  ],
+  "probes": [
+    {"target": "upstream", "method": "POST", "path": "/markets/v1/link-snapshot", "body": {"url": "https://polymarket.com/event/nfl-ne-chi-2026-10-23"}, "label": "api.machina.gg routes the Snapshot, unsigned = 401", "expect": {"status": 401, "json": {"error": "zeroclick_signature_required"}}},
+    {"target": "upstream", "method": "POST", "path": "/markets/v1/analyze", "body": {}, "label": "api.machina.gg routes Market Analysis, unsigned = 401, billable false", "expect": {"status": 401, "json": {"error": "zeroclick_signature_required", "billable": false}}},
+    {"target": "pod", "method": "GET", "path": "/markets/v1/link-snapshot", "label": "pod serves the Snapshot discovery at USD 0.05, approved", "expect": {"status": 200, "json": {"price.amount": "0.05", "price_status": "approved"}, "json_prefix": {"contract": "sports-market-link-snapshot/"}}},
+    {"target": "pod", "method": "POST", "path": "/markets/v1/link-snapshot", "body": {"url": "https://polymarket.com/event/nfl-ne-chi-2026-10-23"}, "label": "pod refuses an unsigned Snapshot call", "expect": {"status": 401, "json": {"error": "zeroclick_signature_required"}}},
+    {"target": "pod", "method": "POST", "path": "/markets/v1/analyze", "body": {}, "label": "pod refuses an unsigned Market Analysis call", "expect": {"status": 401, "json": {"error": "zeroclick_signature_required"}}}
+  ]
+}
