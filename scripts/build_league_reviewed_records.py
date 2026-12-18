@@ -14,6 +14,7 @@ import argparse
 import importlib
 import importlib.util
 import json
+import os
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -48,9 +49,9 @@ INJURIES = {
 
 
 def load_connector():
-    spec = importlib.util.spec_from_file_location(
-        "league_intelligence", ROOT / "league-intelligence.py"
-    )
+    """LEAGUE_CONNECTOR_PATH lets a job mount the connector file next to this script."""
+    path = os.getenv("LEAGUE_CONNECTOR_PATH") or ROOT / "league-intelligence.py"
+    spec = importlib.util.spec_from_file_location("league_intelligence", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
