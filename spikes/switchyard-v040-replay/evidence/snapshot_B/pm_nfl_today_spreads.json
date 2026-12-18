@@ -1,0 +1,576 @@
+{
+ "key": "pm_nfl_today_spreads",
+ "tool": "polymarket_get_todays_events",
+ "args": {
+  "sport": "nfl",
+  "timezone": "America/New_York",
+  "limit": "100",
+  "sports_market_types": "spreads",
+  "compact": "true"
+ },
+ "source": "Polymarket",
+ "read_at": "2026-12-03T16:20:25Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "a01c3ebdaa7874f1a9771ffe8bdddfedd4a3ff87fdec38f6af098aee606e8155",
+ "status": true,
+ "message": "Retrieved 3 NFL events on 2026-12-03 (America/New_York)",
+ "result": {
+  "date": "2026-12-03",
+  "timezone": "America/New_York",
+  "count": 1,
+  "events": [
+   {
+    "title": "Chiefs vs. Rams",
+    "slug": "nfl-kc-la-2026-12-04",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:15:00Z",
+    "markets": [
+     {
+      "question": "Spread: Chiefs (-1.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-1pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.495
+       },
+       {
+        "name": "Rams",
+        "price": 0.505
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-2.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-2pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.465
+       },
+       {
+        "name": "Rams",
+        "price": 0.535
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-3.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-3pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.385
+       },
+       {
+        "name": "Rams",
+        "price": 0.615
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-4.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-4pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.355
+       },
+       {
+        "name": "Rams",
+        "price": 0.645
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-5.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-5pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.335
+       },
+       {
+        "name": "Rams",
+        "price": 0.665
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-6.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-6pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.305
+       },
+       {
+        "name": "Rams",
+        "price": 0.695
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-7.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-7pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.265
+       },
+       {
+        "name": "Rams",
+        "price": 0.735
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-8.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-8pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.235
+       },
+       {
+        "name": "Rams",
+        "price": 0.765
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-9.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-9pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.215
+       },
+       {
+        "name": "Rams",
+        "price": 0.785
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-10.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-10pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.185
+       },
+       {
+        "name": "Rams",
+        "price": 0.815
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-13.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-13pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.145
+       },
+       {
+        "name": "Rams",
+        "price": 0.855
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-14.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-14pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.12
+       },
+       {
+        "name": "Rams",
+        "price": 0.88
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-16.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-16pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.115
+       },
+       {
+        "name": "Rams",
+        "price": 0.885
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-17.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-17pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.085
+       },
+       {
+        "name": "Rams",
+        "price": 0.915
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-19.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-19pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.06
+       },
+       {
+        "name": "Rams",
+        "price": 0.94
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-20.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-20pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.044
+       },
+       {
+        "name": "Rams",
+        "price": 0.956
+       }
+      ]
+     },
+     {
+      "question": "Spread: Chiefs (-21.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-away-21pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.026
+       },
+       {
+        "name": "Rams",
+        "price": 0.974
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-1.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-1pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.445
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.555
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-2.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-2pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.425
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.575
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-3.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-3pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.345
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.655
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-4.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-4pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.31
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.69
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-5.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-5pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.29
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.71
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-6.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-6pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.265
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.735
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-7.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-7pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.22
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.78
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-8.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-8pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.2
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.8
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-9.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-9pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.18
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.82
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-10.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-10pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.16
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.84
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-13.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-13pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.135
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.865
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-14.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-14pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.11
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.89
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-16.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-16pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.095
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.905
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-17.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-17pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.075
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.925
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-19.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-19pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.05
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.95
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-20.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-20pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.045
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.955
+       }
+      ]
+     },
+     {
+      "question": "Spread: Rams (-21.5)",
+      "slug": "nfl-kc-la-2026-12-04-spread-home-21pt5",
+      "sports_market_type": "spreads",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Rams",
+        "price": 0.044
+       },
+       {
+        "name": "Chiefs",
+        "price": 0.956
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

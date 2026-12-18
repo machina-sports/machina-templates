@@ -1,0 +1,99 @@
+{
+ "key": "espn_nba_scoreboard_1203",
+ "tool": "nba_get_scoreboard",
+ "args": {
+  "date": "2026-12-03"
+ },
+ "source": "ESPN",
+ "read_at": "2026-12-03T15:45:17Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "b2f2169031604abf9962d34e9fcc936d6c5b9ddc3ff061ec2989fa33d06708e2",
+ "status": true,
+ "message": "",
+ "result": {
+  "count": 3,
+  "events": [
+   {
+    "name": "Washington Wizards at Miami Heat",
+    "short_name": "WSH @ MIA",
+    "status_detail": "12/3 - 7:30 PM EST",
+    "start_time": "2026-12-04T00:30Z",
+    "game_date": "2026-12-03",
+    "competitors": [
+     {
+      "team": "Miami Heat",
+      "abbreviation": "MIA",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "13-7",
+      "winner": false
+     },
+     {
+      "team": "Washington Wizards",
+      "abbreviation": "WSH",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "7-14",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Cleveland Cavaliers at Chicago Bulls",
+    "short_name": "CLE @ CHI",
+    "status_detail": "12/3 - 8:00 PM EST",
+    "start_time": "2026-12-04T01:00Z",
+    "game_date": "2026-12-03",
+    "competitors": [
+     {
+      "team": "Chicago Bulls",
+      "abbreviation": "CHI",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "8-12",
+      "winner": false
+     },
+     {
+      "team": "Cleveland Cavaliers",
+      "abbreviation": "CLE",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "9-12",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Utah Jazz at Portland Trail Blazers",
+    "short_name": "UTAH @ POR",
+    "status_detail": "12/3 - 10:00 PM EST",
+    "start_time": "2026-12-04T03:00Z",
+    "game_date": "2026-12-03",
+    "competitors": [
+     {
+      "team": "Portland Trail Blazers",
+      "abbreviation": "POR",
+      "home_away": "home",
+      "score": "0",
+      "period_scores": [],
+      "record": "14-7",
+      "winner": false
+     },
+     {
+      "team": "Utah Jazz",
+      "abbreviation": "UTAH",
+      "home_away": "away",
+      "score": "0",
+      "period_scores": [],
+      "record": "5-17",
+      "winner": false
+     }
+    ]
+   }
+  ]
+ }
+}
