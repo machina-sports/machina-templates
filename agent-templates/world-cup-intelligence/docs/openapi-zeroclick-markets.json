@@ -1670,7 +1670,7 @@
           "data",
           "error"
         ],
-        "description": "Transport envelope of every non-2xx answer (machina-client-api core/worldcup/gateway.py). Unserved archived answers (selector missing or ambiguous, unknown fixture, unsupported parameter, capability gap) are typed here and are never billed.",
+        "description": "Transport envelope of every non-2xx answer from the World Cup gateway. Unserved archived answers (selector missing or ambiguous, unknown fixture, unsupported parameter, capability gap) are typed here and are never billed.",
         "properties": {
           "meta": {
             "allOf": [
@@ -9792,5 +9792,5 @@
       }
     }
   },
-  "x-transport-contract": "Scope: WORLD CUP paths (/world-cup/v1/*) ONLY. Since 1.5.0 every 200 schema and example describes the body exactly as api.machina.gg and the ZeroClick storefront deliver it: the transport envelope {status:'success', meta:{code:200}, data:<endpoint payload>}. The endpoint payload (archive, coverage, warnings and the endpoint-specific fields) is what the workflow returns; the envelope is platform-owned (machina-client-api SystemResponse). Every non-2xx uses the GatewayError envelope {status:'error', meta:{code}, data:{}, error:{code, type, reason_code, message, billed:false, accepted_fields, candidates, archive, coverage}}. Unserved answers (archive.status unavailable/error) are mapped by the gateway to HTTP 400/404/503/502 before any debit and are never billed, neither on Machina credits nor as ZeroClick usage. Before 1.5.0 the 200 schemas described only the inner data block (ZeroClick report, 2026-09-22). Market Link Snapshot (/markets/v1/link-snapshot) responses are NOT wrapped in this envelope: every snapshot response body is the bare document its schema describes (MarketLinkV1SnapshotResponse / MarketLinkV2SnapshotResponse, or the listed refusal objects)."
+  "x-transport-contract": "Scope: WORLD CUP paths (/world-cup/v1/*) ONLY. Since 1.5.0 every 200 schema and example describes the body exactly as api.machina.gg and the ZeroClick storefront deliver it: the transport envelope {status:'success', meta:{code:200}, data:<endpoint payload>}. The endpoint payload (archive, coverage, warnings and the endpoint-specific fields) is what the workflow returns; the envelope is platform-owned. Every non-2xx uses the GatewayError envelope {status:'error', meta:{code}, data:{}, error:{code, type, reason_code, message, billed:false, accepted_fields, candidates, archive, coverage}}. Unserved answers (archive.status unavailable/error) are mapped by the gateway to HTTP 400/404/503/502 before any debit and are never billed, neither on Machina credits nor as ZeroClick usage. Before 1.5.0 the 200 schemas described only the inner data block (ZeroClick report, 2026-09-22). Market Link Snapshot (/markets/v1/link-snapshot) responses are NOT wrapped in this envelope: every snapshot response body is the bare document its schema describes (MarketLinkV1SnapshotResponse / MarketLinkV2SnapshotResponse, or the listed refusal objects)."
 }
