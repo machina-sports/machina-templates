@@ -1,7 +1,7 @@
-# ProphetX Affiliate API Connector + Direct Play Demo — Design Log
+# ProphetX Affiliate API Connector + Direct Play Demo — Decision Record
 
-> **Status: PROPOSED — approval gate.** Per ClickUp `86ak0a1jm` acceptance
-> criteria, implementation does not start until this design log is approved
+> **Status: PROPOSED — approval gate.** Per the task tracker `86ak0a1jm` acceptance
+> criteria, implementation does not start until this decision record is approved
 > (this document's PR review is the approval mechanism). No code in this PR.
 
 **Goal:** a Machina connector for the ProphetX **Affiliate API** (authenticated,
@@ -118,9 +118,9 @@ which cleanly justifies both tracks.
   `prophetx-affiliate-sandbox` and `prophetx-affiliate-production`, each
   holding either the single API key or access/secret pair, referenced as
   `$MACHINA_CONTEXT_VARIABLE_PROPHETX_*` from operator config. Tokens are in
-  André's Outlook email "ProphetX API Information" (Anthony Fradella,
+  the product owner's Outlook email "ProphetX API Information" (Anthony Fradella,
   2026-01-05) — retrieved via secure handoff and entered into the vault by
-  the operator. **Never in code, Git, ClickUp, chat, logs, screenshots, or
+  the operator. **Never in code, Git, the task tracker, chat, logs, screenshots, or
   generated artifacts.** Connector receipts/logs are sanitized (no header
   echo, no credential fragments).
 - **Resilience:** conservative client-side budget well under 50 req/s;
@@ -174,7 +174,7 @@ which cleanly justifies both tracks.
 
 ## 7. Rollout
 
-PR 1 = this design log (approval gate) → PR 2 = connector + unit tests +
+PR 1 = this decision record (approval gate) → PR 2 = connector + unit tests +
 docs (no credentials) → operator loads vault connections → sandbox smoke
-evidence attached to ClickUp → PR 3 = demo workflows/script → approved
+evidence attached to the task tracker → PR 3 = demo workflows/script → approved
 bounded prod smoke → task closure with links/evidence.
