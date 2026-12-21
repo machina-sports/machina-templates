@@ -1,6 +1,6 @@
 # ProphetX Affiliate API Connector + Direct Play Demo — Decision Record
 
-> **Status: PROPOSED — approval gate.** Per the task tracker `86ak0a1jm` acceptance
+> **Status: PROPOSED — approval gate.** Per the task tracker acceptance
 > criteria, implementation does not start until this decision record is approved
 > (this document's PR review is the approval mechanism). No code in this PR.
 
@@ -117,10 +117,9 @@ which cleanly justifies both tracks.
 - **Credentials — vault only:** two logical connections,
   `prophetx-affiliate-sandbox` and `prophetx-affiliate-production`, each
   holding either the single API key or access/secret pair, referenced as
-  `$MACHINA_CONTEXT_VARIABLE_PROPHETX_*` from operator config. Tokens are in
-  the product owner's Outlook email "ProphetX API Information" (Anthony Fradella,
-  2026-01-05) — retrieved via secure handoff and entered into the vault by
-  the operator. **Never in code, Git, the task tracker, chat, logs, screenshots, or
+  `$MACHINA_CONTEXT_VARIABLE_PROPHETX_*` from operator config. Tokens came from
+  the provider's partner contact, by email — retrieved via secure handoff and
+  entered into the vault by the operator. **Never in code, Git, the task tracker, chat, logs, screenshots, or
   generated artifacts.** Connector receipts/logs are sanitized (no header
   echo, no credential fragments).
 - **Resilience:** conservative client-side budget well under 50 req/s;

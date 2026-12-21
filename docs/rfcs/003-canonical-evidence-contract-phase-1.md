@@ -3,7 +3,7 @@
 **Status:** implemented; 0.3.0 release metadata prepared, unreleased
 
 This RFC records the owner implementation of the five independently approved
-Phase 1 ADRs. The authoritative decision is Design Log 033; this document is the
+Phase 1 ADRs. The authoritative decision is Decision Record 033; this document is the
 repository-facing contract for the resulting 0.3.0 release.
 
 ## Version Boundary
