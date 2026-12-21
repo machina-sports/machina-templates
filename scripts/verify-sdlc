@@ -1,11 +1,26 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/.."
-python3 -m unittest discover -s tests -p test_sociavault_contract.py -v
-# Install requirements-iptc-validator.txt in the active environment.
+# Install requirements-iptc-validator.txt, requirements-iptc-build.txt and
+# requirements-machina-ai-test.txt (plus Pillow, google-genai, google-cloud-storage)
+# in the active environment. See the pull request that added this for details.
 python3 tools/iptc/validate_graph.py --consumer-tier prototype tests/sports/nba-synthetic-envelope.json
-python3 -m unittest discover -s tests -p test_sports_contract.py -v
-python3 -m unittest discover -s tests -p test_editorial.py -v
-python3 -m unittest discover -s tests -p test_fantasy_contract.py -v
-python3 -m unittest discover -s tests -p test_sports_catalog.py -v
-python3 -m unittest discover -s tests -p test_sports_intelligence.py -v
+# Excluded on purpose:
+# - temp-downloader download tests: they fetch a file from the internet.
+# - connectors/rss-feed/test_local.py: manual script; needs feedparser, network and
+#   the connector directory as the working directory.
+# - tests/test_google_genai_wif.py: needs langchain-google-vertexai; run by
+#   .github/workflows/test-machina-ai.yml.
+# - three IPTC suites that take 2-6 minutes each, too slow for this script.
+#   test_iptc_installed_conformance.py runs in validate-iptc-sport-schema.yml;
+#   test_iptc_validation_harness.py and test_iptc_cli_rights_gate.py run in no
+#   workflow today and must be run by hand.
+python3 -m pytest -q -p no:cacheprovider . \
+  --ignore=connectors/rss-feed/test_local.py \
+  --ignore=tests/test_google_genai_wif.py \
+  --ignore=tests/test_iptc_validation_harness.py \
+  --ignore=tests/test_iptc_installed_conformance.py \
+  --ignore=tests/test_iptc_cli_rights_gate.py \
+  --deselect connectors/temp-downloader/tests/test_temp_downloader.py::TestInvokeDownload::test_download_valid_url \
+  --deselect connectors/temp-downloader/tests/test_temp_downloader.py::TestInvokeDownload::test_download_with_custom_filename \
+  --deselect connectors/temp-downloader/tests/test_temp_downloader.py::TestIntegration::test_download_and_read_json
