@@ -1,0 +1,105 @@
+# Refresh job for the reviewed /leagues/v1 catalog of tenant-machina-drops/world-cup-2.
+# Nothing here is applied by a workflow. Apply by hand, in this order, after the
+# operator grants exist (see reviewed-catalog-refresh.md).
+#
+# The job runs the client-api image (it has sports-skills and the seller's importer)
+# with three files from this repo mounted from the ConfigMap `league-catalog-scripts`:
+#   kubectl -n tenant-machina-drops create configmap league-catalog-scripts \
+#     --from-file=scripts/build_league_reviewed_records.py \
+#     --from-file=scripts/refresh_league_reviewed_catalog.py \
+#     --from-file=agent-templates/league-intelligence/league-intelligence.py
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: league-reviewed-catalog
+  namespace: tenant-machina-drops
+  labels:
+    machina.gg/capability: sports-intelligence
+# Not immutable: the job replaces this key. An empty array sells nothing.
+data:
+  reviewed.json: "[]"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: league-catalog-refresh
+  namespace: tenant-machina-drops
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: league-catalog-refresh
+  namespace: tenant-machina-drops
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["league-reviewed-catalog"]
+    verbs: ["get", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: league-catalog-refresh
+  namespace: tenant-machina-drops
+subjects:
+  - kind: ServiceAccount
+    name: league-catalog-refresh
+    namespace: tenant-machina-drops
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: league-catalog-refresh
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: league-catalog-refresh
+  namespace: tenant-machina-drops
+  labels:
+    machina.gg/capability: sports-intelligence
+spec:
+  schedule: "*/5 * * * *"
+  # Start suspended. Unsuspend only once the grants Secret exists.
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 120
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 240
+      ttlSecondsAfterFinished: 3600
+      template:
+        spec:
+          serviceAccountName: league-catalog-refresh
+          restartPolicy: Never
+          containers:
+            - name: refresh
+              # Same digest as the client-api container of world-cup-2, so the importer
+              # that accepts a record is the code that serves it.
+              image: machinacr.azurecr.io/machina-client-api@sha256:2f315906847c565f9a9506aba0da94e857c476410132988e67380a1a02814e49
+              workingDir: /usr/src/app
+              command: ["python", "/opt/league-catalog/refresh_league_reviewed_catalog.py"]
+              args:
+                - --grants=/etc/machina/league-grants/grants.json
+                - --namespace=tenant-machina-drops
+                - --configmap=league-reviewed-catalog
+                - --days=1
+              env:
+                - name: LEAGUE_CONNECTOR_PATH
+                  value: /opt/league-catalog/league-intelligence.py
+                - name: PYTHONPATH
+                  value: /usr/src/app
+              resources:
+                requests: {cpu: 50m, memory: 192Mi}
+                limits: {cpu: 500m, memory: 384Mi}
+              volumeMounts:
+                - {name: scripts, mountPath: /opt/league-catalog, readOnly: true}
+                - {name: grants, mountPath: /etc/machina/league-grants, readOnly: true}
+          volumes:
+            - name: scripts
+              configMap: {name: league-catalog-scripts}
+            - name: grants
+              # Created by the operator only. Without it the pod does not start.
+              secret: {secretName: league-catalog-grants}
