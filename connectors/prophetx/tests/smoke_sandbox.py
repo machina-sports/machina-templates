@@ -14,7 +14,7 @@ Credential handoff (never printed, never logged): reads the FIRST present of
 Output contains counts, shapes, booleans, and error classes only.
 
 Production runs are read-only and bounded like sandbox, but require separate
-approval (task 86ak0a1jm AC) — do not run --environment production without it.
+approval (per the task's acceptance criteria) — do not run --environment production without it.
 
 Usage:
   python3 connectors/prophetx/tests/smoke_sandbox.py [--environment sandbox|production] [--out FILE.json]
