@@ -1,0 +1,696 @@
+{
+ "key": "pm_cbb_today_ml",
+ "tool": "polymarket_get_todays_events",
+ "args": {
+  "sport": "cbb",
+  "timezone": "America/New_York",
+  "limit": "100",
+  "sports_market_types": "moneyline",
+  "compact": "true"
+ },
+ "source": "Polymarket",
+ "read_at": "2026-12-03T15:45:01Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "e6633323318a55358cde1e4d0f4559524068931021ac87f595566907c095f6f6",
+ "status": true,
+ "message": "Retrieved 28 CBB events on 2026-12-03 (America/New_York)",
+ "result": {
+  "date": "2026-12-03",
+  "timezone": "America/New_York",
+  "count": 28,
+  "events": [
+   {
+    "title": "UC Santa Barbara Gauchos vs. Bakersfield Roadrunners",
+    "slug": "cbb-uscb-csu-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T02:30:00Z",
+    "markets": [
+     {
+      "question": "UC Santa Barbara Gauchos vs. Bakersfield Roadrunners",
+      "slug": "cbb-uscb-csu-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "UC Santa Barbara Gauchos",
+        "price": 0.805
+       },
+       {
+        "name": "Bakersfield Roadrunners",
+        "price": 0.195
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Idaho State Bengals vs. Southern Utah Thunderbirds",
+    "slug": "cbb-idhst-sutah-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:30:00Z",
+    "markets": [
+     {
+      "question": "Idaho State Bengals vs. Southern Utah Thunderbirds",
+      "slug": "cbb-idhst-sutah-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Idaho State Bengals",
+        "price": 0.43
+       },
+       {
+        "name": "Southern Utah Thunderbirds",
+        "price": 0.57
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "UC Riverside Highlanders vs. UC Irvine Anteaters",
+    "slug": "cbb-ucrvs-ucirv-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:00:00Z",
+    "markets": [
+     {
+      "question": "UC Riverside Highlanders vs. UC Irvine Anteaters",
+      "slug": "cbb-ucrvs-ucirv-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "UC Riverside Highlanders",
+        "price": 0.185
+       },
+       {
+        "name": "UC Irvine Anteaters",
+        "price": 0.815
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Binghamton Bearcats vs. Le Moyne Dolphins",
+    "slug": "cbb-bing-lemyn-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "Binghamton Bearcats vs. Le Moyne Dolphins",
+      "slug": "cbb-bing-lemyn-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Binghamton Bearcats",
+        "price": 0.455
+       },
+       {
+        "name": "Le Moyne Dolphins",
+        "price": 0.545
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Princeton Tigers vs. Vermont Catamounts",
+    "slug": "cbb-prnce-verm-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-03T23:00:00Z",
+    "markets": [
+     {
+      "question": "Princeton Tigers vs. Vermont Catamounts",
+      "slug": "cbb-prnce-verm-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Princeton Tigers",
+        "price": 0.545
+       },
+       {
+        "name": "Vermont Catamounts",
+        "price": 0.455
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "VU of Lynchburg Dragons vs. Radford Highlanders",
+    "slug": "cbb-vulyn-radf-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "VU of Lynchburg Dragons vs. Radford Highlanders",
+      "slug": "cbb-vulyn-radf-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "VU of Lynchburg Dragons",
+        "price": 0.2005
+       },
+       {
+        "name": "Radford Highlanders",
+        "price": 0.7995
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "St. Francis (IL) Fighting Saints vs. Fordham Rams",
+    "slug": "cbb-stfr-fordm-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "St. Francis (IL) Fighting Saints vs. Fordham Rams",
+      "slug": "cbb-stfr-fordm-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "St. Francis (IL) Fighting Saints",
+        "price": 0.006
+       },
+       {
+        "name": "Fordham Rams",
+        "price": 0.994
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Cal Poly Mustangs vs. CSUN Matadors",
+    "slug": "cbb-calpol-csunr-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:00:00Z",
+    "markets": [
+     {
+      "question": "Cal Poly Mustangs vs. CSUN Matadors",
+      "slug": "cbb-calpol-csunr-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Cal Poly Mustangs",
+        "price": 0.35
+       },
+       {
+        "name": "CSUN Matadors",
+        "price": 0.65
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Montana Grizzlies vs. Northern Arizona Lumberjacks",
+    "slug": "cbb-mont-narz-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Montana Grizzlies vs. Northern Arizona Lumberjacks",
+      "slug": "cbb-mont-narz-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Montana Grizzlies",
+        "price": 0.485
+       },
+       {
+        "name": "Northern Arizona Lumberjacks",
+        "price": 0.515
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Weber State Wildcats vs. Utah Tech Trailblazers",
+    "slug": "cbb-webst-dxst-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T02:00:00Z",
+    "markets": [
+     {
+      "question": "Weber State Wildcats vs. Utah Tech Trailblazers",
+      "slug": "cbb-webst-dxst-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Weber State Wildcats",
+        "price": 0.325
+       },
+       {
+        "name": "Utah Tech Trailblazers",
+        "price": 0.675
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Wright State Raiders vs. Milwaukee Panthers",
+    "slug": "cbb-wrght-wbd-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Wright State Raiders vs. Milwaukee Panthers",
+      "slug": "cbb-wrght-wbd-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Wright State Raiders",
+        "price": 0.625
+       },
+       {
+        "name": "Milwaukee Panthers",
+        "price": 0.375
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "South Dakota Coyotes vs. North Florida Ospreys",
+    "slug": "cbb-sdak-nfl-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "South Dakota Coyotes vs. North Florida Ospreys",
+      "slug": "cbb-sdak-nfl-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "South Dakota Coyotes",
+        "price": 0.475
+       },
+       {
+        "name": "North Florida Ospreys",
+        "price": 0.525
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "California Baptist Lancers vs. California-San Diego Tritons",
+    "slug": "cbb-cabap-ucsd-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:30:00Z",
+    "markets": [
+     {
+      "question": "California Baptist Lancers vs. California-San Diego Tritons",
+      "slug": "cbb-cabap-ucsd-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "California Baptist Lancers",
+        "price": 0.125
+       },
+       {
+        "name": "California-San Diego Tritons",
+        "price": 0.875
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "UC Davis Aggies vs. North Dakota State Bison",
+    "slug": "cbb-ucdv-ndkst-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "UC Davis Aggies vs. North Dakota State Bison",
+      "slug": "cbb-ucdv-ndkst-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "UC Davis Aggies",
+        "price": 0.355
+       },
+       {
+        "name": "North Dakota State Bison",
+        "price": 0.645
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Western Illinois Leathernecks vs. Indiana Hoosiers",
+    "slug": "cbb-will-ind-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-03T23:00:00Z",
+    "markets": [
+     {
+      "question": "Western Illinois Leathernecks vs. Indiana Hoosiers",
+      "slug": "cbb-will-ind-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Western Illinois Leathernecks",
+        "price": 0.0105
+       },
+       {
+        "name": "Indiana Hoosiers",
+        "price": 0.9895
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Utah Valley Wolverines vs. Long Beach State Beach",
+    "slug": "cbb-utahv-lbst-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:00:00Z",
+    "markets": [
+     {
+      "question": "Utah Valley Wolverines vs. Long Beach State Beach",
+      "slug": "cbb-utahv-lbst-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Utah Valley Wolverines",
+        "price": 0.705
+       },
+       {
+        "name": "Long Beach State Beach",
+        "price": 0.295
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "James Madison Dukes vs. Elon Phoenix",
+    "slug": "cbb-jmad-elon-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "James Madison Dukes vs. Elon Phoenix",
+      "slug": "cbb-jmad-elon-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "James Madison Dukes",
+        "price": 0.575
+       },
+       {
+        "name": "Elon Phoenix",
+        "price": 0.425
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Grambling State Tigers vs. Howard Bison",
+    "slug": "cbb-grmbst-howrd-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Grambling State Tigers vs. Howard Bison",
+      "slug": "cbb-grmbst-howrd-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Grambling State Tigers",
+        "price": 0.205
+       },
+       {
+        "name": "Howard Bison",
+        "price": 0.795
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Sacramento State Hornets vs. Cal State Fullerton Titans",
+    "slug": "cbb-sacst-csufl-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:00:00Z",
+    "markets": [
+     {
+      "question": "Sacramento State Hornets vs. Cal State Fullerton Titans",
+      "slug": "cbb-sacst-csufl-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Sacramento State Hornets",
+        "price": 0.275
+       },
+       {
+        "name": "Cal State Fullerton Titans",
+        "price": 0.725
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Missouri State Bears vs. Arkansas State Red Wolves",
+    "slug": "cbb-msrst-arkst-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Missouri State Bears vs. Arkansas State Red Wolves",
+      "slug": "cbb-msrst-arkst-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Missouri State Bears",
+        "price": 0.17
+       },
+       {
+        "name": "Arkansas State Red Wolves",
+        "price": 0.83
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Eastern Washington Eagles vs. Portland State Vikings",
+    "slug": "cbb-ewash-portst-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:00:00Z",
+    "markets": [
+     {
+      "question": "Eastern Washington Eagles vs. Portland State Vikings",
+      "slug": "cbb-ewash-portst-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Eastern Washington Eagles",
+        "price": 0.345
+       },
+       {
+        "name": "Portland State Vikings",
+        "price": 0.655
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Coppin State Eagles vs. VCU Rams",
+    "slug": "cbb-coppst-vcu-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "Coppin State Eagles vs. VCU Rams",
+      "slug": "cbb-coppst-vcu-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Coppin State Eagles",
+        "price": 0.0115
+       },
+       {
+        "name": "VCU Rams",
+        "price": 0.9885
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Texas-Rio Grande Valley Vaqueros vs. Nicholls Colonels",
+    "slug": "cbb-utrgv-nichls-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Texas-Rio Grande Valley Vaqueros vs. Nicholls Colonels",
+      "slug": "cbb-utrgv-nichls-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Texas-Rio Grande Valley Vaqueros",
+        "price": 0.565
+       },
+       {
+        "name": "Nicholls Colonels",
+        "price": 0.435
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Northern Illinois Huskies vs. Green Bay Phoenix",
+    "slug": "cbb-nill-gb-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:30:00Z",
+    "markets": [
+     {
+      "question": "Northern Illinois Huskies vs. Green Bay Phoenix",
+      "slug": "cbb-nill-gb-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Northern Illinois Huskies",
+        "price": 0.475
+       },
+       {
+        "name": "Green Bay Phoenix",
+        "price": 0.525
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Washington State Cougars vs. Southern Illinois Salukis",
+    "slug": "cbb-washst-sill-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Washington State Cougars vs. Southern Illinois Salukis",
+      "slug": "cbb-washst-sill-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Washington State Cougars",
+        "price": 0.515
+       },
+       {
+        "name": "Southern Illinois Salukis",
+        "price": 0.485
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Idaho Vandals vs. Northern Colorado Bears",
+    "slug": "cbb-idaho-ncol-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Idaho Vandals vs. Northern Colorado Bears",
+      "slug": "cbb-idaho-ncol-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Idaho Vandals",
+        "price": 0.495
+       },
+       {
+        "name": "Northern Colorado Bears",
+        "price": 0.505
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "North Central (MN) Rams vs. St. Thomas (MN) Tommies",
+    "slug": "cbb-ncmn-stmn-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "North Central (MN) Rams vs. St. Thomas (MN) Tommies",
+      "slug": "cbb-ncmn-stmn-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "North Central (MN) Rams",
+        "price": 0.065
+       },
+       {
+        "name": "St. Thomas (MN) Tommies",
+        "price": 0.935
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Mitchell College Mariners vs. Central Connecticut State Blue Devils",
+    "slug": "cbb-mitch-cencon-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "Mitchell College Mariners vs. Central Connecticut State Blue Devils",
+      "slug": "cbb-mitch-cencon-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Mitchell College Mariners",
+        "price": 0.05
+       },
+       {
+        "name": "Central Connecticut State Blue Devils",
+        "price": 0.95
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

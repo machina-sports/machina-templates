@@ -1,0 +1,119 @@
+{
+ "key": "espn_nba_injuries",
+ "tool": "nba_get_injuries",
+ "args": {},
+ "source": "ESPN",
+ "read_at": "2026-12-03T15:45:19Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "feb8a4220c676dd0f148a60fc02dcbf79effadeac716dd1e74b06a95d46d27c8",
+ "status": true,
+ "message": "",
+ "result": {
+  "count": 3,
+  "teams": [
+   {
+    "team": "Chicago Bulls",
+    "injuries": [
+     {
+      "name": "Leonard Miller",
+      "position": "F",
+      "status": "Day-To-Day",
+      "type": "Hamstring",
+      "detail": "Soreness",
+      "return_date": "2026-12-03"
+     },
+     {
+      "name": "Norman Powell",
+      "position": "G",
+      "status": "Out",
+      "type": "Hamstring",
+      "detail": "Strain",
+      "return_date": "2026-12-10"
+     },
+     {
+      "name": "Caleb Wilson",
+      "position": "F",
+      "status": "Out",
+      "type": "Hand",
+      "detail": "",
+      "return_date": "2026-12-13"
+     }
+    ]
+   },
+   {
+    "team": "Cleveland Cavaliers",
+    "injuries": [
+     {
+      "name": "James Harden",
+      "position": "G",
+      "status": "Day-To-Day",
+      "type": "Illness",
+      "detail": "",
+      "return_date": "2026-12-03"
+     },
+     {
+      "name": "Norchad Omier",
+      "position": "C",
+      "status": "Out",
+      "type": "Foot",
+      "detail": "Surgery",
+      "return_date": "2027-01-13"
+     },
+     {
+      "name": "Nae'Qwan Tomlin",
+      "position": "F",
+      "status": "Out",
+      "type": "Back",
+      "detail": "",
+      "return_date": "2026-12-15"
+     },
+     {
+      "name": "Evan Mobley",
+      "position": "C",
+      "status": "Out",
+      "type": "Toe",
+      "detail": "Sprain",
+      "return_date": "2026-12-10"
+     }
+    ]
+   },
+   {
+    "team": "Washington Wizards",
+    "injuries": [
+     {
+      "name": "Tristan Vukcevic",
+      "position": "F",
+      "status": "Out",
+      "type": "Hip",
+      "detail": "Pinched Nerve",
+      "return_date": "2026-12-14"
+     },
+     {
+      "name": "Felix Okpara",
+      "position": "F",
+      "status": "Suspension",
+      "type": "Suspension",
+      "detail": "",
+      "return_date": "2026-12-12"
+     },
+     {
+      "name": "Justin Champagnie",
+      "position": "F",
+      "status": "Out",
+      "type": "Foot",
+      "detail": "Not Specified",
+      "return_date": "2027-02-25"
+     },
+     {
+      "name": "Jamir Watkins",
+      "position": "G",
+      "status": "Out",
+      "type": "Knee",
+      "detail": "Surgery",
+      "return_date": "2027-04-02"
+     }
+    ]
+   }
+  ]
+ }
+}

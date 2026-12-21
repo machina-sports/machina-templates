@@ -1,0 +1,89 @@
+{
+ "repo_default_vertex_today_model": {
+  "provider": "vertex_ai",
+  "model": "gemini-4-hydrogen",
+  "status": false,
+  "error_class": "policy_model_not_allowed",
+  "message": "The selected model is not allowed for this runtime.",
+  "decision_method": "unresolved",
+  "fallback_attempts": [],
+  "provider_called": []
+ },
+ "repo_default_ai_studio": {
+  "provider": "google_ai_studio",
+  "model": "gemini-4-hydrogen",
+  "status": false,
+  "error_class": "policy_provider_not_allowed",
+  "message": "The requested provider is disabled by runtime policy.",
+  "decision_method": "unresolved",
+  "fallback_attempts": [],
+  "provider_called": []
+ },
+ "overlay_efficient_suggestion": {
+  "provider": "google_ai_studio",
+  "model": "gemini-3.5-flash-lite",
+  "status": true,
+  "error_class": null,
+  "message": "Route completed.",
+  "decision_method": "explicit_override",
+  "fallback_attempts": [],
+  "provider_called": [
+   {
+    "provider": "google_ai_studio",
+    "model": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "overlay_capable_suggestion": {
+  "provider": "google_ai_studio",
+  "model": "gemini-4-hydrogen",
+  "status": true,
+  "error_class": null,
+  "message": "Route completed.",
+  "decision_method": "explicit_override",
+  "fallback_attempts": [],
+  "provider_called": [
+   {
+    "provider": "google_ai_studio",
+    "model": "gemini-4-hydrogen"
+   }
+  ]
+ },
+ "overlay_out_of_policy_suggestion": {
+  "provider": "google_ai_studio",
+  "model": "gemini-4-neon",
+  "status": false,
+  "error_class": "policy_model_not_allowed",
+  "message": "The selected model is not allowed for this runtime.",
+  "decision_method": "unresolved",
+  "fallback_attempts": [],
+  "provider_called": []
+ },
+ "overlay_missing_credential": {
+  "provider": "google_ai_studio",
+  "model": "gemini-3.5-flash-lite",
+  "status": false,
+  "error_class": "credential_missing",
+  "message": "The provider credential is not configured for this runtime.",
+  "decision_method": "unresolved",
+  "fallback_attempts": [],
+  "provider_called": []
+ },
+ "operator_fallback_plan": {
+  "primary": {
+   "provider": "google_ai_studio",
+   "model": "gemini-3.5-flash-lite"
+  },
+  "fallbacks": [
+   {
+    "provider": "vertex_ai",
+    "model": "gemini-3.5-flash-lite"
+   }
+  ]
+ },
+ "policy_gate_overhead_us": {
+  "p50": 24.3,
+  "p95": 24.7,
+  "n": 500
+ }
+}

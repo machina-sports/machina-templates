@@ -1,0 +1,312 @@
+{
+ "key": "pm_nhl_today_ml",
+ "tool": "polymarket_get_todays_events",
+ "args": {
+  "sport": "nhl",
+  "timezone": "America/New_York",
+  "limit": "100",
+  "sports_market_types": "moneyline",
+  "compact": "true"
+ },
+ "source": "Polymarket",
+ "read_at": "2026-12-03T15:44:53Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "3e4602deb6b514e3919131885e3a574548ac43936013dae373d56aaf25a80acd",
+ "status": true,
+ "message": "Retrieved 12 NHL events on 2026-12-03 (America/New_York)",
+ "result": {
+  "date": "2026-12-03",
+  "timezone": "America/New_York",
+  "count": 12,
+  "events": [
+   {
+    "title": "Blue Jackets vs. Hurricanes",
+    "slug": "nhl-cbj-car-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "Blue Jackets vs. Hurricanes",
+      "slug": "nhl-cbj-car-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Blue Jackets",
+        "price": 0.275
+       },
+       {
+        "name": "Hurricanes",
+        "price": 0.725
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Wild vs. Kings",
+    "slug": "nhl-min-lak-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:00:00Z",
+    "markets": [
+     {
+      "question": "Wild vs. Kings",
+      "slug": "nhl-min-lak-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Wild",
+        "price": 0.555
+       },
+       {
+        "name": "Kings",
+        "price": 0.445
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Avalanche vs. Red Wings",
+    "slug": "nhl-col-det-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "Avalanche vs. Red Wings",
+      "slug": "nhl-col-det-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Avalanche",
+        "price": 0.575
+       },
+       {
+        "name": "Red Wings",
+        "price": 0.425
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Devils vs. Senators",
+    "slug": "nhl-nj-ott-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "Devils vs. Senators",
+      "slug": "nhl-nj-ott-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Devils",
+        "price": 0.445
+       },
+       {
+        "name": "Senators",
+        "price": 0.555
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Islanders vs. Flyers",
+    "slug": "nhl-nyi-phi-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:30:00Z",
+    "markets": [
+     {
+      "question": "Islanders vs. Flyers",
+      "slug": "nhl-nyi-phi-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Islanders",
+        "price": 0.495
+       },
+       {
+        "name": "Flyers",
+        "price": 0.505
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Stars vs. Kraken",
+    "slug": "nhl-dal-sea-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:00:00Z",
+    "markets": [
+     {
+      "question": "Stars vs. Kraken",
+      "slug": "nhl-dal-sea-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Stars",
+        "price": 0.645
+       },
+       {
+        "name": "Kraken",
+        "price": 0.355
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Panthers vs. Maple Leafs",
+    "slug": "nhl-fla-tor-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "Panthers vs. Maple Leafs",
+      "slug": "nhl-fla-tor-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Panthers",
+        "price": 0.585
+       },
+       {
+        "name": "Maple Leafs",
+        "price": 0.415
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Sharks vs. Rangers",
+    "slug": "nhl-sj-nyr-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T00:00:00Z",
+    "markets": [
+     {
+      "question": "Sharks vs. Rangers",
+      "slug": "nhl-sj-nyr-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Sharks",
+        "price": 0.385
+       },
+       {
+        "name": "Rangers",
+        "price": 0.615
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Utah vs. Golden Knights",
+    "slug": "nhl-utah-las-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T03:00:00Z",
+    "markets": [
+     {
+      "question": "Utah vs. Golden Knights",
+      "slug": "nhl-utah-las-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Utah",
+        "price": 0.375
+       },
+       {
+        "name": "Golden Knights",
+        "price": 0.625
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Capitals vs. Oilers",
+    "slug": "nhl-wsh-edm-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Capitals vs. Oilers",
+      "slug": "nhl-wsh-edm-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Capitals",
+        "price": 0.465
+       },
+       {
+        "name": "Oilers",
+        "price": 0.535
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Sabres vs. Flames",
+    "slug": "nhl-buf-cal-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Sabres vs. Flames",
+      "slug": "nhl-buf-cal-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Sabres",
+        "price": 0.595
+       },
+       {
+        "name": "Flames",
+        "price": 0.405
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Blackhawks vs. Predators",
+    "slug": "nhl-chi-nsh-2026-12-03",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:00:00Z",
+    "markets": [
+     {
+      "question": "Blackhawks vs. Predators",
+      "slug": "nhl-chi-nsh-2026-12-03",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Blackhawks",
+        "price": 0.345
+       },
+       {
+        "name": "Predators",
+        "price": 0.655
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}
