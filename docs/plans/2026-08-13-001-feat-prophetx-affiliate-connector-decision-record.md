@@ -165,8 +165,8 @@ which cleanly justifies both tracks.
    (spec) or `api.prophetx.co` (Auto-Fill guide)?
 2. Bearer prefix or raw key (docs contradict each other)?
 3. Odds format per version (American vs decimal)?
-4. Our `partner_id` value for Auto-Fill attribution (request from
-   ProphetX/Anthony if not in the credential email).
+4. Our `partner_id` value for Auto-Fill attribution
+   (request from the provider if not in the credential email).
 5. Do the shared tokens map to mode A (single key) or mode B (access/secret)?
    (Determines which auth path the smoke exercises first — the operator can
    see this from the email without pasting values anywhere.)
