@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounded read-only smoke test for the ProphetX Affiliate connector.
 
-Answers the design log's open questions empirically, with ~15 GETs max:
+Answers the open questions in the decision record with ~15 GETs max:
   1. auth scheme: raw key vs `Bearer` prefix (tries raw first, bearer on 401)
   2. odds format evidence (American-looking ints vs decimal floats)
   3. `updated_at` unit (s/ms/ns magnitude)
