@@ -5105,8 +5105,6 @@ def build_event_crosswalk(request_data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-WC_COMPETITION_URN = "urn:machina:sport:soccer:competition:fifa-world-cup-2026:wor"
-
 # Market team-name variants -> canonical team name slug (as used in team URNs).
 _MARKET_TEAM_ALIASES = {
     "czech-republic": "czechia",
@@ -5180,6 +5178,29 @@ def _match_team_urns(text_slug: str, index: list[tuple]) -> list[str]:
     return found
 
 
+def _market_match_date(market: dict[str, Any]) -> datetime | None:
+    """Match day named by a game market: "-26JUN30..." in a Kalshi ticker, "2026-06-30" in a Polymarket slug or title."""
+    text = f"{_text(market.get('slug'))} {_text(market.get('title'))}"
+    for pattern, fmt in ((r"\d{4}-\d{2}-\d{2}", "%Y-%m-%d"), (r"(?<=-)\d{2}[A-Za-z]{3}\d{2}", "%y%b%d")):
+        found = re.search(pattern, text)
+        if found:
+            try:
+                return datetime.strptime(found.group(), fmt).replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+    return None
+
+
+def _event_for_market(market: dict[str, Any], events: dict[str, datetime | None]) -> str | None:
+    """The one event (urn -> kickoff) this market is about. When the teams meet more than once, the market's
+    match day decides (one day of slack for local dates); no usable day means no link."""
+    if len(events) > 1:
+        day = _market_match_date(market)
+        events = {urn: kickoff for urn, kickoff in events.items()
+                  if day and kickoff and abs((kickoff.date() - day.date()).days) <= 1}
+    return next(iter(events)) if len(events) == 1 else None
+
+
 def link_market_entities(request_data: dict[str, Any]) -> dict[str, Any]:
     """Attach competition_urn + related_team_urns + event_urn to normalized markets.
 
@@ -5187,8 +5208,8 @@ def link_market_entities(request_data: dict[str, Any]) -> dict[str, Any]:
       - markets: normalized market records (from normalize_market_sources)
       - teams: team-crosswalk docs (name -> URN, with aliases)
       - events: worldcup:event docs (team-pair -> event_urn)
-    All markets here have already passed the World Cup relevance gate, so the
-    competition is always the canonical WC competition.
+    The competition is the one normalize_market_sources stamped on the market
+    (the World Cup when there is none).
     """
     params = _params(request_data)
     index = _market_team_index(_as_list(params.get("teams")))
@@ -5200,14 +5221,15 @@ def link_market_entities(request_data: dict[str, Any]) -> dict[str, Any]:
             urn = _text(_first(t, "_id", "@id", "id"))
             if urn:
                 iso3_to_urn[urn.split(":")[-1]] = urn
-    by_pair: dict[frozenset, str] = {}
+    by_pair: dict[frozenset, dict[str, datetime | None]] = {}
     for ev in _as_list(params.get("events")):
         if not isinstance(ev, dict):
             continue
         urns = [_canonical_team_urn(c.get("@id"), c.get("name")) for c in (ev.get("sport:competitors") or [])
                 if isinstance(c, dict) and c.get("@id")]
         if len(urns) == 2:
-            by_pair[frozenset(urns)] = _canonical_event_urn(_first(ev, "_id", "@id", "id"))
+            event_urn = _canonical_event_urn(_first(ev, "_id", "@id", "id"))
+            by_pair.setdefault(frozenset(urns), {})[event_urn] = _parse_iso(_first(ev, "schema:startDate", "start_date"))
 
     markets = _as_list(params.get("markets"))
     summary = {"markets": len(markets), "with_team": 0, "with_event": 0}
@@ -5228,9 +5250,9 @@ def link_market_entities(request_data: dict[str, Any]) -> dict[str, Any]:
                 pair = [u for u in pair if u]
                 if len(pair) == 2:
                     related = pair
-        m["competition_urn"] = WC_COMPETITION_URN
+        m["competition_urn"] = competition_profile(m.get("competition"))["urn"]
         m["related_team_urns"] = related
-        m["event_urn"] = by_pair.get(frozenset(related)) if len(related) == 2 else None
+        m["event_urn"] = _event_for_market(m, by_pair.get(frozenset(related), {})) if len(related) == 2 else None
         if related:
             summary["with_team"] += 1
         if m["event_urn"]:
