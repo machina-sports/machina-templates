@@ -2595,6 +2595,96 @@ class TestCrossSourceEndToEnd:
         assert by_outcome["ecuador"]["cheaper_venue"] == "polymarket"
 
 
+class TestMatchResultMarketsOnly:
+    """Signals, gaps and book sums read the win/draw/win markets of a match, on both venues."""
+    TEAMS = TestCrossSourceEndToEnd.TEAMS
+    EVENTS = TestCrossSourceEndToEnd.EVENTS
+    FORECAST = {
+        "_id": EVENTS[0]["_id"],
+        "home_team": {"name": "Mexico", "urn": TEAMS[0]["_id"]},
+        "away_team": {"name": "Ecuador", "urn": TEAMS[1]["_id"]},
+        "probabilities": {"home_win": 0.45, "draw": 0.32, "away_win": 0.23},
+        "confidence": 0.8, "data_source": "results", "flags": [],
+    }
+
+    def _linked(self, kalshi=None, polymarket=None):
+        norm = normalize_market_sources({"params": {
+            "kalshi_markets": kalshi or {"markets": []}, "polymarket_markets": polymarket or {"markets": []},
+            "status": "all"}})["data"]["markets"]
+        return link_market_entities({"params": {
+            "markets": norm, "teams": self.TEAMS, "events": self.EVENTS}})["data"]["normalized_markets"]
+
+    def _polymarket(self, *extra):
+        payload = TestCrossSourceEndToEnd()._poly_payload()
+        payload["markets"].extend(extra)
+        return payload
+
+    def _spread(self, **over):
+        return {"id": "9", "question": "Spread: Mexico (-1.5)", "slug": "fifwc-mex-ecu-2026-06-30-spread-home-1pt5",
+                "sports_market_type": "spreads", "volume": "100000", "spread": 0.01,
+                "outcomes": [{"name": "Mexico", "price": 0.20}, {"name": "Ecuador", "price": 0.80}], **over}
+
+    def _signal(self, markets):
+        signal = compute_signal({"params": {"forecast": self.FORECAST, "markets": markets}})["data"]
+        return {leg["outcome"]: leg for leg in signal["signal"]["legs"]}, signal
+
+    def test_polymarket_yes_legs_are_priced(self):
+        legs, _ = self._signal(self._linked(polymarket=self._polymarket()))
+        assert {b: leg["best_price"] for b, leg in legs.items()} == {
+            "home_win": 0.435, "draw": 0.335, "away_win": 0.225}
+        assert {e["source"] for e in legs["home_win"]["evidence"]} == {"model", "polymarket"}
+
+    def test_best_price_is_shopped_across_both_venues(self):
+        legs, _ = self._signal(self._linked(TestCrossSourceEndToEnd()._kalshi_payload(), self._polymarket()))
+        assert (legs["home_win"]["best_venue"], legs["home_win"]["best_price"]) == ("kalshi", 0.43)
+        assert (legs["away_win"]["best_venue"], legs["away_win"]["best_price"]) == ("polymarket", 0.225)
+
+    def test_spread_is_not_a_cheap_win_price(self):
+        markets = self._linked(polymarket=self._polymarket(self._spread()))
+        assert next(m for m in markets if m["cache_id"] == "polymarket:9")["event_urn"] == self.EVENTS[0]["_id"]
+        legs, signal = self._signal(markets)
+        assert legs["home_win"]["best_price"] == 0.435
+        assert signal["top_pick"] is None
+
+    def test_kalshi_side_series_is_not_a_win_price(self):
+        kalshi = {"markets": [{"ticker": "KXWCSPREAD-26JUN30MEXECU-MEX2", "event_ticker": "KXWCSPREAD-26JUN30MEXECU",
+                               "title": "Mexico vs Ecuador: Spreads", "subtitle": "Mexico wins by over 1.5 goals",
+                               "status": "active", "last_price": 20, "volume": 1000}]}
+        legs, _ = self._signal(self._linked(kalshi, self._polymarket()))
+        assert legs["home_win"]["best_price"] == 0.435
+
+    def test_spread_does_not_replace_the_venue_win_price_when_pairing(self):
+        markets = self._linked(TestCrossSourceEndToEnd()._kalshi_payload(), self._polymarket(self._spread()))
+        rows = {r["outcome"]: r for r in pair_cross_source({"params": {"markets": markets}})["data"]["pairs"]}
+        assert rows["mexico"]["poly_yes"] == 0.435
+
+    def test_model_gap_reads_polymarket_and_skips_the_spread(self):
+        markets = self._linked(polymarket=self._polymarket(self._spread()))
+        rows = detect_market_edges({"params": {
+            "cached_markets": markets, "forecasts": [self.FORECAST], "min_edge_bps": 1}})["data"]["edge_candidates"]
+        gaps = {r["outcome"]: r["market_price"] for r in rows if r["candidate_type"] == "model_vs_market"}
+        assert gaps == {"home_win": 0.435, "draw": 0.335, "away_win": 0.225}
+
+    def test_book_sum_leaves_out_the_other_markets_of_the_event(self):
+        payload = self._polymarket(self._spread())
+        for market in payload["markets"]:
+            market["event_id"] = "evt-1"
+        rows = detect_market_edges({"params": {
+            "cached_markets": self._linked(polymarket=payload), "min_edge_bps": 1}})["data"]["edge_candidates"]
+        book = next(r for r in rows if r["candidate_type"] == "within_venue_book_sum")
+        assert (book["book_sum"], len(book["legs"])) == (0.995, 3)
+
+    def test_archived_forecast_names_the_side_of_each_quote(self):
+        data = _module.classify_archived_forecast({"params": {
+            "forecast": self.FORECAST, "event": self.EVENTS[0],
+            "markets": self._linked(polymarket=self._polymarket(self._spread()))}})["data"]
+        gaps = compute_model_vs_market_edge({"params": {
+            "model_probabilities": self.FORECAST["probabilities"], "market_outcomes": data["market_outcomes"],
+            "home_team": "Mexico", "away_team": "Ecuador", "min_gap_bps": 1}})["data"]["gaps"]
+        assert {g["outcome"]: g["market_price"] for g in gaps} == {
+            "home_win": 0.435, "draw": 0.335, "away_win": 0.225}
+
+
 class TestComputeMarketStability:
     EV = "urn:machina:sport:soccer:team-event:mex-ecu"  # opaque; only identity matters here
     MEX = "urn:machina:sport:soccer:team:mexico:mex"
