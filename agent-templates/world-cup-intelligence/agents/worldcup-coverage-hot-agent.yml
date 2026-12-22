@@ -3,8 +3,8 @@ agent:
   title: World Cup · Coverage · Hot (Live)
   description: >
     Every 2 minutes: run the coverage gateway, then refresh markets and live
-    status only when matches are in-play. Cheap (gateway only) when nothing is
-    live.
+    status only when matches are in-play (live status also when a match is
+    stuck at 90'). Cheap (gateway only) when nothing is live.
   status: active
 
   jobs:
@@ -23,6 +23,7 @@ agent:
       outputs:
         has_live: "$.get('has_live')"
         live_count: "$.get('live_count')"
+        stale_live_count: "$.get('stale_live_count', 0)"
 
     - name: worldcup-sync-market-sources
       condition: "$.get('has_live') is True"
@@ -36,8 +37,9 @@ agent:
       outputs:
         markets_count: "$.get('markets_count')"
 
+    # Also runs for a match left at 90' with nothing else live, so it gets closed.
     - name: worldcup-refresh-live-status
-      condition: "$.get('has_live') is True"
+      condition: "$.get('has_live') is True or $.get('stale_live_count', 0) > 0"
       inputs:
         league: "1"
         season: "2026"
