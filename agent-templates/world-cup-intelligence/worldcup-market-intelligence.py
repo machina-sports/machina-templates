@@ -240,6 +240,21 @@ def _normalize_probability(value: Any) -> float | None:
     return round(numeric, 6)
 
 
+def _kalshi_price(record: dict[str, Any], *keys: str) -> float | None:
+    """First quoted Kalshi price as 0..1.
+
+    Integer fields are cents, so an integer 1 is one cent, not certainty.
+    `*_dollars` fields and fractional values are already 0..1.
+    """
+    for key in keys:
+        value = _first(record, key)
+        if value is not None:
+            if type(value) is int and not key.endswith("_dollars"):
+                value = value / 100.0
+            return _normalize_probability(value)
+    return None
+
+
 def _normalize_outcome(source: str, outcome: Any) -> dict[str, Any] | None:
     if isinstance(outcome, str):
         return {"name": outcome, "price": None, "token_id": None, "source_outcome_id": outcome}
@@ -263,23 +278,19 @@ def _kalshi_outcomes(record: dict[str, Any]) -> list[dict[str, Any]]:
     if normalized:
         return normalized
 
-    yes_price = _normalize_probability(
-        _first(
-            record,
-            "yes_price",
-            "yes_ask",
-            "yes_bid",
-            "last_price",
-            "price",
-            # Kalshi's current trade API returns dollar-string fields.
-            "last_price_dollars",
-            "yes_ask_dollars",
-            "yes_bid_dollars",
-        )
+    yes_price = _kalshi_price(
+        record,
+        "yes_price",
+        "yes_ask",
+        "yes_bid",
+        "last_price",
+        "price",
+        # Kalshi's current trade API returns dollar-string fields.
+        "last_price_dollars",
+        "yes_ask_dollars",
+        "yes_bid_dollars",
     )
-    no_price = _normalize_probability(
-        _first(record, "no_price", "no_ask", "no_bid", "no_ask_dollars", "no_bid_dollars")
-    )
+    no_price = _kalshi_price(record, "no_price", "no_ask", "no_bid", "no_ask_dollars", "no_bid_dollars")
     if no_price is None and yes_price is not None:
         no_price = round(1 - yes_price, 6)
     # Kalshi binary markets name the YES strike via yes_sub_title (e.g.
@@ -385,8 +396,8 @@ def _normalize_record(source: str, record: dict[str, Any], fetched_at: str) -> d
     # yes_bid/yes_ask (cents or dollar strings) — derive it.
     spread = _first(record, "spread", "bid_ask_spread")
     if spread is None:
-        yes_ask = _normalize_probability(_first(record, "yes_ask", "yes_ask_dollars"))
-        yes_bid = _normalize_probability(_first(record, "yes_bid", "yes_bid_dollars"))
+        yes_ask = _kalshi_price(record, "yes_ask", "yes_ask_dollars")
+        yes_bid = _kalshi_price(record, "yes_bid", "yes_bid_dollars")
         if yes_ask is not None and yes_bid is not None:
             spread = round(abs(yes_ask - yes_bid), 6)
 
@@ -884,7 +895,8 @@ def detect_market_edges(request_data):
 
       1. within_venue_book_sum: a multi-outcome event (Kalshi home/away/tie)
          whose YES prices sum away from 1.0 is mispriced against itself.
-         sum < 1 => buying every NO is a fee-blind lock; > 1 the reverse.
+         sum < 1 => buying every YES costs less than the 1.0 it pays out
+         (fee-blind); > 1 => buying every NO does.
          edge_bps = |sum - 1| * 10000.
 
       2. cross_venue_draw: when match_markets pairs a game across venues, the
@@ -940,7 +952,10 @@ def detect_market_edges(request_data):
             unique_legs.append(leg)
         priced = [(leg, _yes_price(leg)) for leg in unique_legs]
         priced = [(leg, p) for leg, p in priced if p is not None]
-        if len(priced) < 2:
+        # Only home/away/draw events pass the draw gate below, so fewer than three
+        # priced legs is an incomplete book (one leg unpriced, unreliable or not
+        # fetched). It sums far below 1.0 without any mispricing.
+        if len(priced) < 3:
             continue
         # A YES leg priced at exactly 0.0 has no bid (unpriced/illiquid), not
         # a real ~0 probability — it deflates the sum into a fake underround.
@@ -966,7 +981,7 @@ def detect_market_edges(request_data):
             "event_id": event_id,
             "book_sum": book_sum,
             "edge_bps": edge_bps,
-            "direction": "buy_all_no" if book_sum < 1 else "buy_all_yes",
+            "direction": "buy_all_yes" if book_sum < 1 else "buy_all_no",
             "legs": [
                 {"cache_id": leg.get("cache_id"), "title": leg.get("title"),
                  "outcome": (leg.get("outcomes") or [{}])[0].get("name"), "yes_price": p}
@@ -5327,7 +5342,10 @@ def compute_market_movers(request_data: dict[str, Any]) -> dict[str, Any]:
         base = baseline.get(cid)
         if not cid or not outs or not base:
             continue
-        price_now = _to_float((outs[0] or {}).get("price"))
+        price_now = (outs[0] or {}).get("price")
+        if price_now is None:  # unpriced now is unknown, not a fall to zero
+            continue
+        price_now = _to_float(price_now)
         delta = round(price_now - base["price"], 4)
         movers.append({
             "cache_id": cid,
@@ -6819,7 +6837,10 @@ def compute_signal(request_data: dict[str, Any]) -> dict[str, Any]:
     if not best:
         warnings.append("No reliable linked market prices for this event.")
 
-    overround = sum(b["best_price"] for b in best.values())
+    # De-vig only a complete 1X2 book: with a leg missing, dividing by the partial
+    # sum would report e.g. a lone 0.55 price as a 100% fair probability.
+    complete_book = all(b in best for b in ("home_win", "draw", "away_win"))
+    overround = sum(b["best_price"] for b in best.values()) if complete_book else 0.0
 
     # -- posterior (fatia 1): the model is one source of evidence among the venues ----------
     weights = dict(DEFAULT_SOURCE_WEIGHTS)
