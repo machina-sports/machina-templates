@@ -38,6 +38,7 @@ LEAGUES: dict[str, dict[str, Any]] = {
     "nfl": {
         "key": "nfl", "name": "NFL 2026", "sport": "american-football", "code": "nfl",
         "urn": "urn:machina:sport:american-football:competition:nfl-2026:nfl",
+        "season": "2026",
         "espn": {"command": "invoke_nfl", "competition": "nfl", "season_id": ""},
         "day_tz": "America/New_York",  # ESPN groups US games by the US Eastern day
         "aliases": ("nfl", "nfl-2026"),
@@ -45,6 +46,7 @@ LEAGUES: dict[str, dict[str, Any]] = {
     "nba": {
         "key": "nba", "name": "NBA 2026-27", "sport": "basketball", "code": "nba",
         "urn": "urn:machina:sport:basketball:competition:nba-2026-27:nba",
+        "season": "2026",
         "espn": {"command": "invoke_nba", "competition": "nba", "season_id": ""},
         "day_tz": "America/New_York",
         "aliases": ("nba", "nba-2026-27"),
@@ -315,10 +317,11 @@ _UCL_SEASON_END = {"2026": "2027-06-30"}
 def soccer_phase(profile: dict[str, Any], start: Any, season: Any = "") -> str:
     """Competition phase from the date and the official calendar, never from a provider's round
     text, so every provider mints the same URN. Empty when no calendar covers the date."""
-    if profile["key"] == "epl":
-        return "league"  # one phase all season
     season = _text(season) or profile["season"]
     day = _text(start)[:10]
+    if profile["key"] == "epl":
+        # one phase all season; a match from another season keeps its day
+        return "league" if not day or f"{season}-07-01" <= day <= f"{int(season) + 1}-06-30" else ""
     windows = _UCL_CALENDAR.get(season, ())
     if not windows or not (windows[0][0] <= day <= _UCL_SEASON_END[season]):
         return ""
@@ -353,6 +356,7 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
 
     Params: league (epl | ucl | nfl | nba, or an alias/URN), event_urn, team, opponent,
     event ("Arsenal vs Bournemouth"), date (YYYY-MM-DD, default today: UTC for soccer, US Eastern for NFL/NBA),
+    season (optional; only the season in the league profile is served, e.g. 2026 or 2026-27),
     require_team (True for endpoints that answer about one fixture)."""
     params = _params(request_data)
     warnings: list[str] = []
@@ -384,7 +388,13 @@ def plan_request(request_data: dict[str, Any]) -> dict[str, Any]:
         ok = False
         reason = "fixture_selector_required"
         warnings.append("Supply the schedule date for a season-scoped soccer URN.")
-    season = _text(params.get("season")) or (parsed or {}).get("season") or (profile or {}).get("season", "")
+    season = (profile or {}).get("season", "")
+    requested = _text(params.get("season")) or (parsed or {}).get("season") or season
+    if profile and requested[:4] != season:
+        # The providers are asked for the current season only; its data must not answer for another one.
+        ok = False
+        reason = "unsupported_parameter"
+        warnings.append(f"season {requested!r} is not served; {profile['name']} starts in {season}.")
     espn = (profile or {}).get("espn") or {}
     return {"status": True, "data": {
         "served": bool(ok),

@@ -332,3 +332,27 @@ def test_daily_soccer_urn_needs_schedule_day():
     assert missing["provenance"]["reason_code"] == "fixture_selector_required"
     plan = run("plan_request", date="2026-12-13", **params)
     assert plan["served"] and plan["season"] == "2026"
+
+
+@pytest.mark.parametrize("league", ["epl", "ucl", "nfl", "nba"])
+def test_only_the_served_season_is_answered(league):
+    for season in ("", "2026", "2026-27", "2026/27"):
+        plan = run("plan_request", league=league, season=season)
+        assert plan["served"] and plan["season"] == "2026"
+    plan = run("plan_request", league=league, season="2024")
+    assert not plan["served"]
+    assert plan["provenance"]["reason_code"] == "unsupported_parameter"
+    assert "2024" in plan["warnings"][0]
+
+
+def test_a_urn_from_another_season_is_refused():
+    urn = "urn:machina:sport:soccer:event:arsenal-vs-everton:2025-league:eng"
+    plan = run("plan_request", event_urn=urn, date="2026-12-13", daily_only=True, require_team=True)
+    assert not plan["served"] and plan["provenance"]["reason_code"] == "unsupported_parameter"
+
+
+@pytest.mark.parametrize("day,scope", [("2026-08-15", "2026-league"), ("2027-05-23", "2026-league"),
+                                       ("2025-12-01", "20251201"), ("2027-08-14", "20270814")])
+def test_an_epl_match_from_another_season_is_not_named_as_this_one(day, scope):
+    urn = MODULE.event_urn(MODULE.LEAGUES["epl"], "Arsenal", "Everton", day)
+    assert urn == f"urn:machina:sport:soccer:event:arsenal-vs-everton:{scope}:eng"

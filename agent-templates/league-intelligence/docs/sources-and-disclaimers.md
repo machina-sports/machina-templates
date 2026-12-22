@@ -35,7 +35,8 @@ Brasileirão is refused by name: the BR competition sync was disabled on
   the match date and the official UEFA 2026/27 calendar (league phase until the
   play-offs start on 16 Feb 2027, then play-off, R16, QF, SF, final), never from a
   provider's round text. A postponed match
-  keeps its phase within its window. EPL is always `league`. A UCL season with no
+  keeps its phase within its window. EPL is always `league`; an EPL match outside July 2026 to
+  June 2027 falls back to the day. A UCL season with no
   calendar in the code falls back to the day. Pass a schedule date alongside season-scoped soccer URNs for daily lookups. The reviewed seller can match an already indexed URN directly.
 - NFL/NBA repeat pairings, so their scope is the ESPN schedule day (US Eastern); a
   postponed NFL/NBA game gets a new URN.
@@ -56,7 +57,7 @@ Brasileirão is refused by name: the BR competition sync was disabled on
 ## Unserved answers
 
 Ambiguous, not found (fixture, or a team missing from the table), not served
-(Brasileirão, unknown league) and provider failures carry `provenance.reason_code`. The contract maps them to HTTP 400 / 404 /
+(Brasileirão, unknown league, a `season` other than the current one) and provider failures carry `provenance.reason_code`. The contract maps them to HTTP 400 / 404 /
 503, never billed, as World Cup Intelligence does for `/world-cup/v1`. The gateway
 has that mapping for `/world-cup/v1` only: `/leagues/v1` routes with it are a
 precondition for any import.
