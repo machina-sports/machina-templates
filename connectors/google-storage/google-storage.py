@@ -4,6 +4,7 @@ from google.auth import identity_pool
 
 import json
 import mimetypes
+import shutil
 import tempfile
 import urllib.request
 import urllib.error
@@ -145,6 +146,7 @@ def invoke_upload(request_data):
         return {"status": "error", "message": "API key is required."}
 
     temp_sa_path = None
+    download_temp_path = None
     try:
         # Accept service account as dict, JSON string, or path to JSON file
         service_account_info = None
@@ -237,12 +239,13 @@ def invoke_upload(request_data):
                     path_parts = parsed_url.path.lstrip("/").split("/", 1)
                     if len(path_parts) >= 2:
                         source_bucket_name = path_parts[0]
-                        source_blob_name = path_parts[1]
+                        source_blob_name = urllib.parse.unquote(path_parts[1])
 
                 if is_gcs_url and source_bucket_name and source_blob_name:
                     source_bucket = client.bucket(source_bucket_name)
                     source_blob = source_bucket.blob(source_blob_name)
                     source_blob.download_to_filename(download_temp_path)
+                    source_type = source_blob.content_type
                 else:
                     # Instagram/Facebook CDN 403s minimal/bot-like agents, so send a
                     # full browser User-Agent and (for IG/FB hosts) an instagram.com
@@ -261,18 +264,23 @@ def invoke_upload(request_data):
                             or "instagram" in file_input):
                         _dl_headers["Referer"] = "https://www.instagram.com/"
                     req = urllib.request.Request(file_input, headers=_dl_headers)
-                    with urllib.request.urlopen(req) as response:
+                    with urllib.request.urlopen(req, timeout=60) as response:
+                        source_type = response.headers.get("Content-Type")
                         with open(download_temp_path, "wb") as f:
-                            f.write(response.read())
+                            shutil.copyfileobj(response, f)
 
-                content_type, _ = mimetypes.guess_type(download_temp_path)
-                content_type = content_type or "application/octet-stream"
+                # The temp file has no extension, so its name says nothing.
+                if source_type in ("application/octet-stream", "binary/octet-stream"):
+                    source_type = None
+                content_type = (
+                    params.get("content_type")
+                    or source_type
+                    or mimetypes.guess_type(filename)[0]
+                    or "application/octet-stream"
+                )
 
                 with open(download_temp_path, "rb") as f:
                     blob.upload_from_file(f, content_type=content_type)
-
-                if os.path.exists(download_temp_path):
-                    os.unlink(download_temp_path)
             except urllib.error.URLError as e:
                 return {
                     "status": "error",
@@ -303,10 +311,12 @@ def invoke_upload(request_data):
     except Exception as e:
         return {"status": "error", "message": f"Exception when uploading file: {e}"}
     finally:
-        if temp_sa_path and os.path.exists(temp_sa_path):
-            os.unlink(temp_sa_path)
+        for temp_path in (temp_sa_path, download_temp_path):
+            if temp_path and os.path.exists(temp_path):
+                os.unlink(temp_path)
 
-    public_url = f"https://storage.googleapis.com/{bucket_name}/{remote}"
+    # Encode the name, or a space or a literal % in it makes a link that does not open.
+    public_url = f"https://storage.googleapis.com/{bucket_name}/{urllib.parse.quote(remote, safe='/!$&()*+,;=:@')}"
     gcs_uri = f"gs://{bucket_name}/{remote}"
 
     return {
