@@ -162,14 +162,34 @@ def instagram_get_profile(request_data):
         if not user:
             return {"status": False, "data": None, "message": f"No profile data returned for handle '{handle}'."}
 
+        # Some public profiles hide individual counts. Never report a missing
+        # measurement as zero or borrow a snapshot from a different handle.
+        previous = params.get("previous_counts") or {}
+        carried = []
+        counts = {}
+        for field, edge in (("followers_count", "edge_followed_by"),
+                            ("following_count", "edge_follow"),
+                            ("media_count", "edge_owner_to_timeline_media")):
+            value = user.get(edge)
+            count = value.get("count") if isinstance(value, dict) else None
+            if count is None:
+                if not (str(user.get("username") or "").lower() == handle.lower()
+                        == str(previous.get("handle") or "").lower()
+                        and type(previous.get(field)) is int and previous[field] >= 0):
+                    return {"status": False, "data": None, "message": f"Unavailable Instagram {field}"}
+                count = previous[field]
+                carried.append(field)
+            counts[field] = int(count)
+        if len(carried) == len(counts):
+            return {"status": False, "data": None, "message": "No current Instagram counts"}
+
         profile = {
             "user_id": str(user.get("id", "")),
             "username": str(user.get("username", "")),
             "full_name": str(user.get("full_name", "")),
             "biography": str(user.get("biography", "") or ""),
-            "followers_count": int(user.get("edge_followed_by", {}).get("count", 0)) if isinstance(user.get("edge_followed_by"), dict) else 0,
-            "following_count": int(user.get("edge_follow", {}).get("count", 0)) if isinstance(user.get("edge_follow"), dict) else 0,
-            "media_count": int(user.get("edge_owner_to_timeline_media", {}).get("count", 0)) if isinstance(user.get("edge_owner_to_timeline_media"), dict) else 0,
+            **counts,
+            "carried_counts": carried,
             "is_verified": bool(user.get("is_verified", False)),
             "is_private": bool(user.get("is_private", False)),
             "profile_pic_url": str(user.get("profile_pic_url_hd", user.get("profile_pic_url", "")) or ""),
@@ -288,7 +308,7 @@ def instagram_get_posts(request_data):
             caption_text = caption.get("text", "")
         elif isinstance(caption, str):
             caption_text = caption
-        return {
+        post = {
             "id": item.get("id", ""),
             "shortcode": item.get("code", item.get("shortcode", "")),
             "media_type": item.get("media_type", 0),
@@ -300,6 +320,23 @@ def instagram_get_posts(request_data):
             "image_url": _sv_first_image_url(item),
             "video_url": item.get("video_url", ""),
         }
+
+        if params.get("attribution") is True:
+            # A publisher page can include collaborative posts with a different author.
+            def handles(rows):
+                if isinstance(rows, dict):
+                    rows = rows.values()
+                return sorted({str((row.get("user") or row).get("username") or "").lower()
+                               for row in (rows or []) if isinstance(row, dict)
+                               and isinstance(row.get("user") or row, dict)} - {""})
+            tags = item.get("usertags") or {}
+            post.update(tagged=handles(tags.get("in", []) if isinstance(tags, dict) else []),
+                        coauthors=handles(item.get("coauthor_producers")),
+                        author=(handles([item.get("user")]) or [None])[0])
+            for metric in ("play_count", "like_count", "comment_count"):
+                count = item.get(metric)
+                post[metric] = count if type(count) is int and count >= 0 else None
+        return post
 
     try:
         headers = request_data.get("headers", {})
