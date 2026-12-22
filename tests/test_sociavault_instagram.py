@@ -30,31 +30,38 @@ def snapshot(handle="sample"):
 
 
 def counts(result):
+    assert result["status"] is True
     data = result["data"]["profile"]
-    return [data[key] for key in COUNTS], data["carried_counts"]
+    return [data[key] for key in COUNTS], data["missing_counts"], data["carried_counts"]
 
 
 def test_complete_profile_keeps_real_zeros():
-    assert counts(profile(followers=0, following=0, media="5")) == ([0, 0, 5], [])
+    assert counts(profile(followers=0, following=0, media="5")) == ([0, 0, 5], [], [])
+
+
+def test_missing_count_is_unknown_and_named_not_zero_and_not_an_error():
+    assert counts(profile(media=None)) == ([1, 2, None], ["media_count"], [])
+
+
+def test_existing_callers_that_coerce_counts_still_work():
+    data = profile(media=None)["data"]["profile"]
+    assert int(data.get("media_count", 0) or 0) == 0
 
 
 def test_missing_count_is_carried_from_the_same_handle_and_named():
-    assert counts(profile(followers=None, following=0, previous=snapshot())) == ([42, 0, 3], ["followers_count"])
+    assert counts(profile(followers=None, following=0, previous=snapshot())) == ([42, 0, 3], [], ["followers_count"])
 
 
-def test_missing_count_without_a_previous_value_is_an_error_not_zero():
-    result = profile(media=None)
-    assert result["status"] is False
-    assert result["message"] == "Unavailable Instagram media_count"
-
-
-@pytest.mark.parametrize("kwargs", [
-    {"followers": None, "previous": snapshot("different")},
-    {"followers": None, "previous": snapshot(), "username": "different"},
-    {"followers": None, "following": None, "media": None, "previous": snapshot()},
+@pytest.mark.parametrize("kwargs, missing", [
+    ({"followers": None, "previous": snapshot("different")}, ["followers_count"]),
+    ({"followers": None, "previous": snapshot(), "username": "different"}, ["followers_count"]),
+    ({"followers": None, "previous": "not a dict"}, ["followers_count"]),
+    ({"followers": None, "following": None, "media": None, "previous": snapshot()}, list(COUNTS)),
 ])
-def test_never_carries_across_accounts_or_without_a_current_count(kwargs):
-    assert profile(**kwargs)["status"] is False
+def test_never_carries_across_accounts_or_without_a_current_count(kwargs, missing):
+    values, reported, carried = counts(profile(**kwargs))
+    assert reported == missing and carried == []
+    assert [k for k, v in zip(COUNTS, values) if v is None] == missing
 
 
 ITEM = {"code": "ABC", "user": {"username": "Publisher", "email": "private"},

@@ -162,26 +162,29 @@ def instagram_get_profile(request_data):
         if not user:
             return {"status": False, "data": None, "message": f"No profile data returned for handle '{handle}'."}
 
-        # Some public profiles hide individual counts. Never report a missing
-        # measurement as zero or borrow a snapshot from a different handle.
-        previous = params.get("previous_counts") or {}
-        carried = []
-        counts = {}
-        for field, edge in (("followers_count", "edge_followed_by"),
-                            ("following_count", "edge_follow"),
-                            ("media_count", "edge_owner_to_timeline_media")):
+        # Some public profiles hide individual counts. A hidden count is None and
+        # listed in missing_counts, never zero. The caller may pass its last known
+        # values for the same handle; a reused value is listed in carried_counts.
+        def _count(edge):
             value = user.get(edge)
             count = value.get("count") if isinstance(value, dict) else None
-            if count is None:
-                if not (str(user.get("username") or "").lower() == handle.lower()
-                        == str(previous.get("handle") or "").lower()
-                        and type(previous.get(field)) is int and previous[field] >= 0):
-                    return {"status": False, "data": None, "message": f"Unavailable Instagram {field}"}
-                count = previous[field]
-                carried.append(field)
-            counts[field] = int(count)
-        if len(carried) == len(counts):
-            return {"status": False, "data": None, "message": "No current Instagram counts"}
+            return None if count is None else int(count)
+
+        counts = {
+            "followers_count": _count("edge_followed_by"),
+            "following_count": _count("edge_follow"),
+            "media_count": _count("edge_owner_to_timeline_media"),
+        }
+        carried = []
+        previous = params.get("previous_counts")
+        # Without any current count the response is not evidence of a live profile.
+        if (isinstance(previous, dict) and any(c is not None for c in counts.values())
+                and str(user.get("username") or "").lower() == handle.lower()
+                == str(previous.get("handle") or "").lower()):
+            for field, count in counts.items():
+                if count is None and type(previous.get(field)) is int and previous[field] >= 0:
+                    counts[field] = previous[field]
+                    carried.append(field)
 
         profile = {
             "user_id": str(user.get("id", "")),
@@ -189,6 +192,7 @@ def instagram_get_profile(request_data):
             "full_name": str(user.get("full_name", "")),
             "biography": str(user.get("biography", "") or ""),
             **counts,
+            "missing_counts": [field for field, count in counts.items() if count is None],
             "carried_counts": carried,
             "is_verified": bool(user.get("is_verified", False)),
             "is_private": bool(user.get("is_private", False)),
