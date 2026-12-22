@@ -1,3 +1,27 @@
+import json
+
+
+def _inputs(request_data):
+    """Command inputs: workflows send them under `params`, direct callers may use the top level.
+
+    Unset inputs are dropped so that the command defaults apply."""
+    request = request_data if isinstance(request_data, dict) else {}
+    params = request.get("params")
+    if isinstance(params, dict):
+        request = {**request, **params}
+    return {key: value for key, value in request.items() if value not in (None, "")}
+
+
+def _json_list(value):
+    """Polymarket sends outcomes, prices and token ids as JSON text, e.g. '["Yes", "No"]'."""
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return []
+    return value if isinstance(value, list) else []
+
+
 def get_sports_markets(request_data):
     import json
     import urllib.request
@@ -34,9 +58,9 @@ def get_sports_markets(request_data):
             return default
 
     def _normalize_market(market):
-        clob_token_ids = market.get("clobTokenIds", [])
-        outcomes = market.get("outcomes", [])
-        outcome_prices = market.get("outcomePrices", [])
+        clob_token_ids = _json_list(market.get("clobTokenIds"))
+        outcomes = _json_list(market.get("outcomes"))
+        outcome_prices = _json_list(market.get("outcomePrices"))
         parsed_prices = []
         if outcome_prices:
             for p in outcome_prices:
@@ -76,7 +100,7 @@ def get_sports_markets(request_data):
         }
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         query = {
             "tag_id": params.get("tag_id", SPORTS_TAG_ID),
             "limit": min(int(params.get("limit", 50)), 100),
@@ -140,9 +164,9 @@ def get_sports_events(request_data):
             return default
 
     def _normalize_market(market):
-        clob_token_ids = market.get("clobTokenIds", [])
-        outcomes = market.get("outcomes", [])
-        outcome_prices = market.get("outcomePrices", [])
+        clob_token_ids = _json_list(market.get("clobTokenIds"))
+        outcomes = _json_list(market.get("outcomes"))
+        outcome_prices = _json_list(market.get("outcomePrices"))
         parsed_prices = []
         if outcome_prices:
             for p in outcome_prices:
@@ -203,7 +227,7 @@ def get_sports_events(request_data):
         }
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         query = {
             "tag_id": params.get("tag_id", SPORTS_TAG_ID),
             "limit": min(int(params.get("limit", 50)), 100),
@@ -256,7 +280,7 @@ def get_series(request_data):
             return {"error": True, "message": str(e)}
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         query = {
             "limit": min(int(params.get("limit", 100)), 200),
             "offset": int(params.get("offset", 0)),
@@ -320,9 +344,9 @@ def get_market_details(request_data):
             return default
 
     def _normalize_market(market):
-        clob_token_ids = market.get("clobTokenIds", [])
-        outcomes = market.get("outcomes", [])
-        outcome_prices = market.get("outcomePrices", [])
+        clob_token_ids = _json_list(market.get("clobTokenIds"))
+        outcomes = _json_list(market.get("outcomes"))
+        outcome_prices = _json_list(market.get("outcomePrices"))
         parsed_prices = []
         if outcome_prices:
             for p in outcome_prices:
@@ -362,7 +386,7 @@ def get_market_details(request_data):
         }
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         market_id = params.get("market_id", "")
         slug = params.get("slug", "")
         if not market_id and not slug:
@@ -416,9 +440,9 @@ def get_event_details(request_data):
             return default
 
     def _normalize_market(market):
-        clob_token_ids = market.get("clobTokenIds", [])
-        outcomes = market.get("outcomes", [])
-        outcome_prices = market.get("outcomePrices", [])
+        clob_token_ids = _json_list(market.get("clobTokenIds"))
+        outcomes = _json_list(market.get("outcomes"))
+        outcome_prices = _json_list(market.get("outcomePrices"))
         parsed_prices = []
         if outcome_prices:
             for p in outcome_prices:
@@ -479,14 +503,18 @@ def get_event_details(request_data):
         }
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         event_id = params.get("event_id", "")
         slug = params.get("slug", "")
         if not event_id and not slug:
             return {"status": False, "data": None, "message": "Either event_id or slug is required"}
 
-        endpoint = f"/events/{slug}" if slug else f"/events/{event_id}"
-        response = _request(endpoint)
+        if slug:  # events are found by slug through the query, not the path
+            response = _request("/events", params={"slug": slug})
+            if isinstance(response, list):
+                response = response[0] if response else None
+        else:
+            response = _request(f"/events/{event_id}")
         if isinstance(response, dict) and response.get("error"):
             return {"status": False, "data": None, "message": f"API error ({response.get('status_code', 'unknown')}): {response.get('message', '')}"}
         if not response or (isinstance(response, dict) and not response.get("id")):
@@ -536,7 +564,7 @@ def get_market_prices(request_data):
         return isinstance(response, dict) and response.get("error")
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         token_id = params.get("token_id", "")
         token_ids = params.get("token_ids", [])
 
@@ -604,7 +632,7 @@ def get_order_book(request_data):
             return default
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         token_id = params.get("token_id", "")
         if not token_id:
             return {"status": False, "data": None, "message": "token_id is required"}
@@ -613,8 +641,9 @@ def get_order_book(request_data):
         if isinstance(response, dict) and response.get("error"):
             return {"status": False, "data": None, "message": f"API error ({response.get('status_code', 'unknown')}): {response.get('message', '')}"}
 
-        bids = response.get("bids", [])
-        asks = response.get("asks", [])
+        # Polymarket lists the worst level first; put the best one first.
+        bids = sorted(response.get("bids") or [], key=lambda b: _safe_float(b.get("price")), reverse=True)
+        asks = sorted(response.get("asks") or [], key=lambda a: _safe_float(a.get("price")))
         best_bid = _safe_float(bids[0].get("price")) if bids else 0
         best_ask = _safe_float(asks[0].get("price")) if asks else 0
         spread = round(best_ask - best_bid, 4) if best_bid and best_ask else None
@@ -705,9 +734,9 @@ def search_markets(request_data):
             return default
 
     def _normalize_market(market):
-        clob_token_ids = market.get("clobTokenIds", [])
-        outcomes = market.get("outcomes", [])
-        outcome_prices = market.get("outcomePrices", [])
+        clob_token_ids = _json_list(market.get("clobTokenIds"))
+        outcomes = _json_list(market.get("outcomes"))
+        outcome_prices = _json_list(market.get("outcomePrices"))
         parsed_prices = []
         if outcome_prices:
             for p in outcome_prices:
@@ -747,7 +776,7 @@ def search_markets(request_data):
         }
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         query = params.get("query", "").lower()
         limit = min(int(params.get("limit", 20)), 50)
 
@@ -817,7 +846,7 @@ def get_price_history(request_data):
             return {"error": True, "message": str(e)}
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         token_id = params.get("token_id", "")
         if not token_id:
             return {"status": False, "data": None, "message": "token_id is required"}
@@ -875,7 +904,7 @@ def get_last_trade_price(request_data):
             return default
 
     try:
-        params = request_data if isinstance(request_data, dict) else {}
+        params = _inputs(request_data)
         token_id = params.get("token_id", "")
         if not token_id:
             return {"status": False, "data": None, "message": "token_id is required"}
