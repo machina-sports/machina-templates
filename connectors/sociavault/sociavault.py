@@ -31,6 +31,7 @@ def get_credits(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -101,6 +102,7 @@ def instagram_get_profile(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -269,6 +271,7 @@ def instagram_get_posts(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -413,6 +416,7 @@ def instagram_get_reels(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -534,6 +538,7 @@ def instagram_get_post_info(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -636,6 +641,7 @@ def instagram_get_comments(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -745,6 +751,7 @@ def instagram_get_highlights(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -849,6 +856,7 @@ def instagram_get_transcript(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         try:

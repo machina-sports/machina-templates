@@ -82,3 +82,21 @@ def test_post_attribution_returns_handles_only_and_keeps_missing_metrics_empty()
     assert (data["author"], data["coauthors"], data["tagged"]) == ("publisher", ["coauthor"], ["tagged"])
     assert "private" not in str(data)
     assert (data["like_count"], data["play_count"], data["comment_count"]) == (0, None, None)
+
+
+@pytest.mark.parametrize("command, params", [
+    ("get_credits", {}),
+    ("instagram_get_profile", {"handle": "sample"}),
+    ("instagram_get_posts", {"handle": "sample"}),
+    ("instagram_get_reels", {"handle": "sample"}),
+    ("instagram_get_post_info", {"url": "https://www.instagram.com/p/abc/"}),
+    ("instagram_get_comments", {"url": "https://www.instagram.com/p/abc/"}),
+    ("instagram_get_highlights", {"handle": "sample"}),
+    ("instagram_get_transcript", {"url": "https://www.instagram.com/p/abc/"}),
+])
+def test_requests_name_their_client(command, params):
+    # Python's default client name has been refused with HTTP 403 in front of this provider.
+    with patch("urllib.request.urlopen") as get:
+        get.return_value.__enter__.return_value.read.return_value = b"{}"
+        COMMANDS[command]({"headers": {"api_key": "synthetic"}, "params": params})
+        assert get.call_args.args[0].get_header("User-agent", "").startswith("MachinaSports/")
