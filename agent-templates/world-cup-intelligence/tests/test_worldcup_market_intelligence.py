@@ -1547,6 +1547,46 @@ class TestLinkMarketEntities:
         assert r["normalized_markets"][0]["related_team_urns"] == []
         assert r["normalized_markets"][0]["event_urn"] is None
 
+    TWO_LEGS = [
+        {"_id": "urn:machina:sport:soccer:event:arsenal-vs-chelsea:20260912:eng", "schema:startDate": "2026-09-12T14:00:00Z"},
+        {"_id": "urn:machina:sport:soccer:event:chelsea-vs-arsenal:20270213:eng", "schema:startDate": "2027-02-13T15:00:00Z"},
+    ]
+
+    def _link_two_legs(self, slug, events=None, **market):
+        teams = [{"_id": "urn:machina:sport:soccer:team:arsenal:eng", "name": "Arsenal"},
+                 {"_id": "urn:machina:sport:soccer:team:chelsea:eng", "name": "Chelsea"}]
+        events = [{**ev, "sport:competitors": [{"@id": t["_id"]} for t in teams]} for ev in (events or self.TWO_LEGS)]
+        markets = [{"cache_id": "m", "title": "Arsenal vs Chelsea Winner?", "slug": slug, "outcomes": [], **market}]
+        return link_market_entities({"params": {
+            "markets": markets, "teams": teams, "events": events}})["data"]["normalized_markets"][0]
+
+    def test_market_links_to_the_match_on_its_own_date(self):
+        first, second = (ev["_id"] for ev in self.TWO_LEGS)
+        for slug, expected in (
+            ("KXEPLGAME-26SEP12ARSCHE-ARS", first),
+            ("KXEPLGAME-27FEB13CHEARS-ARS", second),
+            ("epl-ars-che-2026-09-12-ars", first),
+            ("epl-che-ars-2027-02-13-ars", second),
+            ("epl-ars-che-2026-09-11-ars", first),  # late kickoff: the venue's local day is one earlier
+        ):
+            for events in (self.TWO_LEGS, self.TWO_LEGS[::-1]):
+                assert self._link_two_legs(slug, events)["event_urn"] == expected, slug
+
+    def test_two_possible_matches_and_no_usable_date_stays_unlinked(self):
+        assert self._link_two_legs("arsenal-chelsea-winner")["event_urn"] is None
+        assert self._link_two_legs("epl-ars-che-2026-12-01-ars")["event_urn"] is None
+
+    def test_one_possible_match_links_without_a_date(self):
+        only = self.TWO_LEGS[:1]
+        assert self._link_two_legs("arsenal-chelsea-winner", only)["event_urn"] == only[0]["_id"]
+
+    def test_same_match_stored_twice_still_links(self):
+        assert self._link_two_legs("arsenal-chelsea-winner", self.TWO_LEGS[:1] * 2)["event_urn"] == self.TWO_LEGS[0]["_id"]
+
+    def test_competition_comes_from_the_market(self):
+        market = self._link_two_legs("KXEPLGAME-26SEP12ARSCHE-ARS", competition="premier-league-2026")
+        assert market["competition_urn"] == "urn:machina:sport:soccer:competition:premier-league-2026:eng"
+
 
 class TestMarketSnapshotsAndMovers:
     def test_snapshot_id_is_hourly_and_slim(self):
