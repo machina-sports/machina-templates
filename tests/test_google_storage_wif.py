@@ -134,8 +134,10 @@ def _download_headers(monkeypatch, url):
         def __exit__(self, *a):
             return False
 
-        def read(self):
-            return b"\x89PNG"
+        headers = {"Content-Type": "image/png"}
+
+        def read(self, size=-1, _data=[b"\x89PNG"]):
+            return _data.pop() if _data else b""
 
     def fake_urlopen(req, *a, **k):
         seen.append({k.lower(): v for k, v in req.header_items()})
