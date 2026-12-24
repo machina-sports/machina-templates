@@ -17,8 +17,12 @@ use and the answer carries data. `commercial_use_status` (`allowed`, `not_allowe
 
 | Source | `commercial_use` / status | Basis |
 |---|---|---|
-| `sports-skills/espn` | false / `not_allowed` | Public ESPN data; the sports-skills package marks it `commercial_use: false` |
-| `sports-skills/fpl` | false / `not_allowed` | Fantasy Premier League availability feed; public, not licensed for resale |
+| `sports-skills/espn` | true / `allowed` | Public ESPN data, enabled for `/leagues/v1` only |
+| `sports-skills/fpl` | true / `allowed` | Public Fantasy Premier League availability feed, enabled for `/leagues/v1` only |
+
+For these two sources, `allowed` is a setting of `/leagues/v1`, not a licence from the
+provider. The sports-skills package marks both `commercial_use: false`, so other products
+must not rely on this table.
 
 The reviewed seller can separately ingest independently authored Machina records. Public records must retain their provenance.
 
@@ -69,10 +73,9 @@ precondition for any import.
 
 ## Price (proposal, not active)
 
-Nothing is priced in `openapi-import-source.json`. Proposal for when the
-data-rights decision (owner: André) is taken: $0.01 per call, service
+Nothing is priced in `openapi-import-source.json`. Proposal: $0.01 per call, service
 `league-intelligence`, billed only when
-`provenance.commercial_use` is true. ESPN and FPL remain `not_allowed` for commercial use.
+`provenance.commercial_use` is true. ESPN and FPL are enabled for `/leagues/v1` only.
 
 Required disclaimer:
 

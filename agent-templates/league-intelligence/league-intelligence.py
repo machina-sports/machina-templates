@@ -61,10 +61,12 @@ SOURCES: dict[str, dict[str, Any]] = {
     # No licence is cited in the repo: keep the claim unverified until the data-rights decision (owner: André).
     "api-football": {"source": "api-football", "commercial_use": False, "commercial_use_status": "unverified",
                      "rights_note": "Machina API-Football subscription; no licence or contract terms for resale are cited, so commercial use is unverified."},
-    "espn": {"source": "sports-skills/espn", "commercial_use": False, "commercial_use_status": "not_allowed",
-             "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."},
-    "fpl": {"source": "sports-skills/fpl", "commercial_use": False, "commercial_use_status": "not_allowed",
-            "rights_note": "Fantasy Premier League availability through sports-skills; public, not licensed for resale."},
+    # Enabled for /leagues/v1 only; the flag is not a provider licence. The sports-skills package marks
+    # both commercial_use false. See docs/sources-and-disclaimers.md.
+    "espn": {"source": "sports-skills/espn", "commercial_use": True, "commercial_use_status": "allowed",
+             "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."},
+    "fpl": {"source": "sports-skills/fpl", "commercial_use": True, "commercial_use_status": "allowed",
+            "rights_note": "Public Fantasy Premier League availability through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."},
 }
 
 _TEAM_STOPWORDS = {"fc", "afc", "cf", "sc", "the", "and", "club", "de", "ac", "ssc", "as"}
@@ -234,7 +236,7 @@ def _sources(*keys: str) -> list[dict[str, Any]]:
 # Same contract as World Cup Intelligence coverage.reason_code: request-side codes are HTTP 400/404,
 # provider_unavailable is 503, and the gateway never bills any of them.
 _CU_REASON = {
-    "allowed": "Every source used allows commercial use.",
+    "allowed": "Every source used is enabled for /leagues/v1.",
     "not_allowed": "At least one source used does not allow commercial use.",
     "unverified": "A source's resale terms are not cited; pending the data-rights decision.",
     "no_data": "The answer carries no data.",
