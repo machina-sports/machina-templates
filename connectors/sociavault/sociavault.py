@@ -31,6 +31,7 @@ def get_credits(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -101,6 +102,7 @@ def instagram_get_profile(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -162,14 +164,38 @@ def instagram_get_profile(request_data):
         if not user:
             return {"status": False, "data": None, "message": f"No profile data returned for handle '{handle}'."}
 
+        # Some public profiles hide individual counts. A hidden count is None and
+        # listed in missing_counts, never zero. The caller may pass its last known
+        # values for the same handle; a reused value is listed in carried_counts.
+        def _count(edge):
+            value = user.get(edge)
+            count = value.get("count") if isinstance(value, dict) else None
+            return None if count is None else int(count)
+
+        counts = {
+            "followers_count": _count("edge_followed_by"),
+            "following_count": _count("edge_follow"),
+            "media_count": _count("edge_owner_to_timeline_media"),
+        }
+        carried = []
+        previous = params.get("previous_counts")
+        # Without any current count the response is not evidence of a live profile.
+        if (isinstance(previous, dict) and any(c is not None for c in counts.values())
+                and str(user.get("username") or "").lower() == handle.lower()
+                == str(previous.get("handle") or "").lower()):
+            for field, count in counts.items():
+                if count is None and type(previous.get(field)) is int and previous[field] >= 0:
+                    counts[field] = previous[field]
+                    carried.append(field)
+
         profile = {
             "user_id": str(user.get("id", "")),
             "username": str(user.get("username", "")),
             "full_name": str(user.get("full_name", "")),
             "biography": str(user.get("biography", "") or ""),
-            "followers_count": int(user.get("edge_followed_by", {}).get("count", 0)) if isinstance(user.get("edge_followed_by"), dict) else 0,
-            "following_count": int(user.get("edge_follow", {}).get("count", 0)) if isinstance(user.get("edge_follow"), dict) else 0,
-            "media_count": int(user.get("edge_owner_to_timeline_media", {}).get("count", 0)) if isinstance(user.get("edge_owner_to_timeline_media"), dict) else 0,
+            **counts,
+            "missing_counts": [field for field, count in counts.items() if count is None],
+            "carried_counts": carried,
             "is_verified": bool(user.get("is_verified", False)),
             "is_private": bool(user.get("is_private", False)),
             "profile_pic_url": str(user.get("profile_pic_url_hd", user.get("profile_pic_url", "")) or ""),
@@ -245,6 +271,7 @@ def instagram_get_posts(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -288,7 +315,7 @@ def instagram_get_posts(request_data):
             caption_text = caption.get("text", "")
         elif isinstance(caption, str):
             caption_text = caption
-        return {
+        post = {
             "id": item.get("id", ""),
             "shortcode": item.get("code", item.get("shortcode", "")),
             "media_type": item.get("media_type", 0),
@@ -300,6 +327,23 @@ def instagram_get_posts(request_data):
             "image_url": _sv_first_image_url(item),
             "video_url": item.get("video_url", ""),
         }
+
+        if params.get("attribution") is True:
+            # A publisher page can include collaborative posts with a different author.
+            def handles(rows):
+                if isinstance(rows, dict):
+                    rows = rows.values()
+                return sorted({str((row.get("user") or row).get("username") or "").lower()
+                               for row in (rows or []) if isinstance(row, dict)
+                               and isinstance(row.get("user") or row, dict)} - {""})
+            tags = item.get("usertags") or {}
+            post.update(tagged=handles(tags.get("in", []) if isinstance(tags, dict) else []),
+                        coauthors=handles(item.get("coauthor_producers")),
+                        author=(handles([item.get("user")]) or [None])[0])
+            for metric in ("play_count", "like_count", "comment_count"):
+                count = item.get(metric)
+                post[metric] = count if type(count) is int and count >= 0 else None
+        return post
 
     try:
         headers = request_data.get("headers", {})
@@ -372,6 +416,7 @@ def instagram_get_reels(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -493,6 +538,7 @@ def instagram_get_post_info(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -595,6 +641,7 @@ def instagram_get_comments(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -704,6 +751,7 @@ def instagram_get_highlights(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         # Retry-with-backoff: SociaVault's scrape endpoints are flaky under
@@ -808,6 +856,7 @@ def instagram_get_transcript(request_data):
                 url += "?" + "&".join(f"{k}={urllib.parse.quote(str(v))}" for k, v in clean.items())
         req = urllib.request.Request(url)
         req.add_header("Accept", "application/json")
+        req.add_header("User-Agent", "MachinaSports/1.0 (+https://machina.gg)")
         if api_key:
             req.add_header("X-API-Key", api_key)
         try:
