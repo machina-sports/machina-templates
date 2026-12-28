@@ -408,8 +408,8 @@ VALIDATOR_REQUIREMENTS = "requirements-iptc-validator.txt"
 #: Python environment, so it uses the same reviewed immutable action commits as
 #: the release build rather than mutable major-version tags.
 CHECKOUT_ACTION = (
-    "uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
-    "  # v4"
+    "uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09"
+    " # v5.1.0"
 )
 SETUP_PYTHON_ACTION = (
     "uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
