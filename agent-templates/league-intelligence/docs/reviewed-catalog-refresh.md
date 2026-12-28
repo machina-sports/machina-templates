@@ -27,9 +27,9 @@ The job refuses to publish above 900 kB, because a ConfigMap holds 1 MiB.
 
 1. **A client-api image that accepts the sources.** The connector enables
    `sports-skills/espn` and `sports-skills/fpl` for `/leagues/v1`, but the importer in the
-   job's image must accept them too. The digest currently in the manifest predates that
-   and refuses every record: replace it with the digest the pod runs. `api-football`
-   stays refused.
+   job's image must accept them too. The digest in the manifest does. The pod must run
+   the same digest, or it refuses the records the job publishes. `api-football` stays
+   refused.
 2. **Operator grants.** A Secret `league-catalog-grants` with `grants.json`: one entry per
    operation, league and exact sorted source list, each with `approval_ref` and
    `expires_at`. The job never writes it.

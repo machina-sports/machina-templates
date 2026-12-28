@@ -78,7 +78,7 @@ spec:
             - name: refresh
               # Same digest as the client-api container of world-cup-2, so the importer
               # that accepts a record is the code that serves it.
-              image: machinacr.azurecr.io/machina-client-api@sha256:2f315906847c565f9a9506aba0da94e857c476410132988e67380a1a02814e49
+              image: machinacr.azurecr.io/machina-client-api@sha256:f4aa262244a40e86bc802a58aef26b9a5d56029f45e7bf6ac5120c32891d8c50
               workingDir: /usr/src/app
               command: ["python", "/opt/league-catalog/refresh_league_reviewed_catalog.py"]
               args:
