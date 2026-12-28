@@ -1,0 +1,425 @@
+{
+ "key": "espn_nba_scoreboard_1202",
+ "tool": "nba_get_scoreboard",
+ "args": {
+  "date": "2026-12-02"
+ },
+ "source": "ESPN",
+ "read_at": "2026-12-03T15:45:16Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "c8cc9d6b2c35fb5dd50385819048a40a6b96ca2531210dd3c5978600e88e6d74",
+ "status": true,
+ "message": "",
+ "result": {
+  "count": 11,
+  "events": [
+   {
+    "name": "Memphis Grizzlies at Detroit Pistons",
+    "short_name": "MEM @ DET",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T00:00Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "Detroit Pistons",
+      "abbreviation": "DET",
+      "home_away": "home",
+      "score": "97",
+      "period_scores": [
+       23,
+       15,
+       29,
+       30
+      ],
+      "record": "14-7",
+      "winner": true
+     },
+     {
+      "team": "Memphis Grizzlies",
+      "abbreviation": "MEM",
+      "home_away": "away",
+      "score": "89",
+      "period_scores": [
+       23,
+       21,
+       21,
+       24
+      ],
+      "record": "15-8",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Denver Nuggets at Philadelphia 76ers",
+    "short_name": "DEN @ PHI",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T00:00Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "Philadelphia 76ers",
+      "abbreviation": "PHI",
+      "home_away": "home",
+      "score": "119",
+      "period_scores": [
+       36,
+       34,
+       31,
+       18
+      ],
+      "record": "18-5",
+      "winner": true
+     },
+     {
+      "team": "Denver Nuggets",
+      "abbreviation": "DEN",
+      "home_away": "away",
+      "score": "103",
+      "period_scores": [
+       27,
+       21,
+       27,
+       28
+      ],
+      "record": "11-9",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Charlotte Hornets at Boston Celtics",
+    "short_name": "CHA @ BOS",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T00:30Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "Boston Celtics",
+      "abbreviation": "BOS",
+      "home_away": "home",
+      "score": "105",
+      "period_scores": [
+       23,
+       28,
+       27,
+       27
+      ],
+      "record": "14-8",
+      "winner": true
+     },
+     {
+      "team": "Charlotte Hornets",
+      "abbreviation": "CHA",
+      "home_away": "away",
+      "score": "99",
+      "period_scores": [
+       25,
+       21,
+       26,
+       27
+      ],
+      "record": "5-15",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Orlando Magic at Dallas Mavericks",
+    "short_name": "ORL @ DAL",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T01:00Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "Dallas Mavericks",
+      "abbreviation": "DAL",
+      "home_away": "home",
+      "score": "96",
+      "period_scores": [
+       31,
+       25,
+       20,
+       20
+      ],
+      "record": "12-9",
+      "winner": false
+     },
+     {
+      "team": "Orlando Magic",
+      "abbreviation": "ORL",
+      "home_away": "away",
+      "score": "104",
+      "period_scores": [
+       23,
+       26,
+       28,
+       27
+      ],
+      "record": "10-10",
+      "winner": true
+     }
+    ]
+   },
+   {
+    "name": "New York Knicks at Milwaukee Bucks",
+    "short_name": "NY @ MIL",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T01:00Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "Milwaukee Bucks",
+      "abbreviation": "MIL",
+      "home_away": "home",
+      "score": "114",
+      "period_scores": [
+       27,
+       29,
+       32,
+       26
+      ],
+      "record": "5-18",
+      "winner": true
+     },
+     {
+      "team": "New York Knicks",
+      "abbreviation": "NY",
+      "home_away": "away",
+      "score": "103",
+      "period_scores": [
+       36,
+       17,
+       30,
+       20
+      ],
+      "record": "12-10",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Los Angeles Lakers at New Orleans Pelicans",
+    "short_name": "LAL @ NO",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T01:00Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "New Orleans Pelicans",
+      "abbreviation": "NO",
+      "home_away": "home",
+      "score": "123",
+      "period_scores": [
+       35,
+       34,
+       29,
+       25
+      ],
+      "record": "7-16",
+      "winner": false
+     },
+     {
+      "team": "Los Angeles Lakers",
+      "abbreviation": "LAL",
+      "home_away": "away",
+      "score": "129",
+      "period_scores": [
+       30,
+       33,
+       29,
+       37
+      ],
+      "record": "17-5",
+      "winner": true
+     }
+    ]
+   },
+   {
+    "name": "Brooklyn Nets at Oklahoma City Thunder",
+    "short_name": "BKN @ OKC",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T01:00Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "Oklahoma City Thunder",
+      "abbreviation": "OKC",
+      "home_away": "home",
+      "score": "111",
+      "period_scores": [
+       30,
+       25,
+       30,
+       26
+      ],
+      "record": "11-11",
+      "winner": false
+     },
+     {
+      "team": "Brooklyn Nets",
+      "abbreviation": "BKN",
+      "home_away": "away",
+      "score": "119",
+      "period_scores": [
+       25,
+       36,
+       23,
+       35
+      ],
+      "record": "6-15",
+      "winner": true
+     }
+    ]
+   },
+   {
+    "name": "Indiana Pacers at Atlanta Hawks",
+    "short_name": "IND @ ATL",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T01:00Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "Atlanta Hawks",
+      "abbreviation": "ATL",
+      "home_away": "home",
+      "score": "119",
+      "period_scores": [
+       35,
+       28,
+       29,
+       27
+      ],
+      "record": "13-8",
+      "winner": false
+     },
+     {
+      "team": "Indiana Pacers",
+      "abbreviation": "IND",
+      "home_away": "away",
+      "score": "127",
+      "period_scores": [
+       36,
+       31,
+       36,
+       24
+      ],
+      "record": "8-14",
+      "winner": true
+     }
+    ]
+   },
+   {
+    "name": "Toronto Raptors at San Antonio Spurs",
+    "short_name": "TOR @ SA",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T01:00Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "San Antonio Spurs",
+      "abbreviation": "SA",
+      "home_away": "home",
+      "score": "120",
+      "period_scores": [
+       29,
+       24,
+       33,
+       34
+      ],
+      "record": "18-5",
+      "winner": true
+     },
+     {
+      "team": "Toronto Raptors",
+      "abbreviation": "TOR",
+      "home_away": "away",
+      "score": "109",
+      "period_scores": [
+       23,
+       26,
+       33,
+       27
+      ],
+      "record": "8-13",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Sacramento Kings at Phoenix Suns",
+    "short_name": "SAC @ PHX",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T02:00Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "Phoenix Suns",
+      "abbreviation": "PHX",
+      "home_away": "home",
+      "score": "116",
+      "period_scores": [
+       25,
+       39,
+       30,
+       22
+      ],
+      "record": "10-11",
+      "winner": true
+     },
+     {
+      "team": "Sacramento Kings",
+      "abbreviation": "SAC",
+      "home_away": "away",
+      "score": "101",
+      "period_scores": [
+       23,
+       24,
+       30,
+       24
+      ],
+      "record": "2-19",
+      "winner": false
+     }
+    ]
+   },
+   {
+    "name": "Minnesota Timberwolves at LA Clippers",
+    "short_name": "MIN @ LAC",
+    "status_detail": "Final",
+    "start_time": "2026-12-03T03:30Z",
+    "game_date": "2026-12-02",
+    "competitors": [
+     {
+      "team": "LA Clippers",
+      "abbreviation": "LAC",
+      "home_away": "home",
+      "score": "122",
+      "period_scores": [
+       36,
+       37,
+       26,
+       23
+      ],
+      "record": "5-16",
+      "winner": false
+     },
+     {
+      "team": "Minnesota Timberwolves",
+      "abbreviation": "MIN",
+      "home_away": "away",
+      "score": "124",
+      "period_scores": [
+       19,
+       31,
+       42,
+       32
+      ],
+      "record": "17-6",
+      "winner": true
+     }
+    ]
+   }
+  ]
+ }
+}

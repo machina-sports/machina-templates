@@ -1,0 +1,368 @@
+{
+ "key": "pm_nfl_today_totals",
+ "tool": "polymarket_get_todays_events",
+ "args": {
+  "sport": "nfl",
+  "timezone": "America/New_York",
+  "limit": "100",
+  "sports_market_types": "totals",
+  "compact": "true"
+ },
+ "source": "Polymarket",
+ "read_at": "2026-12-03T15:44:59Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "9119151a665b540f5dba56abcdfce090a1b48817207d02197eb39643d6187b3f",
+ "status": true,
+ "message": "Retrieved 3 NFL events on 2026-12-03 (America/New_York)",
+ "result": {
+  "date": "2026-12-03",
+  "timezone": "America/New_York",
+  "count": 1,
+  "events": [
+   {
+    "title": "Chiefs vs. Rams",
+    "slug": "nfl-kc-la-2026-12-04",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:15:00Z",
+    "markets": [
+     {
+      "question": "Chiefs vs. Rams: O/U 24.5",
+      "slug": "nfl-kc-la-2026-12-04-total-24pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.9465
+       },
+       {
+        "name": "Under",
+        "price": 0.0535
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 26.5",
+      "slug": "nfl-kc-la-2026-12-04-total-26pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.92
+       },
+       {
+        "name": "Under",
+        "price": 0.08
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 28.5",
+      "slug": "nfl-kc-la-2026-12-04-total-28pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.885
+       },
+       {
+        "name": "Under",
+        "price": 0.115
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 30.5",
+      "slug": "nfl-kc-la-2026-12-04-total-30pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.855
+       },
+       {
+        "name": "Under",
+        "price": 0.145
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 32.5",
+      "slug": "nfl-kc-la-2026-12-04-total-32pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.82
+       },
+       {
+        "name": "Under",
+        "price": 0.18
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 34.5",
+      "slug": "nfl-kc-la-2026-12-04-total-34pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.755
+       },
+       {
+        "name": "Under",
+        "price": 0.245
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 36.5",
+      "slug": "nfl-kc-la-2026-12-04-total-36pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.715
+       },
+       {
+        "name": "Under",
+        "price": 0.285
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 38.5",
+      "slug": "nfl-kc-la-2026-12-04-total-38pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.635
+       },
+       {
+        "name": "Under",
+        "price": 0.365
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 40.5",
+      "slug": "nfl-kc-la-2026-12-04-total-40pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.595
+       },
+       {
+        "name": "Under",
+        "price": 0.405
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 42.5",
+      "slug": "nfl-kc-la-2026-12-04-total-42pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.525
+       },
+       {
+        "name": "Under",
+        "price": 0.475
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 44.5",
+      "slug": "nfl-kc-la-2026-12-04-total-44pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.445
+       },
+       {
+        "name": "Under",
+        "price": 0.555
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 46.5",
+      "slug": "nfl-kc-la-2026-12-04-total-46pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.395
+       },
+       {
+        "name": "Under",
+        "price": 0.605
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 48.5",
+      "slug": "nfl-kc-la-2026-12-04-total-48pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.335
+       },
+       {
+        "name": "Under",
+        "price": 0.665
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 50.5",
+      "slug": "nfl-kc-la-2026-12-04-total-50pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.28
+       },
+       {
+        "name": "Under",
+        "price": 0.72
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 52.5",
+      "slug": "nfl-kc-la-2026-12-04-total-52pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.235
+       },
+       {
+        "name": "Under",
+        "price": 0.765
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 54.5",
+      "slug": "nfl-kc-la-2026-12-04-total-54pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.185
+       },
+       {
+        "name": "Under",
+        "price": 0.815
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 56.5",
+      "slug": "nfl-kc-la-2026-12-04-total-56pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.15
+       },
+       {
+        "name": "Under",
+        "price": 0.85
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 58.5",
+      "slug": "nfl-kc-la-2026-12-04-total-58pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.125
+       },
+       {
+        "name": "Under",
+        "price": 0.875
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 60.5",
+      "slug": "nfl-kc-la-2026-12-04-total-60pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.075
+       },
+       {
+        "name": "Under",
+        "price": 0.925
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 62.5",
+      "slug": "nfl-kc-la-2026-12-04-total-62pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.075
+       },
+       {
+        "name": "Under",
+        "price": 0.925
+       }
+      ]
+     },
+     {
+      "question": "Chiefs vs. Rams: O/U 64.5",
+      "slug": "nfl-kc-la-2026-12-04-total-64pt5",
+      "sports_market_type": "totals",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Over",
+        "price": 0.048
+       },
+       {
+        "name": "Under",
+        "price": 0.952
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

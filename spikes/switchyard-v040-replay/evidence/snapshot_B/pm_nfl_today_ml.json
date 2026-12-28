@@ -1,0 +1,48 @@
+{
+ "key": "pm_nfl_today_ml",
+ "tool": "polymarket_get_todays_events",
+ "args": {
+  "sport": "nfl",
+  "timezone": "America/New_York",
+  "limit": "100",
+  "sports_market_types": "moneyline",
+  "compact": "true"
+ },
+ "source": "Polymarket",
+ "read_at": "2026-12-03T16:20:22Z",
+ "cli": "sports-skills 0.42.0",
+ "raw_sha256": "029ce6db0190d568bdc5dba5da3fc923a2695d1fa21a756b41c23525e3d665a9",
+ "status": true,
+ "message": "Retrieved 3 NFL events on 2026-12-03 (America/New_York)",
+ "result": {
+  "date": "2026-12-03",
+  "timezone": "America/New_York",
+  "count": 1,
+  "events": [
+   {
+    "title": "Chiefs vs. Rams",
+    "slug": "nfl-kc-la-2026-12-04",
+    "status": "active",
+    "game_start_time": "2026-12-04T01:15:00Z",
+    "markets": [
+     {
+      "question": "Chiefs vs. Rams",
+      "slug": "nfl-kc-la-2026-12-04",
+      "sports_market_type": "moneyline",
+      "accepting_orders": true,
+      "outcomes": [
+       {
+        "name": "Chiefs",
+        "price": 0.535
+       },
+       {
+        "name": "Rams",
+        "price": 0.465
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

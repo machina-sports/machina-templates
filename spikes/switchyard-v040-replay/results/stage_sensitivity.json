@@ -1,0 +1,905 @@
+{
+ "switchyard_version": "0.4.0",
+ "n_cases": 48,
+ "thresholds": {
+  "0.5": {
+   "attempt1_capable": [
+    "tf-pm-repeated-timeout"
+   ],
+   "after_rejection_capable": 1,
+   "cases_routed_exactly_like_the_rule": 1,
+   "per_case": {
+    "fl-nba-was-mia": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fl-nfl-kc-lar-pm": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fl-nfl-kc-lar-kalshi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fl-nhl-dal-sea": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fl-cbb-indiana": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fl-nba-cle-chi-pm-vs-kalshi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fl-nfl-kc-spread": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fl-nfl-total-44pt5": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fl-nhl-coin-flip": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fl-what-changed-no-history": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nba-was-mia": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nba-cle-chi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nba-uta-por": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nfl-kc-lar-pm": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nfl-kc-lar-kalshi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nhl-nyi-phi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nhl-wsh-edm": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nhl-fla-tor": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nfl-kc-spread": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "wc-nfl-total": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fu-det-mem-after-three": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fu-lal-no-halftime": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "fu-kc-lar-spread": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "sc-min-lac": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "sc-bkn-okc": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "sc-phi-den": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "sc-nhl-wpg-uta": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "sc-nhl-pit-stl": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "inj-kc-out": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "inj-cle-harden": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "inj-lar-adams": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "inj-was-report": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "ms-lal-bos-not-today": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "ms-mia-score-now": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "ms-chiefs-super-bowl": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "ms-kc-lar-final": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "tf-pm-503": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "tf-pm-repeated-timeout": {
+     "attempt1": "capable",
+     "attempt1_source": "override",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "tf-partial-kalshi-down": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "tf-partial-injuries-down": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "tf-scoreboard-timeout": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "hd-nhl-biggest-favorite": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "hd-kc-cheaper-venue": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "hd-lac-blown-lead": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "hd-total-closest-to-even": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "hd-wrong-premise-rams-favored": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "hd-lebron-not-on-slate": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    },
+    "hd-nba-home-underdogs": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "efficient",
+     "after_rejection_source": "fall_open"
+    }
+   }
+  },
+  "0.45": {
+   "attempt1_capable": [
+    "tf-partial-injuries-down",
+    "tf-partial-kalshi-down",
+    "tf-pm-503",
+    "tf-pm-repeated-timeout",
+    "tf-scoreboard-timeout"
+   ],
+   "after_rejection_capable": 48,
+   "cases_routed_exactly_like_the_rule": 48,
+   "per_case": {
+    "fl-nba-was-mia": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nfl-kc-lar-pm": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nfl-kc-lar-kalshi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nhl-dal-sea": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-cbb-indiana": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nba-cle-chi-pm-vs-kalshi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nfl-kc-spread": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nfl-total-44pt5": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nhl-coin-flip": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-what-changed-no-history": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nba-was-mia": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nba-cle-chi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nba-uta-por": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nfl-kc-lar-pm": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nfl-kc-lar-kalshi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nhl-nyi-phi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nhl-wsh-edm": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nhl-fla-tor": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nfl-kc-spread": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nfl-total": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fu-det-mem-after-three": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fu-lal-no-halftime": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fu-kc-lar-spread": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-min-lac": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-bkn-okc": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-phi-den": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-nhl-wpg-uta": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-nhl-pit-stl": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "inj-kc-out": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "inj-cle-harden": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "inj-lar-adams": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "inj-was-report": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "ms-lal-bos-not-today": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "ms-mia-score-now": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "ms-chiefs-super-bowl": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "ms-kc-lar-final": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "tf-pm-503": {
+     "attempt1": "capable",
+     "attempt1_source": "dimensions",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "tf-pm-repeated-timeout": {
+     "attempt1": "capable",
+     "attempt1_source": "override",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "tf-partial-kalshi-down": {
+     "attempt1": "capable",
+     "attempt1_source": "dimensions",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "tf-partial-injuries-down": {
+     "attempt1": "capable",
+     "attempt1_source": "dimensions",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "tf-scoreboard-timeout": {
+     "attempt1": "capable",
+     "attempt1_source": "dimensions",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "hd-nhl-biggest-favorite": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-kc-cheaper-venue": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-lac-blown-lead": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-total-closest-to-even": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-wrong-premise-rams-favored": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-lebron-not-on-slate": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-nba-home-underdogs": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    }
+   }
+  },
+  "0.0": {
+   "attempt1_capable": [
+    "tf-partial-injuries-down",
+    "tf-partial-kalshi-down",
+    "tf-pm-503",
+    "tf-pm-repeated-timeout",
+    "tf-scoreboard-timeout"
+   ],
+   "after_rejection_capable": 48,
+   "cases_routed_exactly_like_the_rule": 48,
+   "per_case": {
+    "fl-nba-was-mia": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nfl-kc-lar-pm": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nfl-kc-lar-kalshi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nhl-dal-sea": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-cbb-indiana": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nba-cle-chi-pm-vs-kalshi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nfl-kc-spread": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nfl-total-44pt5": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-nhl-coin-flip": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fl-what-changed-no-history": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nba-was-mia": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nba-cle-chi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nba-uta-por": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nfl-kc-lar-pm": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nfl-kc-lar-kalshi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nhl-nyi-phi": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nhl-wsh-edm": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nhl-fla-tor": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nfl-kc-spread": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "wc-nfl-total": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fu-det-mem-after-three": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fu-lal-no-halftime": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "fu-kc-lar-spread": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-min-lac": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-bkn-okc": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-phi-den": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-nhl-wpg-uta": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "sc-nhl-pit-stl": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "inj-kc-out": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "inj-cle-harden": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "inj-lar-adams": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "inj-was-report": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "ms-lal-bos-not-today": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "ms-mia-score-now": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "ms-chiefs-super-bowl": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "ms-kc-lar-final": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "tf-pm-503": {
+     "attempt1": "capable",
+     "attempt1_source": "dimensions",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "tf-pm-repeated-timeout": {
+     "attempt1": "capable",
+     "attempt1_source": "override",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "tf-partial-kalshi-down": {
+     "attempt1": "capable",
+     "attempt1_source": "dimensions",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "tf-partial-injuries-down": {
+     "attempt1": "capable",
+     "attempt1_source": "dimensions",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "tf-scoreboard-timeout": {
+     "attempt1": "capable",
+     "attempt1_source": "dimensions",
+     "after_rejection": "capable",
+     "after_rejection_source": "capable_hold"
+    },
+    "hd-nhl-biggest-favorite": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-kc-cheaper-venue": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-lac-blown-lead": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-total-closest-to-even": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-wrong-premise-rams-favored": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-lebron-not-on-slate": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    },
+    "hd-nba-home-underdogs": {
+     "attempt1": "efficient",
+     "attempt1_source": "fall_open",
+     "after_rejection": "capable",
+     "after_rejection_source": "dimensions"
+    }
+   }
+  }
+ }
+}

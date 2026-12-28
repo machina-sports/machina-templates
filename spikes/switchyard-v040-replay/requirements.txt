@@ -1,0 +1,2 @@
+# Disposable venv for this spike only. Never add these to machina-client-api.
+nemo-switchyard==0.4.0
