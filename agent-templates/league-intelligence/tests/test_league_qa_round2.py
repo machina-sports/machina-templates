@@ -68,3 +68,18 @@ def test_r06_commercial_use_not_truthy_when_unverified():
 # R-07 error bodies (400/404/503) carry no disclaimer
 def test_r07_gateway_error_has_disclaimer():
     assert "disclaimer" in json.dumps(SPEC["components"]["schemas"]["GatewayError"])
+
+
+# ESPN and FPL are enabled for /leagues/v1. API-Football is not.
+def test_enabled_sources_are_allowed_and_say_the_flag_is_not_a_licence():
+    prov = li.provenance(["espn", "fpl"])
+    assert prov["commercial_use"] is True and prov["commercial_use_status"] == "allowed"
+    assert [s["source"] for s in prov["sources"]] == ["sports-skills/espn", "sports-skills/fpl"]
+    assert all("not a provider licence" in s["rights_note"] for s in prov["sources"])
+
+
+def test_enabling_does_not_cover_api_football_or_empty_answers():
+    mixed = li.provenance(["espn", "api-football"])
+    assert mixed["commercial_use"] is False and mixed["commercial_use_status"] == "unverified"
+    empty = li.provenance(["espn"], status="not_found")
+    assert empty["commercial_use"] is False and empty["commercial_use_status"] == "no_data"

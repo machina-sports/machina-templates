@@ -172,14 +172,14 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
-                          "commercial_use": false,
-                          "commercial_use_status": "not_allowed",
-                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                          "commercial_use": true,
+                          "commercial_use_status": "allowed",
+                          "commercial_use_reason": "Every source used is enabled for /leagues/v1."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -241,14 +241,14 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
-                          "commercial_use": false,
-                          "commercial_use_status": "not_allowed",
-                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                          "commercial_use": true,
+                          "commercial_use_status": "allowed",
+                          "commercial_use_reason": "Every source used is enabled for /leagues/v1."
                         },
                         "warnings": [
                           "API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn)."
@@ -398,9 +398,9 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
                           "commercial_use": false,
@@ -641,14 +641,14 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
-                          "commercial_use": false,
-                          "commercial_use_status": "not_allowed",
-                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                          "commercial_use": true,
+                          "commercial_use_status": "allowed",
+                          "commercial_use_reason": "Every source used is enabled for /leagues/v1."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -826,14 +826,14 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
-                          "commercial_use": false,
-                          "commercial_use_status": "not_allowed",
-                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                          "commercial_use": true,
+                          "commercial_use_status": "allowed",
+                          "commercial_use_reason": "Every source used is enabled for /leagues/v1."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -921,14 +921,14 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
-                          "commercial_use": false,
-                          "commercial_use_status": "not_allowed",
-                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                          "commercial_use": true,
+                          "commercial_use_status": "allowed",
+                          "commercial_use_reason": "Every source used is enabled for /leagues/v1."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -994,9 +994,9 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
                           "commercial_use": false,
@@ -1220,14 +1220,14 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
-                          "commercial_use": false,
-                          "commercial_use_status": "not_allowed",
-                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                          "commercial_use": true,
+                          "commercial_use_status": "allowed",
+                          "commercial_use_reason": "Every source used is enabled for /leagues/v1."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -1530,14 +1530,14 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
-                          "commercial_use": false,
-                          "commercial_use_status": "not_allowed",
-                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                          "commercial_use": true,
+                          "commercial_use_status": "allowed",
+                          "commercial_use_reason": "Every source used is enabled for /leagues/v1."
                         },
                         "warnings": [],
                         "disclaimer": "Informational sports market intelligence only. Not betting, trading, financial, or investment advice."
@@ -1715,20 +1715,20 @@
                           "sources": [
                             {
                               "source": "sports-skills/espn",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Public ESPN data through sports-skills, marked commercial_use false by the package."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public ESPN data through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             },
                             {
                               "source": "sports-skills/fpl",
-                              "commercial_use": false,
-                              "commercial_use_status": "not_allowed",
-                              "rights_note": "Fantasy Premier League availability through sports-skills; public, not licensed for resale."
+                              "commercial_use": true,
+                              "commercial_use_status": "allowed",
+                              "rights_note": "Public Fantasy Premier League availability through sports-skills. Enabled for /leagues/v1 only; this flag is not a provider licence."
                             }
                           ],
-                          "commercial_use": false,
-                          "commercial_use_status": "not_allowed",
-                          "commercial_use_reason": "At least one source used does not allow commercial use."
+                          "commercial_use": true,
+                          "commercial_use_status": "allowed",
+                          "commercial_use_reason": "Every source used is enabled for /leagues/v1."
                         },
                         "warnings": [
                           "API-Football returned no fixtures; soccer identity minted from ESPN names (identity_basis espn)."
