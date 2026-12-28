@@ -4,6 +4,8 @@ import importlib.util
 from datetime import date
 from pathlib import Path
 
+import pytest
+
 SPEC = importlib.util.spec_from_file_location(
     "build_league_reviewed_records",
     Path(__file__).resolve().parents[1] / "scripts/build_league_reviewed_records.py",
@@ -33,8 +35,8 @@ def fake(module, command, **kwargs):
     return {}
 
 
-def build():
-    flows = MODULE.Workflows(MODULE.load_connector(), fetch=fake)
+def build(connector=None):
+    flows = MODULE.Workflows(connector or MODULE.load_connector(), fetch=fake)
     return MODULE.build(flows, ["epl"], date.fromisoformat(DAY), 2)
 
 
@@ -55,11 +57,22 @@ def test_one_fixture_yields_schedule_and_fixture_records_with_exact_selectors():
     assert {"operation": "get-standings", "query": {"league": "epl"}} in skipped
 
 
-def test_records_carry_only_workflow_fields_and_keep_the_source_rights_untouched():
-    records, _ = build()
+@pytest.mark.parametrize(
+    ("allowed", "status"), [(True, "allowed"), (False, "not_allowed")]
+)
+def test_records_carry_only_workflow_fields_and_keep_the_source_rights_untouched(
+    allowed, status
+):
+    # The connector owns the rights; the producer only repeats them, either way.
+    connector = MODULE.load_connector()
+    espn = connector.SOURCES["espn"]
+    espn.update(commercial_use=allowed, commercial_use_status=status)
+    records, _ = build(connector)
+    assert records
     for record in records:
         assert set(record) == {"operation", "query", "data"}
         provenance = record["data"]["provenance"]
         assert provenance["status"] == "ok"
-        assert provenance["commercial_use"] is False
-        assert all(s["commercial_use"] is False for s in provenance["sources"])
+        assert provenance["commercial_use"] is allowed
+        assert provenance["commercial_use_status"] == status
+        assert provenance["sources"] == [espn]
