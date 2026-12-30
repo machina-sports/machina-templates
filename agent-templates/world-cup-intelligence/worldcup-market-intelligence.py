@@ -925,7 +925,7 @@ def detect_market_edges(request_data):
     groups = {}
     for market in cached:
         event_id = market.get("source_event_id")
-        if event_id:
+        if event_id and _is_match_result(market):
             groups.setdefault((market.get("source"), event_id), []).append(market)
     for (source, event_id), legs in groups.items():
         # Dedup repeated cache_ids — overlapping sync generations can leave
@@ -5412,6 +5412,36 @@ def _pair_bucket(market: dict[str, Any]) -> str | None:
     return best if best_ratio >= 0.85 else None
 
 
+def _is_match_result(market: dict[str, Any]) -> bool:
+    """True for win/draw/win markets. Spreads, totals, halves and progress lines are linked to
+    the same event and can name a team as the outcome, but price something else."""
+    market_type = _lower(market.get("market_type"))
+    if market_type.startswith("advance"):
+        return False
+    source = _lower(market.get("source"))
+    if source == "polymarket":
+        return market_type in ("", "moneyline")
+    if source == "kalshi":
+        # Kalshi's own type is only "binary"; the ticker series says what the market is about.
+        ticker = _text(_first(market, "source_market_id", "slug", "cache_id")).upper().split(":")[-1]
+        return not ticker.startswith("KX") or ticker.split("-")[0].endswith("GAME")
+    return True
+
+
+def _match_result_outcomes(market: dict[str, Any]) -> list[dict[str, Any]]:
+    """Outcomes of a win/draw/win market, a bare "Yes" renamed to the side it backs. Empty for other markets."""
+    if not _is_match_result(market):
+        return []
+    outcomes = [o for o in _as_list(market.get("outcomes")) if isinstance(o, dict)]
+    if not any(_lower(o.get("name")) == "yes" for o in outcomes):
+        return outcomes
+    side = _pair_bucket(market)
+    if side is None:
+        return outcomes
+    name = "Draw" if side == "DRAW" else _team_slug_from_urn(side)
+    return [{**o, "name": name} if _lower(o.get("name")) == "yes" else o for o in outcomes]
+
+
 def pair_cross_source(request_data: dict[str, Any]) -> dict[str, Any]:
     """Pair normalized markets across Kalshi/Polymarket and report cross-source edges.
 
@@ -5450,7 +5480,7 @@ def pair_cross_source(request_data: dict[str, Any]) -> dict[str, Any]:
             continue
         event_urn = _text(m.get("event_urn"))
         mtype = _lower(m.get("market_type"))
-        if event_urn:
+        if event_urn and _is_match_result(m):
             group_key, kind = ("game", event_urn), "game"
         elif mtype.startswith("advance"):
             group_key, kind = ("advance", mtype), "advance"
@@ -6428,7 +6458,7 @@ def _model_vs_market_candidates(cached: list[dict[str, Any]], forecasts: list[An
     for m in cached:
         if not isinstance(m, dict):
             continue
-        outs = m.get("outcomes") or []
+        outs = _match_result_outcomes(m)
         eu = _text(m.get("event_urn"))
         if eu:
             by_event.setdefault(eu, []).extend(outs)
@@ -6503,7 +6533,7 @@ def classify_archived_forecast(request_data: dict[str, Any]) -> dict[str, Any]:
         if not value:
             continue
         markets.append(value)
-        market_outcomes.extend(item for item in _as_list(value.get("outcomes")) if isinstance(item, dict))
+        market_outcomes.extend(_match_result_outcomes(value))
         timestamp_raw = _text(_first(value, "snapshot_at", "fetched_at", "updated_at", "last_update_time"))
         timestamp = _parse_iso(timestamp_raw)
         if timestamp is None:
@@ -6662,8 +6692,8 @@ def _venue_bucket_probs(markets: Any, buckets: set[str], home_slug: str, away_sl
         source = _text(m.get("source"))
         if not source:
             continue
-        for o in (m.get("outcomes") or []):
-            if not isinstance(o, dict) or o.get("price") is None:
+        for o in _match_result_outcomes(m):
+            if o.get("price") is None:
                 continue
             price = _to_float(o.get("price"))
             if price <= 0.0 or price >= 1.0:
@@ -6801,8 +6831,8 @@ def compute_signal(request_data: dict[str, Any]) -> dict[str, Any]:
         cache_id = _text(m.get("cache_id") or m.get("id"))
         liquidity = m.get("liquidity")
         spread = m.get("spread")
-        for o in (m.get("outcomes") or []):
-            if not isinstance(o, dict) or o.get("price") is None:
+        for o in _match_result_outcomes(m):
+            if o.get("price") is None:
                 continue
             price = _to_float(o.get("price"))
             if price <= 0.0:
