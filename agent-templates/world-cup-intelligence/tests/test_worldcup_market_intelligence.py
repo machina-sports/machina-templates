@@ -437,7 +437,7 @@ def _leg(cache_id, event_id, name, price):
 
 class TestDetectMarketEdges:
     def test_within_venue_book_sum_underround(self):
-        # Three-way book summing to 0.97 → 300 bps "buy all no" lock.
+        # Three-way book summing to 0.97: every YES costs 0.97 and one pays 1.00.
         cached = [
             _leg("kalshi:G-A", "G", "Colombia", 0.66),
             _leg("kalshi:G-B", "G", "Congo DR", 0.10),
@@ -449,7 +449,22 @@ class TestDetectMarketEdges:
         assert cands[0]["candidate_type"] == "within_venue_book_sum"
         assert cands[0]["book_sum"] == 0.97
         assert cands[0]["edge_bps"] == 300
-        assert cands[0]["direction"] == "buy_all_no"
+        assert cands[0]["direction"] == "buy_all_yes"
+
+    def test_within_venue_book_sum_direction_is_the_side_that_profits(self):
+        for prices in ((0.66, 0.10, 0.21), (0.66, 0.12, 0.28)):
+            cached = [_leg(f"kalshi:G-{n}", "G", n, p) for n, p in zip(("Colombia", "Congo DR", "Tie"), prices)]
+            cand = detect_market_edges({"params": {"cached_markets": cached}})["data"]["edge_candidates"][0]
+            # Exactly one YES and two NO contracts pay 1.00 each.
+            profit = {"buy_all_yes": 1 - sum(prices), "buy_all_no": 2 - sum(1 - p for p in prices)}
+            assert profit[cand["direction"]] > 0
+
+    def test_incomplete_three_way_book_is_not_an_edge(self):
+        home, tie = _leg("kalshi:G-A", "G", "Colombia", 0.66), _leg("kalshi:G-TIE", "G", "Tie", 0.21)
+        away = _leg("kalshi:G-B", "G", "Congo DR", 0.13)
+        for missing in ([], [_leg("kalshi:G-B", "G", "Congo DR", None)], [{**away, "price_quality": "unreliable"}]):
+            r = detect_market_edges({"params": {"cached_markets": [home, tie, *missing]}})
+            assert r["data"]["edge_candidates"] == []
 
     def test_cross_venue_moneyline_from_event_urn(self):
         # Both venues priced for one game, paired on event_urn (no match_markets).
@@ -2095,6 +2110,24 @@ class TestMarketDataQuality:
         assert m["price_quality"] == "ok"
         assert m["spread"] == 0.01
 
+    def test_one_cent_quote_is_one_percent(self):
+        rec = {"ticker": "KXMENWORLDCUP-26-JP", "title": "Will Japan win the 2026 Men's World Cup?",
+               "yes_ask": 2, "yes_bid": 1, "no_bid": 98}
+        m = _module._normalize_record("kalshi", {**rec, "yes_ask": None}, "2026-06-06T00:00:00Z")
+        assert [o["price"] for o in m["outcomes"]] == [0.01, 0.98]
+        assert m["price_quality"] == "ok"
+        assert _module._normalize_record("kalshi", rec, "2026-06-06T00:00:00Z")["spread"] == 0.01
+        # Dollar fields and Polymarket prices are already 0..1: there, 1 is certainty.
+        m = _module._normalize_record("kalshi", {"ticker": "K", "yes_bid_dollars": 1}, "2026-06-06T00:00:00Z")
+        assert m["outcomes"][0]["price"] == 1.0
+        m = _module._normalize_record("polymarket", {"id": "P", "outcomes": [{"name": "Yes", "price": 1}]}, "2026-06-06T00:00:00Z")
+        assert m["outcomes"][0]["price"] == 1.0
+
+    def test_movers_skips_a_market_without_a_current_price(self):
+        markets = [{"cache_id": "m1", "source": "polymarket", "outcomes": [{"name": "Yes", "price": None}]}]
+        snaps = [{"cache_id": "m1", "ts": "2026-06-06T10:00:00", "primary_price": 0.6}]
+        assert compute_market_movers({"params": {"markets": markets, "snapshots": snaps}})["data"]["movers"] == []
+
     def test_movers_skips_unreliable(self):
         markets = [
             {"cache_id": "kalshi:JP", "source": "kalshi", "price_quality": "unreliable",
@@ -2167,6 +2200,15 @@ class TestComputeSignal:
         assert sig["vig_pct"] == 2.0  # 0.50+0.30+0.22 = 1.02
         assert r["top_pick"]["outcome"] == "home_win"
         assert "Value: back Brazil" in r["recommendation"]
+        assert home["fair_market_prob"] == round(0.50 / 1.02, 4)
+
+    def test_incomplete_book_has_no_fair_price_or_vig(self):
+        r = compute_signal({"params": {"forecast": _sig_forecast(), "markets": [_ok("kalshi", "Brazil", 0.55)]}})["data"]
+        leg = r["signal"]["legs"][0]
+        assert leg["best_price"] == 0.55 and leg["edge"] == 0.05
+        assert leg["fair_market_prob"] is None  # was 1.0
+        assert r["signal"]["vig_pct"] is None  # was -45.0
+        assert any("Incomplete 1X2" in w for w in r["warnings"])
 
     def test_no_edge(self):
         fc = _sig_forecast(probs={"home_win": 0.50, "draw": 0.27, "away_win": 0.23})

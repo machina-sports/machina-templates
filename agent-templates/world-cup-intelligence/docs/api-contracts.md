@@ -66,6 +66,7 @@ No secondary ids (team/league/venue) live in `provider_ids` — those are resolv
   `ev_per_dollar`, `kelly_full` + `kelly_stake` (default **quarter-Kelly**; `kelly_fraction`
   overridable; `bankroll` → `stake_amount`), and `risk_flags`. Returns a `top_pick` (best +EV value
   leg, suppressed when flagged `edge_likely_model_noise`) + a plain `recommendation` string + `vig_pct`.
+  `fair_market_prob` and `vig_pct` are `null` unless all three outcomes are priced.
   Unreliable/degenerate markets are excluded. Read-only **decision support** — recommends value + a
   suggested stake, never "guaranteed/lock". Set `include_reasoning:true` for a grounded rationale.
   Intended **STRATEGY tier** for the future metered gateway. Inputs: `{event_urn, min_edge_bps?:200,
