@@ -92,3 +92,17 @@ def test_blocked_or_text_only_output_never_reports_success(runtime):
     response.prompt_feedback.block_reason = None
     response.candidates[0].content.parts = [NS(text="Cannot comply", inline_data=None)]
     assert invoke(request())["status"] is False
+
+
+@pytest.mark.parametrize("prompt", [{}, {"prompt": None}, {"prompt": " "}])
+def test_missing_prompt_is_an_error_not_a_default_picture(runtime, prompt):
+    invoke, client, _, _ = runtime
+    result = invoke({"headers": {"api_key": "test"}, "params": {"image_paths": ["input.png"], **prompt}})
+    assert result["status"] is False and "Prompt" in result["message"]
+    client.assert_not_called()
+
+
+def test_ordinary_call_has_a_timeout(runtime):
+    invoke, client, _, _ = runtime
+    assert invoke({"headers": {"api_key": "test"}, "params": {"prompt": "A stadium"}})["status"] is True
+    assert client.call_args.kwargs["http_options"].timeout == 300000

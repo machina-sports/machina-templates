@@ -77,6 +77,7 @@ def _load_google_genai_with_stubs(generate_content_response):
         Content=MagicMock(),
         GenerateContentConfig=MagicMock(),
         ImageConfig=MagicMock(),
+        HttpOptions=MagicMock(),
     )
     client = MagicMock()
     client.models.generate_content.return_value = generate_content_response

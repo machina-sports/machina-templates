@@ -280,6 +280,20 @@ def _download_omni_video_uri(uri, api_key, poll_interval=5, max_poll_attempts=12
     return video_response.content
 
 
+def _download_generated_video(url, attempts=3):
+    """Download a finished video, retrying only the download. None when every attempt fails."""
+    for attempt in range(attempts):
+        if attempt:
+            time.sleep(5)
+        try:
+            response = requests.get(url, timeout=300)
+            response.raise_for_status()
+            return response.content
+        except requests.RequestException as e:
+            print(f"❌ Video download attempt {attempt + 1}/{attempts} failed: {type(e).__name__}")
+    return None
+
+
 def _save_video_results(video_payloads, output_path=None):
     video_results = []
     for idx, video_bytes in enumerate(video_payloads):
@@ -755,7 +769,9 @@ def invoke_image(request_data):
     if image_path and image_path not in image_paths:
         image_paths.append(image_path)
 
-    prompt = params.get("prompt", "Ronaldinho Gaúcho brincando com uma bola de lã")
+    prompt = params.get("prompt")
+    if not isinstance(prompt, str) or not prompt.strip():
+        return {"status": False, "message": "Prompt is required for image generation."}
     model_name = params.get("model_name") or "gemini-3-pro-image-preview"
     aspect_ratio = params.get("aspect_ratio")  # e.g., "16:9", "1:1", "9:16"
 
@@ -777,7 +793,7 @@ def invoke_image(request_data):
             prompt = prompt.replace("{{away_animal}}", str(away_animal))
 
     try:
-        client_options = {"http_options": types.HttpOptions(timeout=120000)} if strict_image else {}
+        client_options = {"http_options": types.HttpOptions(timeout=120000 if strict_image else 300000)}
         if provider == "ai_studio":
             client = genai.Client(api_key=api_key, **client_options)
         else:  # vertex_ai
@@ -824,26 +840,9 @@ def invoke_image(request_data):
                 return {"status": False, "message": "A required reference image failed media validation."}
             print(f"⚠️ {len(skipped_media)} input image(s) skipped by media security validation")
 
-        # Decide contents based on available inputs
-        if image_parts or prompt is not None:
-            parts = []
-
-            # Add all image parts
-            if image_parts:
-                parts.extend(image_parts)
-                print(f"🖼️ Adicionando {len(image_parts)} imagens aos parts")
-
-            # Add text prompt
-            if prompt is not None:
-                parts.append(types.Part(text=prompt))
-                print("📝 Adicionando prompt aos parts")
-
-            contents = [types.Content(role="user", parts=parts)]
-            print(f"📦 Contents preparado com {len(parts)} parts")
-        else:
-            # Fallback default when nothing provided
-            contents = "Um gato fofo brincando com uma bola de lã"
-            print("⚠️ Usando prompt padrão")
+        parts = [*image_parts, types.Part(text=prompt)]
+        contents = [types.Content(role="user", parts=parts)]
+        print(f"📦 Contents preparado com {len(parts)} parts")
 
         print("Generating image with the configured provider and model")
         if image_parts:
@@ -1269,7 +1268,9 @@ def invoke_video(request_data):
     - image_path: Optional - Input image URL or path for image-to-video generation
     - poll_interval: Optional - Seconds between status checks (default: 10)
     - output_path: Optional - Custom output path for the video
-    - max_retries: Optional - Maximum retry attempts for empty video responses (default: 3)
+    - max_wait_seconds: Optional - Longest wait for a started video (default: 1200)
+    - max_retries: Optional - Maximum new generations when the provider returns no video (default: 3).
+                   A generated video that cannot be downloaded is never generated again.
     - retry_delay: Optional - Seconds to wait between retries (default: 5)
     - api_key: Required - Get from https://aistudio.google.com/apikey
     
@@ -1311,6 +1312,7 @@ def invoke_video(request_data):
     model_name = params.get("model_name") or OMNI_DEFAULT_VIDEO_MODEL
     poll_interval = params.get("poll_interval", 10)  # seconds
     output_path = params.get("output_path")  # Optional custom output path
+    max_wait_seconds = float(params.get("max_wait_seconds") or 1200)
     max_retries = params.get("max_retries", 3)  # Maximum retry attempts
     retry_delay = params.get("retry_delay", 5)  # Seconds between retries
     
@@ -1418,7 +1420,7 @@ def invoke_video(request_data):
                     # Download image from URL
                     print(f"🌐 Downloading image from URL: {image_path}")
                     try:
-                        response = requests.get(image_path)
+                        response = requests.get(image_path, timeout=60)
                         response.raise_for_status()
                         image_data = response.content
                         print(f"📊 Downloaded image size: {len(image_data)} bytes")
@@ -1470,7 +1472,8 @@ def invoke_video(request_data):
             response = requests.post(
                 generate_url,
                 headers={"Content-Type": "application/json"},
-                json=request_body
+                json=request_body,
+                timeout=120,
             )
             
             if response.status_code != 200:
@@ -1490,17 +1493,29 @@ def invoke_video(request_data):
             print(f"⏳ Video generation operation started: {operation_name}")
             print(f"⏳ Polling every {poll_interval} seconds...")
             
-            # Poll the operation status until the video is ready
-            while True:
+            # Poll the operation status until the video is ready. The generation is
+            # already paid for, so a failed check is repeated, but not forever.
+            wait_until = time.monotonic() + max_wait_seconds
+            while time.monotonic() < wait_until:
                 print("⏳ Waiting for video generation to complete...")
                 time.sleep(poll_interval)
                 
                 # Check operation status
                 poll_url = f"{base_url}/{operation_name}?key={api_key}"
-                poll_response = requests.get(poll_url)
+                try:
+                    poll_response = requests.get(poll_url, timeout=60)
+                except requests.RequestException as e:
+                    print(f"⚠️ Poll error: {type(e).__name__}")
+                    continue
                 
                 if poll_response.status_code != 200:
                     print(f"⚠️ Poll error: {poll_response.status_code}")
+                    if poll_response.status_code in (400, 401, 403, 404):
+                        return {
+                            "status": False,
+                            "message": f"Video status check was refused: {poll_response.status_code}",
+                            "operation_name": operation_name,
+                        }
                     continue
                 
                 poll_data = poll_response.json()
@@ -1519,6 +1534,12 @@ def invoke_video(request_data):
                         "message": f"Video generation failed: {error_msg}",
                         "raw_api_response": raw_response
                     }
+            else:
+                return {
+                    "status": False,
+                    "message": f"Video was not ready after {max_wait_seconds:.0f} seconds.",
+                    "operation_name": operation_name,
+                }
             
             # Capture full raw response for debugging
             raw_response_json = json.dumps(poll_data, indent=2, default=str)
@@ -1607,19 +1628,12 @@ def invoke_video(request_data):
                 if not video_bytes and video_uri:
                     # Download video from URI
                     print(f"🌐 Downloading video from: {video_uri}")
-                    try:
-                        # If it's a Google storage URI, we may need to append API key
-                        download_url = video_uri
-                        if "generativelanguage.googleapis.com" in video_uri and "key=" not in video_uri:
-                            separator = "&" if "?" in video_uri else "?"
-                            download_url = f"{video_uri}{separator}key={api_key}"
-                        
-                        video_response = requests.get(download_url)
-                        video_response.raise_for_status()
-                        video_bytes = video_response.content
-                    except Exception as e:
-                        print(f"❌ Error downloading video: {e}")
-                        continue
+                    # If it's a Google storage URI, we may need to append API key
+                    download_url = video_uri
+                    if "generativelanguage.googleapis.com" in video_uri and "key=" not in video_uri:
+                        separator = "&" if "?" in video_uri else "?"
+                        download_url = f"{video_uri}{separator}key={api_key}"
+                    video_bytes = _download_generated_video(download_url)
                 
                 if not video_bytes:
                     print(f"⚠️ Video {idx + 1} has no downloadable content, skipping")
@@ -1654,18 +1668,13 @@ def invoke_video(request_data):
                 })
             
             if not video_results:
-                error_msg = "Video generation completed but no videos could be saved."
+                # The video exists and is paid for: generating again would charge twice.
+                error_msg = "Video was generated but could not be downloaded. The provider keeps it for 2 days."
                 print(f"⚠️ {error_msg}")
-                
-                # If we have retries left, continue to retry
-                if attempt < max_retries:
-                    print(f"🔄 Will retry ({attempt + 1}/{max_retries})...")
-                    continue  # Retry the entire generation process
-                
-                # No more retries left, return error
                 return {
                     "status": False,
-                    "message": f"{error_msg} (after {attempt + 1} attempt(s))",
+                    "message": error_msg,
+                    "operation_name": operation_name,
                     "raw_api_response": raw_response_json
                 }
             
