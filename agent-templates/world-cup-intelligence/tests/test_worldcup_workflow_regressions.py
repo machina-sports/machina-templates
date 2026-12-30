@@ -49,6 +49,29 @@ def nested_mappings(value):
             yield from nested_mappings(child)
 
 
+def test_hot_agent_closes_a_match_stuck_live_when_nothing_else_is_live():
+    agent = load_yaml("agents/worldcup-coverage-hot-agent.yml")["agent"]
+    steps = {step["name"]: step for step in agent["workflows"]}
+    gateway = load_yaml("workflows/worldcup-coverage-gateway.yml")["workflow"]
+    signals = {"has_live": False, "stale_live_count": 1}
+    state = {name: evaluate(expr, signals) for name, expr in task(gateway, "compute-signals")["outputs"].items()}
+    state = {name: evaluate(expr, state) for name, expr in gateway["outputs"].items()}
+    state = {name: evaluate(expr, state) for name, expr in steps["worldcup-coverage-gateway"]["outputs"].items()}
+
+    refresh = steps["worldcup-refresh-live-status"]["condition"]
+    assert evaluate(refresh, state) is True
+    assert evaluate(refresh, {"has_live": True, "stale_live_count": 0}) is True
+    assert evaluate(refresh, {"has_live": False, "stale_live_count": 0}) is False
+    assert evaluate(steps["worldcup-sync-market-sources"]["condition"], state) is False
+
+
+def test_stale_match_step_sees_the_live_feed():
+    workflow = load_yaml("workflows/worldcup-refresh-live-status.yml")["workflow"]
+    feed = {"response": [{"fixture": {"id": 1}}]}
+    inputs = task(workflow, "finalize-stale-live-events")["inputs"]
+    assert evaluate(inputs["live_fixtures"], {"live_fixtures": feed}) == feed
+
+
 def test_market_connector_declares_workflow_commands():
     connector = load_yaml("worldcup-market-intelligence.yml")["connector"]
     registered_commands = {command["value"] for command in connector["commands"]}

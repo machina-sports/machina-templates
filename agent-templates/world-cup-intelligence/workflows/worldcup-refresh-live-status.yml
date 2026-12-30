@@ -67,6 +67,7 @@ workflow:
         command: finalize_stale_live_events
       inputs:
         events: "$.get('events', [])"
+        live_fixtures: "$.get('live_fixtures', {})"
       outputs:
         stale_final_items: "$.get('normalized_items', [])"
 

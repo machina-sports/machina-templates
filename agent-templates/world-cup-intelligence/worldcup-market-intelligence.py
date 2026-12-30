@@ -5706,7 +5706,8 @@ def compute_coverage_signals(request_data: dict[str, Any]) -> dict[str, Any]:
 
     Live is detected by the SCHEDULE window [kickoff, kickoff+150min] plus
     explicit in-play sport:status for overtime/interruptions. Frozen regular-time
-    provider docs stuck at "2H 90'" are demoted after the realistic live window.
+    provider docs stuck at "2H 90'" are demoted after the realistic live window and
+    counted in stale_live_count until finalize_stale_live_events closes them.
 
     Params: events (worldcup:event values)
     """
@@ -5715,6 +5716,7 @@ def compute_coverage_signals(request_data: dict[str, Any]) -> dict[str, Any]:
     live: list[str] = []
     upcoming_24h = 0
     recent_done = 0
+    stale_live = 0
     for ev in _as_list(params.get("events")):
         if not isinstance(ev, dict):
             continue
@@ -5737,6 +5739,7 @@ def compute_coverage_signals(request_data: dict[str, Any]) -> dict[str, Any]:
             and ko is not None
             and now > ko + timedelta(minutes=150)
         )
+        stale_live += stale_regular_time
         explicit_live = (
             status in _LIVE_STATUS
             and not stale_regular_time
@@ -5757,6 +5760,7 @@ def compute_coverage_signals(request_data: dict[str, Any]) -> dict[str, Any]:
             "live_count": len(live),
             "upcoming_24h": upcoming_24h,
             "recent_done": recent_done,
+            "stale_live_count": stale_live,
         },
     }
 
@@ -5808,16 +5812,27 @@ def apply_live_status(request_data: dict[str, Any]) -> dict[str, Any]:
 def finalize_stale_live_events(request_data: dict[str, Any]) -> dict[str, Any]:
     """Mark stale regular-time live event docs as final.
 
-    Params: events (worldcup:event values). Returns full docs ready for bulk-update.
+    Params: events (worldcup:event values), live_fixtures (optional, as in apply_live_status:
+    a match the provider still reports in play is only delayed and is left alone).
+    Returns full docs ready for bulk-update.
     """
     params = _params(request_data)
     now = datetime.now(timezone.utc)
+    still_live: set[str] = set()
+    for resp in _flatten_foreach(params.get("live_fixtures")):
+        data = _unwrap(resp)
+        for f in (_as_list(data.get("response")) if isinstance(data, dict) else []):
+            fixture = (f.get("fixture") or {}) if isinstance(f, dict) else {}
+            if _text((fixture.get("status") or {}).get("short")).upper() in _LIVE_STATUS:
+                still_live.add(_text(fixture.get("id")))
     out: list[dict[str, Any]] = []
     for ev in _as_list(params.get("events")):
         if not isinstance(ev, dict):
             continue
         status = _text(ev.get("sport:status")).upper()
         if status not in _REGULAR_TIME_STALE_STATUSES:
+            continue
+        if _text((ev.get("provider_ids") or {}).get("api_football")) in still_live:
             continue
         ko = None
         sd = _text(ev.get("schema:startDate"))

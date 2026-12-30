@@ -4,7 +4,7 @@ workflow:
   description: |
     Cheap, API-free phase detector for the match-phase coverage cadence. Reads
     the event cache and emits signals (has_live, live_event_urns, upcoming_24h,
-    recent_done) so the hot/warm coverage agents only do expensive refreshes
+    recent_done, stale_live_count) so the hot/warm coverage agents only do expensive refreshes
     when there is something to cover. Live = schedule window [kickoff, +150min]
     or an in-play sport:status that has not gone stale after the realistic
     match window.
@@ -18,6 +18,7 @@ workflow:
     live_count: "$.get('live_count', 0)"
     upcoming_24h: "$.get('upcoming_24h', 0)"
     recent_done: "$.get('recent_done', 0)"
+    stale_live_count: "$.get('stale_live_count', 0)"
     workflow-status: "'executed'"
   tasks:
     - type: document
@@ -46,3 +47,4 @@ workflow:
         live_count: "$.get('live_count', 0)"
         upcoming_24h: "$.get('upcoming_24h', 0)"
         recent_done: "$.get('recent_done', 0)"
+        stale_live_count: "$.get('stale_live_count', 0)"

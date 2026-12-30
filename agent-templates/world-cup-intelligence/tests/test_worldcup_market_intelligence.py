@@ -1667,6 +1667,23 @@ class TestCoverageCadence:
         assert d["live_score"] == {"home": 1, "away": 1}
         assert d["metadata"]["event_urn"] == "urn:stale"
 
+    def _stuck(self):
+        kickoff = (datetime.now(timezone.utc) - timedelta(hours=5)).isoformat()
+        return {**self._ev("urn:stuck", kickoff, "2H", fid="1489389"), "live_score": {"home": 1, "away": 1, "elapsed": 90}}
+
+    def test_coverage_signals_count_matches_stuck_at_ninety(self):
+        r = compute_coverage_signals({"params": {"events": [self._stuck()]}})["data"]
+        assert r["has_live"] is False
+        assert r["stale_live_count"] == 1
+
+    def test_finalize_leaves_a_delayed_match_the_feed_still_reports(self):
+        feed = {"response": [{"fixture": {"id": 1489389, "status": {"short": "2H", "elapsed": 90}},
+                              "goals": {"home": 2, "away": 1}}]}
+        assert finalize_stale_live_events({"params": {
+            "events": [self._stuck()], "live_fixtures": feed}})["data"]["count"] == 0
+        assert finalize_stale_live_events({"params": {
+            "events": [self._stuck()], "live_fixtures": {"response": []}}})["data"]["count"] == 1
+
     def test_live_writers_overwrite_stray_metadata(self):
         # Regression: a loaded value carrying a stray/empty `metadata` must be
         # overwritten with the canonical {event_urn}, else the (metadata, name)
