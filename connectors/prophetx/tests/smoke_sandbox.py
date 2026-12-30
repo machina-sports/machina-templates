@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Bounded read-only smoke test for the ProphetX Affiliate connector.
 
-Answers the design log's open questions empirically, with ~15 GETs max:
+Answers the open questions in the decision record with ~15 GETs max:
   1. auth scheme: raw key vs `Bearer` prefix (tries raw first, bearer on 401)
   2. odds format evidence (American-looking ints vs decimal floats)
   3. `updated_at` unit (s/ms/ns magnitude)
@@ -14,7 +14,7 @@ Credential handoff (never printed, never logged): reads the FIRST present of
 Output contains counts, shapes, booleans, and error classes only.
 
 Production runs are read-only and bounded like sandbox, but require separate
-approval (task 86ak0a1jm AC) — do not run --environment production without it.
+approval (per the task's acceptance criteria) — do not run --environment production without it.
 
 Usage:
   python3 connectors/prophetx/tests/smoke_sandbox.py [--environment sandbox|production] [--out FILE.json]

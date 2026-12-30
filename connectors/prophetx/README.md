@@ -4,7 +4,7 @@ Authenticated, **read-only** market data from the ProphetX betting exchange
 (tournaments, sport events, markets with odds and per-level liquidity), plus
 official **Auto-Fill** deep links for bet-slip handoff. Machina never places,
 modifies, or cancels wagers — the write surface (MM/ISV APIs) is intentionally
-not implemented. Design: `docs/plans/2026-08-13-001-feat-prophetx-affiliate-connector-design-log.md`.
+not implemented. Design: `docs/plans/2026-08-13-001-feat-prophetx-affiliate-connector-decision-record.md`.
 
 ## Environments (fixed allowlist — arbitrary endpoints rejected)
 

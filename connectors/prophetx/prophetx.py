@@ -1,7 +1,7 @@
 """ProphetX Affiliate API connector — authenticated, read-only market data.
 
-Implements the approved design log
-(docs/plans/2026-08-13-001-feat-prophetx-affiliate-connector-design-log.md).
+Implements the approved decision record
+(docs/plans/2026-08-13-001-feat-prophetx-affiliate-connector-decision-record.md).
 
 Surface: the External Affiliate API (Swagger 2.0, 10 GET endpoints, zero write
 surface). Odds/liquidity exist ONLY here — the public catalog API exposes none

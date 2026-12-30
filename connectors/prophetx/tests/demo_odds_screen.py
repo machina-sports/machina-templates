@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Repeatable ProphetX demo: browse markets on an odds screen, hand off via Auto-Fill.
 
-Proves the task's end-to-end experience (ClickUp 86ak0a1jm) with sandbox data:
+Proves the task's end-to-end experience with sandbox data:
   1. discover an event with priced markets (bounded scan)
   2. render a terminal odds screen (market / selection / American odds /
      implied probability / available stake)
